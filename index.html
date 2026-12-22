@@ -400,7 +400,8 @@
     </div>
   </div>
 
-  <!-- 引入獨立題庫檔 questions.js -->
+  <!-- 引入獨立像素化身資料檔 (avatars.js) 與獨立題庫檔 (questions.js) -->
+  <script src="./avatars.js"></script>
   <script src="./questions.js"></script>
 
   <script>
@@ -487,7 +488,7 @@
     const sfx = new RetroSound();
 
     /* ============================================================================
-       2. 像素藝術圖庫與渲染引擎
+       2. 像素調色盤與道具圖示渲染引擎
        ============================================================================ */
     const PALETTE = {
       '.': null,
@@ -512,269 +513,6 @@
       'y': '#fef08a',
       'a': '#9ca3af'
     };
-
-    const AVATAR_POOL = [
-      {
-        id: 'peter',
-        name: '小彼得 (Peter)',
-        category: 'character',
-        categoryLabel: '人物類',
-        moveDesc: '雙腳步行入場',
-        desc: '戴著圓框眼鏡的少年崔仁涉，隨身帶著筆記本，心裡藏著不敢說出口的初戀秘密。',
-        sprite: [
-          '....kkkkkk......',
-          '...kbbbbbbk.....',
-          '..kbbbbbbbbk....',
-          '..kbssssssbk....',
-          '.kbskksskkbsk...',
-          '.kbskwsskwbsk...',
-          '..kssssssssk....',
-          '...kssrrssk.....',
-          '..kuuwwwwuuk....',
-          '.kuuuurruuuuk...',
-          '.ks.uuuuuu.sk...',
-          '....uuuuuu......',
-          '....bbbbbb......',
-          '....bb..bb......',
-          '...kkb..bkk.....',
-          '................'
-        ]
-      },
-      {
-        id: 'philip',
-        name: '小菲利普 (Philip)',
-        category: 'character',
-        categoryLabel: '人物類',
-        moveDesc: '雙腳步行入場',
-        desc: '學生時期耀眼奪目的少年李偶然，眾人眼中的白馬王子，唯獨對彼得流露特別的在意。',
-        sprite: [
-          '.....gggg.......',
-          '...kkggggggkk...',
-          '..kggggggggggk..',
-          '..kgsssssssgk...',
-          '..kbsussusbk....',
-          '..kssssssssk....',
-          '...kssppssk.....',
-          '..kbbbbbbbbk....',
-          '.kbbbwwwwbbbk...',
-          '.ks.bbrrbb.sk...',
-          '....bbbbbb......',
-          '....bbbbbb......',
-          '....bb..bb......',
-          '....bb..bb......',
-          '...kkb..bkk.....',
-          '................'
-        ]
-      },
-      {
-        id: 'wooyeon',
-        name: '大明星李偶然',
-        category: 'character',
-        categoryLabel: '人物類',
-        moveDesc: '雙腳步行入場',
-        desc: '零負評頂級演員，戴著黑色墨鏡與俐落西裝，表面從容紳士，私下卻極具佔有慾。',
-        sprite: [
-          '....kkkkkk......',
-          '...kbbbbbbk.....',
-          '..kbbbbbbbbk....',
-          '..kbssssssbk....',
-          '.kbskkkkkkbsk...',
-          '.kbskBkkBkbsk...',
-          '..kssssssssk....',
-          '...kssppssk.....',
-          '..kbbbbbbbbk....',
-          '.kbbbwwwwbbbk...',
-          '.ks.bbggbb.sk...',
-          '....bbbbbb......',
-          '....bbbbbb......',
-          '....bb..bb......',
-          '...kkb..bkk.....',
-          '................'
-        ]
-      },
-      {
-        id: 'inseop',
-        name: '經紀人崔仁涉',
-        category: 'character',
-        categoryLabel: '人物類',
-        moveDesc: '雙腳步行入場',
-        desc: '完美掌握偶然所有喜好的專屬經紀人，手上永遠拿著寫滿行程與細節的筆記本。',
-        sprite: [
-          '....kkkkkk......',
-          '...kbbbbbbk.....',
-          '..kbbbbbbbbk....',
-          '..kbssssssbk....',
-          '..kbsksskbsk....',
-          '..kssssssssk....',
-          '...kssrrssk.....',
-          '..kBBBBBBBBk....',
-          '.kBBBwwwwBBBk...',
-          '.ks.BBrryy.k....',
-          '....BBBByy......',
-          '....bbbbbb......',
-          '....bb..bb......',
-          '....bb..bb......',
-          '...kkb..bkk.....',
-          '................'
-        ]
-      },
-      {
-        id: 'jenny',
-        name: '珍妮 (Jenny)',
-        category: 'character',
-        categoryLabel: '人物類',
-        moveDesc: '雙腳步行入場',
-        desc: '華麗耀眼的大小姐，也是仁涉下定決心去接近李偶然的關鍵人物，故事一切的開端。',
-        sprite: [
-          '....gggggg......',
-          '..kkggggggggkk..',
-          '.kggggggggggggk.',
-          '.kggssssssggk...',
-          '.kggsksskggk....',
-          '.kggssssssggk...',
-          '..kggsppsggk....',
-          '...krrrrrrk.....',
-          '..krrrrrrrrk....',
-          '.ks.rrrrrr.sk...',
-          '...krrrrrrk.....',
-          '..krrrrrrrrk....',
-          '....ss..ss......',
-          '....rr..rr......',
-          '...kkr..rkk.....',
-          '................'
-        ]
-      },
-      {
-        id: 'mintchoco',
-        name: '薄荷巧克力冰淇淋',
-        category: 'object',
-        categoryLabel: '物品類',
-        moveDesc: 'Q彈跳躍入場',
-        desc: '清涼薄荷綠搭配濃郁巧克力碎片的雙球甜筒，甜中帶點微苦的戀愛滋味。移動時會一跳一跳前進！',
-        sprite: [
-          '......kkkk......',
-          '....kkmmmmkk....',
-          '...kmmcmcmcmk...',
-          '..kmmmmcmmmmmk..',
-          '..kmmmmmmmmmmk..',
-          '...kppppppppk...',
-          '..kppcppppcppk..',
-          '..kppppppppppk..',
-          '...kkkkkkkkkk...',
-          '....kggggggk....',
-          '....kgGggGgk....',
-          '.....kggggk.....',
-          '.....kgGggk.....',
-          '......kggk......',
-          '.......kk.......',
-          '................'
-        ]
-      },
-      {
-        id: 'notebook',
-        name: '仁涉的秘密筆記本',
-        category: 'object',
-        categoryLabel: '物品類',
-        moveDesc: 'Q彈跳躍入場',
-        desc: '密密麻麻寫滿李偶然飲食習慣、過敏源與行程細節的隨身筆記本。移動時會一跳一跳前進！',
-        sprite: [
-          '................',
-          '...kkkkkkkkkk...',
-          '..kUUUUUUUUUyk..',
-          '..kUuuuuuuuUyk..',
-          '..kUuwuuwuuUyk..',
-          '..kUuuuuuuuUyk..',
-          '..kUuggggguUyk..',
-          '..kUuuuuuuuUyk..',
-          '..kUuwuuwuuUyk..',
-          '..kUuuuuuuuUyk..',
-          '..kUuurruuuUyk..',
-          '..kUuuuuuuuUyk..',
-          '..kUUUUUUUUUyk..',
-          '...kkkkkkkkkk...',
-          '................',
-          '................'
-        ]
-      },
-      {
-        id: 'script',
-        name: '電影劇本與紅筆',
-        category: 'object',
-        categoryLabel: '物品類',
-        moveDesc: 'Q彈跳躍入場',
-        desc: '翻到捲角的電影劇本，夾著一枝做滿重點記號的紅筆，見證片場無數次眼神交會。移動時會 Q 彈跳躍！',
-        sprite: [
-          '................',
-          '..kkkkkkkkkk....',
-          '.kyyyyyyyyyyk...',
-          '.kybbbbbbbyyk...',
-          '.kyyyyyyyyyyk.rk',
-          '.kybbbbbbbyykrRk',
-          '.kyyyyyyyyyyrRk.',
-          '.kybbbbyyyyrRk..',
-          '.kyyyyyyyyrRk...',
-          '.kybbbbbyrRk....',
-          '.kyyyyyyrRk.....',
-          '.kyyyyyksk......',
-          '..kkkkkkkk......',
-          '................',
-          '................',
-          '................'
-        ]
-      },
-      {
-        id: 'clapperboard',
-        name: '劇組場記板',
-        category: 'object',
-        categoryLabel: '物品類',
-        moveDesc: 'Q彈跳躍入場',
-        desc: '「Action！」隨著清脆打板聲響起，究竟是照劇本演戲，還是早已動了真心？移動時會 Q 彈跳躍！',
-        sprite: [
-          '................',
-          '..kkkkkkkkkkkk..',
-          '.kbbwwbbwwbbwwk.',
-          '.kwwbbwwbbwwbbk.',
-          '..kkkkkkkkkkkk..',
-          '..kbbbbbbbbbbk..',
-          '..kbwwwwwwwwbk..',
-          '..kbbbbbbbbbbk..',
-          '..kbwwrbbwwrbk..',
-          '..kbwrrrbrrrbk..',
-          '..kbwwrrrrrbk...',
-          '..kbbbbrrrbbk...',
-          '..kbbbbbrbbbk...',
-          '...kkkkkkkkkk...',
-          '................',
-          '................'
-        ]
-      },
-      {
-        id: 'diary',
-        name: '粉色秘密日記本',
-        category: 'object',
-        categoryLabel: '物品類',
-        moveDesc: 'Q彈跳躍入場',
-        desc: '繫著金色小鎖扣的粉色日記本，封存著年少時期最純粹也最酸澀的暗戀心情。移動時會 Q 彈跳躍！',
-        sprite: [
-          '................',
-          '...kkkkkkkkkk...',
-          '..kPPPPPPPPPPk..',
-          '..kPppppppppPk..',
-          '..kPppprrpppPk..',
-          '..kPpprrrrppPk..',
-          '..kPppprrpppPk..',
-          '..kPppppppggPk..',
-          '..kPppppppggPk..',
-          '..kPppppppppPk..',
-          '..kPppppppppPk..',
-          '..kPPPPPPPPPPk..',
-          '...kkkkkkkkkk...',
-          '................',
-          '................',
-          '................'
-        ]
-      }
-    ];
 
     const ITEM_ICONS = {
       badge: ['...kkkkkk...','..kggggggk..','..kwwwwwwk..','.kwwuukwwwk.','.kwwuukbbwk.','.kwwwwwwwwk.','.kwwbbbbwwk.','.kwwwwwwwwk.','..kkkkkkkk..','............'],
@@ -844,8 +582,9 @@
     }
 
     /* ============================================================================
-       3. 讀取外部題庫檔 (questions.js)
+       3. 讀取外部資料檔 (avatars.js 與 questions.js)
        ============================================================================ */
+    const AVATAR_POOL = window.AVATAR_POOL || [];
     const SEASONS_DATA = window.SEASONS_DATA || [];
 
     /* ============================================================================
@@ -968,7 +707,7 @@
 
     function updateHUD() {
       const season = SEASONS_DATA[state.seasonIndex];
-      if (!season) return;
+      if (!season || !state.avatar) return;
       document.getElementById('hudName').textContent = state.playerName;
       document.getElementById('hudTypeBadge').textContent = state.avatar.categoryLabel;
       document.getElementById('hudMoveStyle').textContent = `移動方式：${state.avatar.moveDesc}`;
@@ -1545,6 +1284,7 @@
     }
 
     function renderPlayerCharacter() {
+      if (!state.avatar) return;
       const p = state.player;
       const isObj = state.avatar.category === 'object';
 
@@ -1603,6 +1343,7 @@
 
     let previewAnimTick = 0;
     function renderStartPreview() {
+      if (!state.avatar) return;
       const pCanvas = document.getElementById('previewAvatarCanvas');
       const pCtx = pCanvas.getContext('2d');
       pCtx.clearRect(0, 0, 112, 112);
@@ -1641,6 +1382,7 @@
 
     function updateStartAvatarUI() {
       const av = state.avatar;
+      if (!av) return;
       document.getElementById('avatarTitleDisplay').textContent = av.name;
       document.getElementById('avatarDescDisplay').textContent = av.desc;
       const tag = document.getElementById('previewCategoryTag');
@@ -1652,6 +1394,7 @@
     }
 
     document.getElementById('btnRerollAvatar').addEventListener('click', () => {
+      if (AVATAR_POOL.length === 0) return;
       sfx.reroll();
       let next;
       do {
@@ -1807,7 +1550,9 @@
     document.getElementById('btnReplayFromEnding').addEventListener('click', resetToStart);
 
     window.addEventListener('load', () => {
-      state.avatar = AVATAR_POOL[Math.floor(Math.random() * AVATAR_POOL.length)];
+      if (AVATAR_POOL.length > 0) {
+        state.avatar = AVATAR_POOL[Math.floor(Math.random() * AVATAR_POOL.length)];
+      }
       updateStartAvatarUI();
       renderStartPreview();
       gameLoop();

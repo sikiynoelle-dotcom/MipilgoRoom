@@ -13,7 +13,7 @@ window.AVATAR_POOL = [
     category: 'character',
     categoryLabel: '人物類',
     moveDesc: '雙腳步行入場',
-    desc: '褐色頭髮、戴著圓框眼鏡、穿著黃白條紋上衣與淺藍長褲的少年崔仁涉，心裡藏著不敢說出口的初戀秘密。',
+    desc: '大眼單純的小彼得，脆弱又擁有許多夢想。',
     sprite: [
       '....kkkkkk......',
       '...kcccccck.....',
@@ -39,7 +39,7 @@ window.AVATAR_POOL = [
     category: 'character',
     categoryLabel: '人物類',
     moveDesc: '雙腳步行入場',
-    desc: '深咖啡色頭髮、身穿綠色橄欖球衣（中間白色印著 W）與綠褲子的少年李偶然，眾人眼中的白馬王子。',
+    desc: '眾人眼中的白馬王子，每天都有不同女生想成為他法拉利的副駕。',
     sprite: [
       '....kkkkkk......',
       '...kCCCCCCk.....',
@@ -91,7 +91,7 @@ window.AVATAR_POOL = [
     category: 'character',
     categoryLabel: '人物類',
     moveDesc: '雙腳步行入場',
-    desc: '褐色頭髮、戴著圓框眼鏡、身穿扣好鈕扣的咖啡色西裝打領帶與咖啡色長褲的專屬經紀人，完美掌握偶然所有喜好。',
+    desc: '褐色頭髮且個性拘謹，目標成為沒存在感、期滿被開除的經紀人，完美掌握偶然所有喜好。',
     sprite: [
       '....kkkkkk......',
       '...kcccccck.....',
@@ -117,7 +117,7 @@ window.AVATAR_POOL = [
     category: 'character',
     categoryLabel: '人物類',
     moveDesc: '雙腳步行入場',
-    desc: '華麗耀眼的大小姐，也是仁涉下定決心去接近李偶然的關鍵人物，故事一切的開端。',
+    desc: '小彼得的摯友，也是仁涉下定決心去接近李偶然的關鍵人物，故事一切的開端。',
     sprite: [
       '....gggggg......',
       '..kkggggggggkk..',
@@ -169,7 +169,7 @@ window.AVATAR_POOL = [
     category: 'object',
     categoryLabel: '物品類',
     moveDesc: 'Q彈跳躍入場',
-    desc: '密密麻麻寫滿李偶然飲食習慣、過敏源與行程細節的隨身筆記本。移動時會一跳一跳前進！',
+    desc: '密密麻麻寫滿李偶然飲食習慣、喜好與行程細節的隨身筆記本。移動時會一跳一跳前進！',
     sprite: [
       '................',
       '...kkkkkkkkkk...',
@@ -243,11 +243,11 @@ window.AVATAR_POOL = [
   },
   {
     id: 'diary',
-    name: '粉色秘密日記本',
+    name: '秘密日記本',
     category: 'object',
     categoryLabel: '物品類',
     moveDesc: 'Q彈跳躍入場',
-    desc: '繫著金色小鎖扣的粉色日記本，封存著年少時期最純粹也最酸澀的暗戀心情。移動時會 Q 彈跳躍！',
+    desc: '繫著金色小鎖扣的日記本，封存著年少時期最純粹也最酸澀的暗戀心情。移動時會 Q 彈跳躍！',
     sprite: [
       '................',
       '...kkkkkkkkkk...',

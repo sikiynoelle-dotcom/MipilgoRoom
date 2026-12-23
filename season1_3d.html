@@ -24,6 +24,7 @@
       <a id="btn2d" href="./LoveHistoryCausedbyWillful%20Negligence.html" class="px-2 py-1 rounded bg-[#3a334e] text-white font-bold text-xs">2D 展間</a>
       <button id="btnToggleHitboxes" class="px-2 py-1 rounded bg-[#8c6d46] text-white font-bold text-xs">地板邊界：關</button>
       <button id="btnResetView" class="px-2 py-1 rounded bg-[#496a81] text-white font-bold text-xs">重置視角</button>
+      <button id="btnMute" class="px-2 py-1 rounded bg-[#6d597a] text-white font-bold text-xs">🔊 音效：開</button>
       <div class="pl-1">
         <div id="uiTitle" class="font-black text-[#f6c959]">SEASON 01 ‧ 3D 貼圖房間</div>
         <div id="uiHint" class="text-[11px] text-[#cbbba0]">點擊地板走動｜點照片只開最上層｜WASD 微調｜拖曳轉視角</div>
@@ -97,6 +98,74 @@
     document.getElementById('btnLobby').href = `./index.html?lang=${encodeURIComponent(lang)}`;
     document.getElementById('btn2d').href = `./LoveHistoryCausedbyWillful%20Negligence.html?${backQuery}`;
 
+    // Web Audio API 內建合成音效（免額外音檔，跟隨使用者點擊解鎖）
+    let audioCtx = null;
+    let soundMuted = false;
+    const btnMute = document.getElementById('btnMute');
+
+    function updateMuteButton() {
+      btnMute.textContent = soundMuted
+        ? (isKo ? '🔇 소리: 꺼짐' : '🔇 音效：關')
+        : (isKo ? '🔊 소리: 켜짐' : '🔊 音效：開');
+    }
+
+    function ensureAudioContext() {
+      if (soundMuted) return null;
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return null;
+      if (!audioCtx) audioCtx = new AudioContextClass();
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration = 0.12, type = 'sine', delay = 0, gainPeak = 0.12) {
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    const sfx = {
+      click: () => playTone(620, 0.06, 'triangle', 0, 0.08),
+      correct: () => {
+        playTone(587.33, 0.11, 'sine', 0, 0.12);
+        playTone(880, 0.18, 'triangle', 0.09, 0.13);
+      },
+      wrong: () => {
+        playTone(230, 0.14, 'sawtooth', 0, 0.08);
+        playTone(175, 0.18, 'sine', 0.1, 0.09);
+      },
+      complete: () => {
+        playTone(523.25, 0.14, 'triangle', 0, 0.12);
+        playTone(659.25, 0.14, 'triangle', 0.12, 0.12);
+        playTone(783.99, 0.28, 'sine', 0.24, 0.14);
+      }
+    };
+
+    btnMute.onclick = () => {
+      soundMuted = !soundMuted;
+      updateMuteButton();
+      if (!soundMuted) {
+        ensureAudioContext();
+        sfx.click();
+      }
+    };
+
+    window.addEventListener('pointerdown', () => { ensureAudioContext(); }, { passive: true });
+    window.addEventListener('keydown', () => { ensureAudioContext(); }, { passive: true });
+
     if (isKo) {
       document.documentElement.lang = 'ko';
       document.getElementById('uiTitle').textContent = `SEASON 01 ‧ 3D 텍스처 방 (${playerName})`;
@@ -107,6 +176,7 @@
     } else {
       document.getElementById('uiTitle').textContent = `SEASON 01 ‧ 3D 貼圖房間（${playerName}）`;
     }
+    updateMuteButton();
 
     const rawSeason = isKo ? window.SEASON_1_DATA_KO : window.SEASON_1_DATA;
     const pool = Array.isArray(rawSeason?.questions) ? [...rawSeason.questions] : [];
@@ -117,6 +187,7 @@
     const questions = pool.slice(0, 10);
     const totalQuestions = questions.length || 10;
     const solved = new Set();
+    let completedAnnounced = false;
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -261,6 +332,7 @@
     let showFloorBounds = false;
     const btnHit = document.getElementById('btnToggleHitboxes');
     btnHit.onclick = () => {
+      sfx.click();
       showFloorBounds = !showFloorBounds;
       btnHit.textContent = showFloorBounds ? (isKo ? '바닥 경계: 켜짐' : '地板邊界：開') : (isKo ? '바닥 경계: 꺼짐' : '地板邊界：關');
       floorLine.material.opacity = showFloorBounds ? 0.9 : 0.0;
@@ -441,11 +513,15 @@
     let walkPhase = 0;
 
     function modalOpen() { return !document.getElementById('quizModal').classList.contains('hidden'); }
-    document.getElementById('btnResetView').onclick = () => { camYaw = 0; };
+    document.getElementById('btnResetView').onclick = () => { sfx.click(); camYaw = 0; };
 
     window.addEventListener('keydown', e => {
       keys[e.key.toLowerCase()] = true;
-      if (e.key === ' ' && nearestHotspot && !modalOpen()) { e.preventDefault(); openQuiz(nearestHotspot.userData.qIdx); }
+      if (e.key === ' ' && nearestHotspot && !modalOpen()) {
+        e.preventDefault();
+        sfx.click();
+        openQuiz(nearestHotspot.userData.qIdx);
+      }
     });
     window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
 
@@ -485,6 +561,7 @@
         .sort((a, b) => b.object.position.z - a.object.position.z);
 
       if (cardHits.length > 0) {
+        sfx.click();
         const topCard = cardHits[0].object;
         bringCardToTop(topCard);
         const dest = { x: topCard.position.x, y: topCard.position.y };
@@ -497,6 +574,7 @@
       }
 
       if (raycaster.ray.intersectPlane(floorPlane, hitPoint)) {
+        sfx.click();
         const dest = { x: hitPoint.x, y: hitPoint.y };
         clampToFloorPolygon(dest);
         moveTarget = dest;
@@ -509,6 +587,10 @@
     function checkAllSolved() {
       if (solved.size >= totalQuestions) {
         document.getElementById('completeBanner').classList.remove('hidden');
+        if (!completedAnnounced) {
+          completedAnnounced = true;
+          sfx.complete();
+        }
       }
     }
 
@@ -532,6 +614,7 @@
         b.textContent = `${['A', 'B', 'C', 'D'][idx]}. ${txt}`;
         b.onclick = () => {
           if (idx === q.answer) {
+            sfx.correct();
             solved.add(qIdx);
             document.getElementById('uiProg').textContent = `${solved.size} / ${totalQuestions}`;
             const card = photoCards[qIdx];
@@ -540,6 +623,7 @@
             fb.textContent = (isKo ? '정답입니다! ' : '答對了！') + (q.explanation || '');
             checkAllSolved();
           } else {
+            sfx.wrong();
             fb.className = 'mt-3 p-3 rounded border-2 bg-[#ffe5ec] border-[#c9184a] text-[#800f2f] text-sm font-bold';
             fb.textContent = isKo ? '오답입니다. 다시 시도해 보세요.' : '再試試看～';
           }
@@ -550,8 +634,8 @@
       document.getElementById('quizModal').classList.remove('hidden');
     }
 
-    document.getElementById('btnCloseQuiz').onclick = () => document.getElementById('quizModal').classList.add('hidden');
-    document.getElementById('btnInteract').onclick = () => { if (nearestHotspot) openQuiz(nearestHotspot.userData.qIdx); };
+    document.getElementById('btnCloseQuiz').onclick = () => { sfx.click(); document.getElementById('quizModal').classList.add('hidden'); };
+    document.getElementById('btnInteract').onclick = () => { if (nearestHotspot) { sfx.click(); openQuiz(nearestHotspot.userData.qIdx); } };
 
     function animate() {
       requestAnimationFrame(animate);

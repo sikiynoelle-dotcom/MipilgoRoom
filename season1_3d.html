@@ -9,8 +9,8 @@
   <style>
     * { box-sizing: border-box; user-select: none; }
     body { margin: 0; overflow: hidden; background: #f5f2eb; color: #f7f2e7; font-family: 'Noto Sans TC', 'Noto Sans KR', sans-serif; }
-    #hud { position: fixed; top: 12px; left: 12px; right: 12px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; pointer-events: none; z-index: 20; }
-    .hud-card { pointer-events: auto; background: rgba(30,26,41,0.92); border: 2px solid #e7d3a3; border-radius: 8px; padding: 8px 14px; font-size: 13px; }
+    #hud { position: fixed; top: 12px; left: 12px; right: 12px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; align-items: center; pointer-events: none; z-index: 20; }
+    .hud-card { pointer-events: auto; background: rgba(30,26,41,0.92); border: 2px solid #e7d3a3; border-radius: 8px; padding: 7px 12px; font-size: 13px; }
     #prompt { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 20; }
     #completeBanner { position: fixed; top: 76px; left: 50%; transform: translateX(-50%); z-index: 25; }
     canvas { display: block; image-rendering: pixelated; }
@@ -19,12 +19,12 @@
 <body>
 
   <div id="hud">
-    <div class="hud-card flex flex-wrap items-center gap-2.5">
-      <a id="btnLobby" href="./index.html" class="px-2.5 py-1 rounded bg-[#52796f] text-white font-bold text-xs">🏠 大廳</a>
-      <a id="btn2d" href="./LoveHistoryCausedbyWillful%20Negligence.html" class="px-2.5 py-1 rounded bg-[#3a334e] text-white font-bold text-xs">2D 展間</a>
-      <button id="btnToggleHitboxes" class="px-2.5 py-1 rounded bg-[#8c6d46] text-white font-bold text-xs">地板邊界：關</button>
-      <button id="btnResetView" class="px-2.5 py-1 rounded bg-[#496a81] text-white font-bold text-xs">重置視角</button>
-      <div>
+    <div class="hud-card flex flex-wrap items-center gap-1.5">
+      <a id="btnLobby" href="./index.html" class="px-2 py-1 rounded bg-[#52796f] text-white font-bold text-xs">🏠 大廳</a>
+      <a id="btn2d" href="./LoveHistoryCausedbyWillful%20Negligence.html" class="px-2 py-1 rounded bg-[#3a334e] text-white font-bold text-xs">2D 展間</a>
+      <button id="btnToggleHitboxes" class="px-2 py-1 rounded bg-[#8c6d46] text-white font-bold text-xs">地板邊界：關</button>
+      <button id="btnResetView" class="px-2 py-1 rounded bg-[#496a81] text-white font-bold text-xs">重置視角</button>
+      <div class="pl-1">
         <div id="uiTitle" class="font-black text-[#f6c959]">SEASON 01 ‧ 3D 貼圖房間</div>
         <div id="uiHint" class="text-[11px] text-[#cbbba0]">點擊地板走動｜點照片只開最上層｜WASD 微調｜拖曳轉視角</div>
       </div>
@@ -364,8 +364,8 @@
       card.renderOrder = Math.round(topZCounter * 1000);
     }
 
-    // 4. 選定角色建立（改用 3D 化身 PNG + 地板接觸陰影）
-    function createAvatar3DGroup(avatarKey, size = 0.86) {
+    // 4. 選定角色建立（3D 化身 PNG + 放大比例尺 + 同步陰影與腳底對齊）
+    function createAvatar3DGroup(avatarKey, size = 1.52) {
       const group = new THREE.Group();
       const url = AVATAR_3D_MAP[String(avatarKey)] || AVATAR_3D_MAP['1'];
 
@@ -383,11 +383,12 @@
           depthWrite: false
         })
       );
-      avatarMesh.position.set(0, size * 0.36, 0.04);
+      const baseY = size * 0.34;
+      avatarMesh.position.set(0, baseY, 0.04);
+      avatarMesh.userData.baseY = baseY;
       avatarMesh.name = 'avatarMesh';
       group.add(avatarMesh);
 
-      // 地板柔和陰影，強化 3D 融入感
       const shadowCanvas = document.createElement('canvas');
       shadowCanvas.width = 64;
       shadowCanvas.height = 64;
@@ -401,7 +402,7 @@
       shadowTex.colorSpace = THREE.SRGBColorSpace;
 
       const shadowMesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(size * 0.62, size * 0.24),
+        new THREE.PlaneGeometry(size * 0.58, size * 0.22),
         new THREE.MeshBasicMaterial({
           map: shadowTex,
           transparent: true,
@@ -415,8 +416,9 @@
       return group;
     }
 
-    const player = createAvatar3DGroup(avatarIdParam, 0.86);
+    const player = createAvatar3DGroup(avatarIdParam, 1.52);
     const playerAvatarMesh = player.getObjectByName('avatarMesh');
+    const playerBaseY = playerAvatarMesh?.userData?.baseY ?? 0.52;
     player.position.set(0.35, -2.05, 0.35);
     player.renderOrder = 999;
     roomGroup.add(player);
@@ -611,10 +613,10 @@
 
         if (moving) {
           walkPhase += 0.2;
-          const hop = Math.abs(Math.sin(walkPhase)) * 0.045;
+          const hop = Math.abs(Math.sin(walkPhase)) * 0.06;
           player.position.z = topZCounter + 0.05;
           if (playerAvatarMesh) {
-            playerAvatarMesh.position.y = 0.31 + hop;
+            playerAvatarMesh.position.y = playerBaseY + hop;
             if (moveDirX < -0.05) playerAvatarMesh.scale.x = -Math.abs(playerAvatarMesh.scale.x);
             if (moveDirX >  0.05) playerAvatarMesh.scale.x =  Math.abs(playerAvatarMesh.scale.x);
           }
@@ -625,7 +627,7 @@
         } else {
           walkPhase = 0;
           player.position.z = topZCounter + 0.05;
-          if (playerAvatarMesh) playerAvatarMesh.position.y = 0.31;
+          if (playerAvatarMesh) playerAvatarMesh.position.y = playerBaseY;
         }
       }
 

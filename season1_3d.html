@@ -68,7 +68,7 @@
       </p>
       <div class="flex justify-end gap-2.5">
         <button id="btnStayRoom" class="px-4 py-2 rounded bg-[#3a334e] text-white font-bold text-sm">留在房間</button>
-        <a id="btnNextRoom" href="./season2_3d.html" class="px-5 py-2 rounded bg-[#e63946] hover:bg-[#ff4d5a] text-white font-black text-sm">進入下一間房間 →</a>
+        <a id="btnNextRoom" href="./corridor_s1_s2.html" class="px-5 py-2 rounded bg-[#e63946] hover:bg-[#ff4d5a] text-white font-black text-sm">前往劇情走廊 →</a>
       </div>
     </div>
   </div>
@@ -110,10 +110,10 @@
     const avatarIdParam = params.get('avatarId') ?? '0';
 
     const backQuery = new URLSearchParams({ lang, name: playerName, avatarId: avatarIdParam }).toString();
-    const nextRoomQuery = new URLSearchParams({ lang, name: playerName, avatarId: avatarIdParam, from: 'season1' }).toString();
+    const corridorQuery = new URLSearchParams({ lang, name: playerName, avatarId: avatarIdParam, from: 'season1' }).toString();
     document.getElementById('btnLobby').href = `./index.html?lang=${encodeURIComponent(lang)}`;
     document.getElementById('btn2d').href = `./LoveHistoryCausedbyWillful%20Negligence.html?${backQuery}`;
-    document.getElementById('btnNextRoom').href = `./season2_3d.html?${nextRoomQuery}`;
+    document.getElementById('btnNextRoom').href = `./corridor_s1_s2.html?${corridorQuery}`;
 
     // Web Audio API 內建合成音效（免額外音檔，跟隨使用者點擊解鎖）
     let audioCtx = null;
@@ -194,7 +194,7 @@
       document.getElementById('corridorTitle').textContent = '스토리 복도: 이어지는 기억';
       document.getElementById('corridorText').textContent = '시즌 1의 흩어진 사진들이 모두 제자리를 찾았습니다. 복도를 지나 다음 방으로 넘어가세요.';
       document.getElementById('btnStayRoom').textContent = '방에 머무르기';
-      document.getElementById('btnNextRoom').textContent = '다음 방으로 이동 →';
+      document.getElementById('btnNextRoom').textContent = '스토리 복도로 이동 →';
     } else {
       document.getElementById('uiTitle').textContent = `SEASON 01 ‧ 3D 貼圖房間（${playerName}）`;
     }
@@ -540,7 +540,7 @@
     targetMarker.renderOrder = 990;
     roomGroup.add(targetMarker);
 
-    // 5. 控制：只有 Click 才移動；重疊照片只開最上面那張；全對後可點紅色箭頭進走廊
+    // 5. 控制：只有 Click 才移動；重疊照片只開最上面那張；全對後可點紅色箭頭開走廊 Modal
     const keys = {};
     let nearestHotspot = null;
     let nearCorridor = false;

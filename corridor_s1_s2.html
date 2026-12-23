@@ -26,7 +26,7 @@
       <button id="btnMute" class="px-2 py-1 rounded bg-[#6d597a] text-white font-bold text-xs">🔊 音效：開</button>
       <div class="pl-1">
         <div id="uiTitle" class="font-black text-[#f6c959]">STORY CORRIDOR ‧ S01 → S02</div>
-        <div id="uiHint" class="text-[11px] text-[#cbbba0]">點擊地板走動｜點藍框 3 張畫讀劇情回顧｜沿紅色箭頭到門口</div>
+        <div id="uiHint" class="text-[11px] text-[#cbbba0]">點擊地板走動｜點牆上 3 張畫讀劇情回顧｜沿紅色箭頭到門口</div>
       </div>
     </div>
     <div class="hud-card text-center min-w-[108px]">
@@ -87,7 +87,8 @@
 
     const CORRIDOR_TEXTURE_URL = './img/corridor_s1_s2.jpeg';
     const MAX_CAM_YAW = 0.55;
-    const EXIT_SPOT = { x: 2.35, y: 0.28 }; // 走廊盡頭門口位置（須走到此處才能開門）
+    // 紅色箭頭與門口互動點：對齊藍色箭頭位置並指向走廊盡頭玻璃門
+    const EXIT_SPOT = { x: -0.25, y: 0.45 };
 
     const AVATAR_3D_MAP = {
       '0': './img/avatar_wooyeon.png',
@@ -166,7 +167,6 @@
     window.addEventListener('pointerdown', () => ensureAudioContext(), { passive: true });
     window.addEventListener('keydown', () => ensureAudioContext(), { passive: true });
 
-    // 從 season1.js 讀取劇情回顧 scenes（左牆 2 張 + 右牆 1 張）
     const fallbackScenes = isKo ? [
       { title: '명장면 I: 과도하게 완벽한 슈퍼팬', body: '새 매니저 최인섭의 철저한 준비가 오히려 이우연의 호기심을 자극한다.' },
       { title: '명장면 II: 만취 후 예외적인 동행', body: '냉담하던 이우연이 생일날 취한 인섭을 집으로 돌려보내며 과거의 잔상이 겹친다.' },
@@ -184,7 +184,7 @@
     if (isKo) {
       document.documentElement.lang = 'ko';
       document.getElementById('uiTitle').textContent = `STORY CORRIDOR ‧ S01 → S02 (${playerName})`;
-      document.getElementById('uiHint').textContent = '바닥 클릭 이동 | 파란 테두리 3점 회고 | 빨간 화살표로 문 앞 이동';
+      document.getElementById('uiHint').textContent = '바닥 클릭 이동 | 벽면 3점 회고 | 빨간 화살표로 문 앞 이동';
       document.getElementById('uiProgLabel').textContent = '스토리 회고';
       document.getElementById('storyBanner').textContent = '🕯️ 벽면 3점의 그림으로 시즌 1을 회고한 뒤, 빨간 화살표를 따라 문 앞으로 가세요.';
       document.getElementById('btnMemory').textContent = '🖼️ 스토리 회고 [Space]';
@@ -200,11 +200,11 @@
     }
     updateMuteButton();
 
-    // 對應截圖藍框 3 張畫的位置（左牆 2 張、右牆 1 張）與角色可走到的互動點
+    // 縮進牆壁畫框內的 3 張劇情回顧畫作（左牆 2 張、右牆 1 張）
     const PAINTING_SPECS = [
-      { id: 0, x: -3.55, y:  0.48, w: 1.32, h: 1.88, rotY:  0.34, standX: -2.45, standY: -1.15, accent: '#b55239', tone: '#f3d9b1' },
-      { id: 1, x: -2.02, y:  0.22, w: 1.06, h: 1.52, rotY:  0.34, standX: -1.15, standY: -1.45, accent: '#4a5d6e', tone: '#e6dcc8' },
-      { id: 2, x:  3.45, y:  0.55, w: 1.16, h: 1.78, rotY: -0.36, standX:  1.45, standY: -0.45, accent: '#2b2623', tone: '#f2e3c6' }
+      { id: 0, x: -3.62, y:  0.42, w: 0.78, h: 1.24, rotY:  0.34, standX: -2.45, standY: -1.15, accent: '#b55239', tone: '#f3d9b1' },
+      { id: 1, x: -2.06, y:  0.18, w: 0.56, h: 0.94, rotY:  0.34, standX: -1.15, standY: -1.45, accent: '#4a5d6e', tone: '#e6dcc8' },
+      { id: 2, x:  3.48, y:  0.46, w: 0.62, h: 1.12, rotY: -0.36, standX:  1.45, standY: -0.45, accent: '#2b2623', tone: '#f2e3c6' }
     ];
 
     const readScenes = new Set();
@@ -326,38 +326,36 @@
       pos.x = best.x; pos.y = best.y;
     }
 
-    // 繪製藍框 3 張劇情回顧畫作貼圖（參考原本 2D 構圖與 season1.js 名場面）
+    // 緊貼牆壁畫框內部的劇情回顧貼圖
     function makeScenePaintingTexture(spec, sceneObj, isRead) {
       const c = document.createElement('canvas');
-      c.width = 256;
-      c.height = 360;
+      c.width = 200;
+      c.height = 320;
       const ctx = c.getContext('2d');
 
       ctx.fillStyle = spec.tone;
-      ctx.fillRect(0, 0, 256, 360);
+      ctx.fillRect(0, 0, 200, 320);
 
-      // 2D 風格色塊與剪影構圖
       ctx.fillStyle = spec.accent;
       ctx.beginPath();
-      ctx.arc(128, 128, 66, 0, Math.PI * 2);
+      ctx.arc(100, 108, 46, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.fillStyle = 'rgba(44, 36, 29, 0.22)';
-      ctx.fillRect(36, 170, 184, 92);
+      ctx.fillRect(28, 152, 144, 68);
 
-      // 底部劇情回顧標題條
-      ctx.fillStyle = 'rgba(30, 26, 41, 0.88)';
-      ctx.fillRect(14, 266, 228, 78);
+      ctx.fillStyle = 'rgba(30, 26, 41, 0.9)';
+      ctx.fillRect(14, 236, 172, 68);
 
       ctx.fillStyle = isRead ? '#80cbc4' : '#f6c959';
-      ctx.font = '900 20px sans-serif';
+      ctx.font = '900 18px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(`SCENE 0${spec.id + 1}${isRead ? ' ✔' : ''}`, 128, 295);
+      ctx.fillText(`S0${spec.id + 1}${isRead ? ' ✔' : ''}`, 100, 263);
 
       ctx.fillStyle = '#f7f2e7';
-      ctx.font = '700 16px sans-serif';
-      const shortTitle = (sceneObj?.title || '').replace(/^名場面\s*[I]+\s*[：:]\s*/, '').slice(0, 11);
-      ctx.fillText(shortTitle, 128, 326);
+      ctx.font = '700 14px sans-serif';
+      const shortTitle = (sceneObj?.title || '').replace(/^名場面\s*[I]+\s*[：:]\s*/, '').slice(0, 9);
+      ctx.fillText(shortTitle, 100, 289);
 
       const tex = new THREE.CanvasTexture(c);
       tex.colorSpace = THREE.SRGBColorSpace;
@@ -370,11 +368,11 @@
       const mat = new THREE.MeshBasicMaterial({
         map: makeScenePaintingTexture(spec, rawScenes[spec.id], false),
         transparent: true,
-        opacity: 0.94,
+        opacity: 0.92,
         depthWrite: false
       });
       const mesh = new THREE.Mesh(new THREE.PlaneGeometry(spec.w, spec.h), mat);
-      mesh.position.set(spec.x, spec.y, 0.22);
+      mesh.position.set(spec.x, spec.y, 0.16);
       mesh.rotation.y = spec.rotY;
       mesh.renderOrder = 250 + spec.id;
       mesh.userData = { spec, sceneObj: rawScenes[spec.id] };
@@ -390,15 +388,15 @@
       mesh.material.needsUpdate = true;
     }
 
-    // 紅色出口箭頭（指向第二季房間門口）
+    // 紅色箭頭：跟隨藍色箭頭位置並指向走廊盡頭玻璃門
     const arrowShape = new THREE.Shape();
-    arrowShape.moveTo(-0.36, -0.15);
-    arrowShape.lineTo(0.08, -0.15);
-    arrowShape.lineTo(0.08, -0.34);
-    arrowShape.lineTo(0.48, 0.0);
-    arrowShape.lineTo(0.08, 0.34);
-    arrowShape.lineTo(0.08, 0.15);
-    arrowShape.lineTo(-0.36, 0.15);
+    arrowShape.moveTo(-0.34, -0.14);
+    arrowShape.lineTo(0.08, -0.14);
+    arrowShape.lineTo(0.08, -0.32);
+    arrowShape.lineTo(0.46, 0.0);
+    arrowShape.lineTo(0.08, 0.32);
+    arrowShape.lineTo(0.08, 0.14);
+    arrowShape.lineTo(-0.34, 0.14);
     arrowShape.closePath();
 
     const corridorArrow = new THREE.Group();
@@ -410,11 +408,11 @@
       new THREE.ShapeGeometry(arrowShape),
       new THREE.MeshBasicMaterial({ color: 0xfff3b0, transparent: true, opacity: 0.45, depthWrite: false })
     );
-    arrowHalo.scale.setScalar(1.2);
+    arrowHalo.scale.setScalar(1.18);
     arrowHalo.position.z = -0.01;
     corridorArrow.add(arrowHalo, arrowMesh);
     corridorArrow.position.set(EXIT_SPOT.x, EXIT_SPOT.y, 0.45);
-    corridorArrow.rotation.z = 0.24;
+    corridorArrow.rotation.z = Math.PI * 0.48;
     corridorArrow.renderOrder = 900;
     roomGroup.add(corridorArrow);
 
@@ -558,14 +556,12 @@
       pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
 
-      // 點擊紅色箭頭 → 走到門口才開門
       const arrowHits = raycaster.intersectObjects([arrowMesh, arrowHalo], false);
       if (arrowHits.length > 0) {
         walkToGate();
         return;
       }
 
-      // 點擊藍框 3 張畫 → 走到該畫作前方並開啟劇情回顧
       const artHits = raycaster.intersectObjects(paintingMeshes, false);
       if (artHits.length > 0) {
         sfx.click();

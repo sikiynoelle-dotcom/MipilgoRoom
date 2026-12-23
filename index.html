@@ -61,15 +61,18 @@
       選擇你想進入的作品章節（未來可在此擴充更多外傳或新作）
     </p>
 
-    <!-- 章節呼叫區 (如同 C 語言的 switch-case 呼叫不同 function) -->
+    <!-- 章節呼叫區 -->
     <div class="grid grid-cols-1 gap-4">
-      <!-- 章節 1：未必故意的戀愛史 -->
-      <a id="uiCh1Btn" href="./LoveHistoryCausedbyWillful%20Negligence.html"
+      <a id="uiCh1Btn" href="./LoveHistoryCausedbyWillful%20Negligence.html?lang=zh"
          class="pixel-btn bg-[#e09f3e] text-[#1a1510] px-6 py-4 text-base sm:text-lg w-full">
         🚪 進入章節 01：《未必故意的戀愛史》（S1～S3 記憶展間）
       </a>
 
-      <!-- 預留擴充槽位 -->
+      <a id="uiCh1_3dBtn" href="./season1_3d.html?lang=zh"
+         class="pixel-btn bg-[#52796f] text-white px-6 py-3.5 text-sm sm:text-base w-full">
+        🧭 進入 S1 3D 房間（360° 跟隨視角體驗版）
+      </a>
+
       <button id="uiCh2Btn" disabled
               class="pixel-btn bg-[#2f2a3e] text-[#8d8299] px-6 py-4 text-sm sm:text-base w-full cursor-not-allowed">
         🔒 章節 02：確定故意的戀愛史 / 外傳（擴充預留中...）
@@ -77,68 +80,78 @@
     </div>
 
     <div id="uiArchNote" class="mt-8 text-xs text-[#8e829e]">
-      <!-- 架構說明：index.html（總入口）➔ 呼叫各章節獨立 HTML ➔ 動態載入各季 JS 題庫 -->
+      架構說明：index.html（總入口）➔ 2D 主展間 / S1 3D 房間 ➔ 動態載入各季 JS 題庫
     </div>
   </div>
 
-  <!-- 載入多語系對照表 -->
   <script src="./i18n.js"></script>
   <script>
-    // 備援語系狀態（避免本機 file:// 開啟時 localStorage 受限）
-    let activeLang = 'zh';
-    try {
-      activeLang = localStorage.getItem('pixel_gallery_lang') || 'zh';
-    } catch (e) {
-      activeLang = 'zh';
+    const STORAGE_KEY = 'pixel_gallery_lang';
+    let memLang = 'zh';
+
+    function readLang() {
+      const qLang = new URLSearchParams(window.location.search).get('lang');
+      if (qLang === 'ko' || qLang === 'zh') return qLang;
+      if (window.getCurrentLang) {
+        try { return window.getCurrentLang(); } catch (e) {}
+      }
+      try { return localStorage.getItem(STORAGE_KEY) || memLang; } catch (e) { return memLang; }
+    }
+
+    function writeLang(lang) {
+      memLang = lang;
+      if (window.setCurrentLang) {
+        try { window.setCurrentLang(lang); } catch (e) {}
+      }
+      try { localStorage.setItem(STORAGE_KEY, lang); } catch (e) {}
+    }
+
+    function tr(key, fallbackZh, fallbackKo) {
+      if (window.t) {
+        const val = window.t(key);
+        if (val && val !== key) return val;
+      }
+      return memLang === 'ko' ? fallbackKo : fallbackZh;
     }
 
     function applyLobbyLang() {
-      const lang = typeof window.getCurrentLang === 'function' ? window.getCurrentLang() : activeLang;
-      const safeT = (key, fallbackZh, fallbackKo) => {
-        if (typeof window.t === 'function' && window.I18N_DICT) {
-          return window.t(key);
-        }
-        return lang === 'ko' ? fallbackKo : fallbackZh;
-      };
+      const lang = readLang();
+      memLang = lang;
+      document.documentElement.lang = lang === 'ko' ? 'ko' : 'zh-Hant';
 
-      document.getElementById('uiLobbyBadge').textContent = safeT('lobbyBadge', 'MAIN ENTRY ‧ 總入口大廳', 'MAIN ENTRY ‧ 메인 로비');
-      document.getElementById('uiLobbyTitle').textContent = safeT('lobbyTitle', '像素記憶展間 ✦ 章節選單', '픽셀 기억 전시관 ✦ 챕터 선택');
-      document.getElementById('uiLobbySub').textContent = safeT('lobbySub', '選擇你想進入的作品章節（未來可在此擴充更多外傳或新作）', '입장할 작품 챕터를 선택하세요 (추후 외전 및 신작 확장 가능)');
+      document.getElementById('uiLobbyBadge').textContent = tr('lobbyBadge', 'MAIN ENTRY ‧ 總入口大廳', 'MAIN ENTRY ‧ 메인 로비');
+      document.getElementById('uiLobbyTitle').textContent = tr('lobbyTitle', '像素記憶展間 ✦ 章節選單', '픽셀 기억 전시관 ✦ 챕터 선택');
+      document.getElementById('uiLobbySub').textContent = tr('lobbySub', '選擇你想進入的作品章節', '입장할 챕터를 선택하세요');
+      document.getElementById('uiCh1Btn').textContent = tr(
+        'ch1Btn',
+        '🚪 進入章節 01：《未必故意的戀愛史》（S1～S3 記憶展間）',
+        '🚪 챕터 01 입장: 《미필적 고의에 의한 연애사》 (S1~S3)'
+      );
+      document.getElementById('uiCh1_3dBtn').textContent =
+        lang === 'ko'
+          ? '🧭 시즌 1 3D 방 입장 (360° 시점 회전 체험판)'
+          : '🧭 進入 S1 3D 房間（360° 跟隨視角體驗版）';
+      document.getElementById('uiCh2Btn').textContent = tr('ch2Btn', '🔒 章節 02（擴充預留中...）', '🔒 챕터 02 (준비 중...)');
+      document.getElementById('uiArchNote').textContent = tr(
+        'archNote',
+        '架構說明：index.html（總入口）➔ 2D 主展間 / S1 3D 房間 ➔ 動態載入各季 JS 題庫',
+        '구조: index.html (로비) ➔ 2D 전시관 / S1 3D 방 ➔ 시즌별 JS 퀴즈 로드'
+      );
 
-      const ch1Btn = document.getElementById('uiCh1Btn');
-      ch1Btn.textContent = safeT('ch1Btn', '🚪 進入章節 01：《未必故意的戀愛史》（S1～S3 記憶展間）', '🚪 챕터 01 입장: 《미필적 고의에 의한 연애사》 (S1~S3 전시관)');
-      // 如同 C 語言呼叫 function 並直接傳入參數：?lang=zh 或 ?lang=ko
-      ch1Btn.href = `./LoveHistoryCausedbyWillful%20Negligence.html?lang=${lang}`;
+      const encodedLang = encodeURIComponent(lang);
+      document.getElementById('uiCh1Btn').href = `./LoveHistoryCausedbyWillful%20Negligence.html?lang=${encodedLang}`;
+      document.getElementById('uiCh1_3dBtn').href = `./season1_3d.html?lang=${encodedLang}`;
 
-      document.getElementById('uiCh2Btn').textContent = safeT('ch2Btn', '🔒 章節 02：確定故意的戀愛史 / 外傳（擴充預留中...）', '🔒 챕터 02: 확정적 고의에 의한 연애사 / 외전 (확장 예정...)');
-      document.getElementById('uiArchNote').textContent = safeT('archNote', '架構說明：index.html（總入口）➔ 呼叫各章節獨立 HTML ➔ 動態載入各季 JS 題庫', '구조 설명: index.html (메인) ➔ 각 챕터 HTML 호출 ➔ 시즌별 JS 문제은행 동적 로드');
-
-      // 切換按鈕高亮樣式
       const btnZh = document.getElementById('btnLangZh');
       const btnKo = document.getElementById('btnLangKo');
-      if (lang === 'ko') {
-        btnKo.className = 'pixel-btn bg-[#f6c959] text-[#1a1510] px-3 py-1.5 text-xs';
-        btnZh.className = 'pixel-btn bg-[#352d47] text-[#f7f2e7] px-3 py-1.5 text-xs';
-      } else {
-        btnZh.className = 'pixel-btn bg-[#f6c959] text-[#1a1510] px-3 py-1.5 text-xs';
-        btnKo.className = 'pixel-btn bg-[#352d47] text-[#f7f2e7] px-3 py-1.5 text-xs';
-      }
+      const activeCls = 'pixel-btn bg-[#f6c959] text-[#1a1510] px-3 py-1.5 text-xs';
+      const idleCls = 'pixel-btn bg-[#352d47] text-[#f7f2e7] px-3 py-1.5 text-xs';
+      btnZh.className = lang === 'zh' ? activeCls : idleCls;
+      btnKo.className = lang === 'ko' ? activeCls : idleCls;
     }
 
-    document.getElementById('btnLangZh').addEventListener('click', () => {
-      activeLang = 'zh';
-      if (typeof window.setCurrentLang === 'function') window.setCurrentLang('zh');
-      try { localStorage.setItem('pixel_gallery_lang', 'zh'); } catch (e) {}
-      applyLobbyLang();
-    });
-    document.getElementById('btnLangKo').addEventListener('click', () => {
-      activeLang = 'ko';
-      if (typeof window.setCurrentLang === 'function') window.setCurrentLang('ko');
-      try { localStorage.setItem('pixel_gallery_lang', 'ko'); } catch (e) {}
-      applyLobbyLang();
-    });
-
-    // 進入頁面時自動套用上次選擇的語言
+    document.getElementById('btnLangZh').addEventListener('click', () => { writeLang('zh'); applyLobbyLang(); });
+    document.getElementById('btnLangKo').addEventListener('click', () => { writeLang('ko'); applyLobbyLang(); });
     applyLobbyLang();
   </script>
 </body>

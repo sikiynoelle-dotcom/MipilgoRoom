@@ -73,12 +73,12 @@
     })();
     const isKo = lang === 'ko';
     const playerName = params.get('name') || (isKo ? '방문객' : '訪客');
-    const avatarId = Number(params.get('avatarId'));
+    const avatarIdParam = params.get('avatarId') ?? '0';
 
     const backQuery = new URLSearchParams({
       lang,
       name: playerName,
-      avatarId: Number.isNaN(avatarId) ? 0 : avatarId
+      avatarId: avatarIdParam
     }).toString();
 
     document.getElementById('btnLobby').href = `./index.html?lang=${encodeURIComponent(lang)}`;
@@ -120,18 +120,18 @@
     // 主房間貼圖（3:2 比例）
     const roomGroup = new THREE.Group();
     const loader = new THREE.TextureLoader();
-    const roomTex = loader.load(ROOM_TEXTURE_URL, undefined, undefined, () => {
-      // 載入失敗時的備援色塊，避免全黑
-      roomPlane.material = new THREE.MeshBasicMaterial({ color: 0xf4efe4 });
-    });
-    roomTex.colorSpace = THREE.SRGBColorSpace;
-    roomTex.magFilter = THREE.NearestFilter;
-    roomTex.minFilter = THREE.NearestFilter;
-
     const roomPlane = new THREE.Mesh(
       new THREE.PlaneGeometry(12, 8),
-      new THREE.MeshBasicMaterial({ map: roomTex })
+      new THREE.MeshBasicMaterial({ color: 0xf4efe4 })
     );
+    const roomTex = loader.load(ROOM_TEXTURE_URL, (tex) => {
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.magFilter = THREE.NearestFilter;
+      tex.minFilter = THREE.NearestFilter;
+      roomPlane.material.map = tex;
+      roomPlane.material.color.setHex(0xffffff);
+      roomPlane.material.needsUpdate = true;
+    });
     roomGroup.add(roomPlane);
 
     const backPlate = new THREE.Mesh(
@@ -141,32 +141,76 @@
     roomGroup.add(backPlate);
     scene.add(roomGroup);
 
-    // 10 個家具互動熱區（可按左上按鈕切換顯示微調）
+    // 1. 依這張圖的實際比例校準後的 10 個家具座標 + 掛畫徽章建立（frameBadges 宣告在 interactables 之前）
     const HOTSPOT_DEFS = [
-      { x: -3.2, y: -1.35, w: 2.3, h: 1.5, label: '格紋床鋪' },
-      { x: -3.8, y: -0.55, w: 1.4, h: 0.8, label: '枕頭區' },
-      { x: -1.9, y: -2.45, w: 0.9, h: 0.9, label: '床邊小盆栽' },
-      { x: -1.6, y: -0.45, w: 2.2, h: 1.4, label: '書桌與螢幕' },
-      { x: -2.3, y:  1.15, w: 2.2, h: 1.2, label: '軟木照片板' },
-      { x: -0.1, y:  1.65, w: 1.0, h: 1.0, label: '牆面圓鐘' },
-      { x:  0.4, y:  0.15, w: 1.6, h: 2.1, label: '冰箱與微波爐' },
-      { x:  2.2, y: -0.15, w: 1.7, h: 1.6, label: '淺木色矮櫃' },
-      { x:  2.4, y:  1.65, w: 1.2, h: 1.0, label: '藍蓮花框畫' },
-      { x:  4.1, y: -0.35, w: 2.2, h: 2.2, label: '流理台與瀝水架' }
+      { x: -3.20, y: -1.45, w: 1.9, h: 1.2, label: '格紋床鋪' },     // Q1
+      { x: -3.75, y: -0.55, w: 1.2, h: 0.8, label: '枕頭區' },       // Q2
+      { x: -1.95, y: -2.55, w: 0.8, h: 0.8, label: '床邊小盆栽' },   // Q3
+      { x: -1.80, y: -0.30, w: 1.7, h: 1.2, label: '書桌與螢幕' },   // Q4
+      { x: -2.25, y:  1.15, w: 1.8, h: 1.1, label: '軟木照片板' },   // Q5
+      { x: -1.05, y:  1.75, w: 0.9, h: 0.9, label: '牆面圓鐘' },     // Q6
+      { x: -0.45, y:  0.15, w: 1.4, h: 1.9, label: '冰箱與微波爐' }, // Q7
+      { x:  1.05, y:  0.20, w: 1.3, h: 1.3, label: '淺木色矮櫃' },   // Q8
+      { x:  1.50, y:  1.85, w: 1.0, h: 0.9, label: '藍蓮花框畫' },   // Q9
+      { x:  2.35, y: -0.30, w: 1.6, h: 1.4, label: '流理台與瀝水架' } // Q10
     ];
 
+    function makeFrameBadgeTexture(text, isSolved = false) {
+      const c = document.createElement('canvas');
+      c.width = 128;
+      c.height = 84;
+      const bctx = c.getContext('2d');
+
+      bctx.fillStyle = 'rgba(0,0,0,0.28)';
+      bctx.fillRect(6, 6, 118, 74);
+      bctx.fillStyle = isSolved ? '#2d6a4f' : '#a47148';
+      bctx.fillRect(2, 2, 118, 74);
+      bctx.strokeStyle = '#3b2b1e';
+      bctx.lineWidth = 4;
+      bctx.strokeRect(2, 2, 118, 74);
+
+      bctx.fillStyle = isSolved ? '#d8f3dc' : '#fdf8ee';
+      bctx.fillRect(10, 10, 102, 58);
+
+      bctx.fillStyle = isSolved ? '#1b4332' : '#2c241d';
+      bctx.font = '900 32px sans-serif';
+      bctx.textAlign = 'center';
+      bctx.textBaseline = 'middle';
+      bctx.fillText(isSolved ? `${text} ✔` : text, 61, 40);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.magFilter = THREE.NearestFilter;
+      tex.minFilter = THREE.NearestFilter;
+      return tex;
+    }
+
+    const frameBadges = [];
     const interactables = HOTSPOT_DEFS.map((h, qIdx) => {
-      const mat = new THREE.MeshBasicMaterial({
+      const hitMat = new THREE.MeshBasicMaterial({
         color: 0xf6c959,
         transparent: true,
         opacity: 0.0,
         wireframe: true
       });
-      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(h.w, h.h), mat);
-      mesh.position.set(h.x, h.y, 0.08);
-      mesh.userData = { qIdx, label: h.label };
-      roomGroup.add(mesh);
-      return mesh;
+      const hitMesh = new THREE.Mesh(new THREE.PlaneGeometry(h.w, h.h), hitMat);
+      hitMesh.position.set(h.x, h.y, 0.08);
+      hitMesh.userData = { qIdx, label: h.label };
+      roomGroup.add(hitMesh);
+
+      const badgeMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.72, 0.48),
+        new THREE.MeshBasicMaterial({
+          map: makeFrameBadgeTexture(`Q${qIdx + 1}`, false),
+          transparent: true
+        })
+      );
+      badgeMesh.position.set(h.x, h.y + h.h * 0.32, 0.12);
+      badgeMesh.userData = { qIdx, label: h.label };
+      roomGroup.add(badgeMesh);
+      frameBadges.push(badgeMesh);
+
+      return hitMesh;
     });
 
     let showHitboxes = false;
@@ -179,10 +223,14 @@
       interactables.forEach(m => { m.material.opacity = showHitboxes ? 0.85 : 0.0; });
     };
 
-    // 玩家標記（優先使用 avatars.js 像素精靈，否則退回紅點）
+    // 玩家標記（支援字串或數字 avatarId 比對）
     const PALETTE = { '.': null, 'k': '#1a1622', 'w': '#ffffff', 's': '#ffdfc4', 'b': '#2b2638', 'g': '#f6c959', 'r': '#e6485c', 'p': '#f48fb1', 'm': '#7ee0c6', 'c': '#6d4c41', 'u': '#5c9ce6', 'y': '#fef08a', 'a': '#9ca3af' };
     const avatarPool = window.AVATAR_POOL || [];
-    const chosenAvatar = avatarPool.find(a => a.id === avatarId) || avatarPool[0] || null;
+    const chosenAvatar =
+      avatarPool.find(a => String(a.id) === String(avatarIdParam)) ||
+      avatarPool[Number(avatarIdParam)] ||
+      avatarPool[0] ||
+      null;
 
     let player;
     if (chosenAvatar?.sprite) {
@@ -240,6 +288,7 @@
 
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
+    const clickTargets = [...interactables, ...frameBadges];
 
     renderer.domElement.addEventListener('pointerdown', e => {
       isDragging = true;
@@ -255,7 +304,7 @@
       pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
       pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
-      const hits = raycaster.intersectObjects(interactables, false);
+      const hits = raycaster.intersectObjects(clickTargets, false);
       if (hits.length > 0) openQuiz(hits[0].object.userData.qIdx);
     });
 
@@ -265,7 +314,7 @@
       lastX = e.clientX;
     });
 
-    // 問答彈窗
+    // 2. 問答彈窗（答對後更新掛畫徽章為綠色打勾）
     function openQuiz(qIdx) {
       const q = questions[qIdx] || {
         itemName: HOTSPOT_DEFS[qIdx].label,
@@ -290,6 +339,14 @@
           if (idx === q.answer) {
             solved.add(qIdx);
             document.getElementById('uiProg').textContent = `${solved.size} / ${questions.length || 10}`;
+
+            const badge = frameBadges[qIdx];
+            if (badge) {
+              if (badge.material.map) badge.material.map.dispose();
+              badge.material.map = makeFrameBadgeTexture(`Q${qIdx + 1}`, true);
+              badge.material.needsUpdate = true;
+            }
+
             fb.className = 'mt-3 p-3 rounded border-2 bg-[#d8f3dc] border-[#2d6a4f] text-[#1b4332] text-sm font-bold';
             fb.textContent = (isKo ? '정답입니다! ' : '答對了！') + (q.explanation || '');
           } else {
@@ -306,7 +363,7 @@
     document.getElementById('btnCloseQuiz').onclick = () => document.getElementById('quizModal').classList.add('hidden');
     document.getElementById('btnInteract').onclick = () => { if (nearestHotspot) openQuiz(nearestHotspot.userData.qIdx); };
 
-    // 主迴圈
+    // 3. 主迴圈（微調徽章在視角轉動時的可讀性）
     function animate() {
       requestAnimationFrame(animate);
 
@@ -323,8 +380,8 @@
           const ny = vy / len;
           player.position.x = Math.max(-4.8, Math.min(4.8, player.position.x + nx * 0.06));
           player.position.y = Math.max(-2.9, Math.min(2.4, player.position.y + ny * 0.06));
-          if (nx < -0.05) player.scale.x = -1;
-          if (nx >  0.05) player.scale.x =  1;
+          if (nx < -0.05) player.scale.x = -Math.abs(player.scale.x);
+          if (nx >  0.05) player.scale.x =  Math.abs(player.scale.x);
           if (!isDragging) {
             const targetYaw = Math.max(-MAX_CAM_YAW, Math.min(MAX_CAM_YAW, nx * 0.45));
             camYaw += (targetYaw - camYaw) * 0.05;
@@ -338,6 +395,11 @@
         0.1
       );
       camera.lookAt(player.position.x * 0.25, player.position.y * 0.25, 0);
+
+      // 讓掛畫徽章略微回正，避免 camYaw 偏轉時過度側扁
+      frameBadges.forEach(badge => {
+        badge.rotation.y = -camYaw * 0.45;
+      });
 
       nearestHotspot = null;
       let minD = 1.65;

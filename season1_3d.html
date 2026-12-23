@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>第一季 3D 房間 — 360° 跟隨視角版</title>
+  <title>第一季 3D 房間 — 貼圖跟隨視角版</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; user-select: none; }
-    body { margin: 0; overflow: hidden; background: #15131c; color: #f7f2e7; font-family: 'Noto Sans TC', 'Noto Sans KR', sans-serif; }
-    #hud { position: fixed; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; z-index: 20; }
-    .hud-card { pointer-events: auto; background: rgba(30,26,41,0.9); border: 2px solid #e7d3a3; border-radius: 8px; padding: 8px 14px; font-size: 13px; }
+    body { margin: 0; overflow: hidden; background: #ebe5d8; color: #f7f2e7; font-family: 'Noto Sans TC', 'Noto Sans KR', sans-serif; }
+    #hud { position: fixed; top: 12px; left: 12px; right: 12px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; pointer-events: none; z-index: 20; }
+    .hud-card { pointer-events: auto; background: rgba(30,26,41,0.92); border: 2px solid #e7d3a3; border-radius: 8px; padding: 8px 14px; font-size: 13px; }
     #prompt { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 20; }
     canvas { display: block; image-rendering: pixelated; }
   </style>
@@ -18,15 +18,17 @@
 <body>
 
   <div id="hud">
-    <div class="hud-card flex items-center gap-3">
+    <div class="hud-card flex flex-wrap items-center gap-2.5">
       <a id="btnLobby" href="./index.html" class="px-2.5 py-1 rounded bg-[#52796f] text-white font-bold text-xs">🏠 大廳</a>
       <a id="btn2d" href="./LoveHistoryCausedbyWillful%20Negligence.html" class="px-2.5 py-1 rounded bg-[#3a334e] text-white font-bold text-xs">2D 展間</a>
+      <button id="btnToggleHitboxes" class="px-2.5 py-1 rounded bg-[#8c6d46] text-white font-bold text-xs">熱區框：關</button>
+      <button id="btnResetView" class="px-2.5 py-1 rounded bg-[#496a81] text-white font-bold text-xs">重置視角</button>
       <div>
-        <div id="uiTitle" class="font-black text-[#f6c959]">SEASON 01 ‧ 3D 記憶房間</div>
-        <div id="uiHint" class="text-[11px] text-[#cbbba0]">WASD / 方向鍵移動（視角 360° 跟隨）｜點擊家具答題</div>
+        <div id="uiTitle" class="font-black text-[#f6c959]">SEASON 01 ‧ 3D 貼圖房間</div>
+        <div id="uiHint" class="text-[11px] text-[#cbbba0]">WASD / 方向鍵移動（受限弧形跟隨）｜拖曳微調｜點擊家具答題</div>
       </div>
     </div>
-    <div class="hud-card text-center min-w-[90px]">
+    <div class="hud-card text-center min-w-[96px]">
       <div id="uiProgLabel" class="text-[10px] text-[#cbbba0]">已解題數</div>
       <div id="uiProg" class="font-black text-[#f6c959] text-base">0 / 10</div>
     </div>
@@ -62,146 +64,237 @@
   <script type="module">
     import * as THREE from 'three';
 
+    const ROOM_TEXTURE_URL = './img/season1_room.jpg';
+    const MAX_CAM_YAW = 0.65; // 受限角度（弧度），避免轉到單面貼圖背面
+
     const params = new URLSearchParams(window.location.search);
-    const lang = params.get('lang') || (() => { try { return localStorage.getItem('pixel_gallery_lang') || 'zh'; } catch (e) { return 'zh'; } })();
+    const lang = params.get('lang') || (() => {
+      try { return localStorage.getItem('pixel_gallery_lang') || 'zh'; } catch (e) { return 'zh'; }
+    })();
     const isKo = lang === 'ko';
     const playerName = params.get('name') || (isKo ? '방문객' : '訪客');
     const avatarId = Number(params.get('avatarId'));
 
-    const backQuery = new URLSearchParams({ lang, name: playerName, avatarId: Number.isNaN(avatarId) ? 0 : avatarId }).toString();
+    const backQuery = new URLSearchParams({
+      lang,
+      name: playerName,
+      avatarId: Number.isNaN(avatarId) ? 0 : avatarId
+    }).toString();
+
     document.getElementById('btnLobby').href = `./index.html?lang=${encodeURIComponent(lang)}`;
     document.getElementById('btn2d').href = `./LoveHistoryCausedbyWillful%20Negligence.html?${backQuery}`;
 
     if (isKo) {
       document.documentElement.lang = 'ko';
-      document.getElementById('uiTitle').textContent = `SEASON 01 ‧ 3D 방 (${playerName})`;
-      document.getElementById('uiHint').textContent = 'WASD / 방향키 이동 (360° 시점 회전) | 가구 클릭';
+      document.getElementById('uiTitle').textContent = `SEASON 01 ‧ 3D 텍스처 방 (${playerName})`;
+      document.getElementById('uiHint').textContent = 'WASD / 방향키 이동 (제한된 시점 회전) | 드래그 조절 | 가구 클릭';
       document.getElementById('uiProgLabel').textContent = '해결한 퀴즈';
+      document.getElementById('btnResetView').textContent = '시점 초기화';
     } else {
-      document.getElementById('uiTitle').textContent = `SEASON 01 ‧ 3D 記憶房間（${playerName}）`;
+      document.getElementById('uiTitle').textContent = `SEASON 01 ‧ 3D 貼圖房間（${playerName}）`;
     }
 
+    // 題庫載入與洗牌
     const rawSeason = isKo ? window.SEASON_1_DATA_KO : window.SEASON_1_DATA;
-    const pool = rawSeason?.questions ? [...rawSeason.questions] : [];
-    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    const pool = Array.isArray(rawSeason?.questions) ? [...rawSeason.questions] : [];
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
     const questions = pool.slice(0, 10);
     const solved = new Set();
 
+    // Renderer & Scene
     const renderer = new THREE.WebGLRenderer({ antialias: false });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.BasicShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
     document.body.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#1a1622');
-    const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 100);
+    scene.background = new THREE.Color('#ebe5d8');
 
-    scene.add(new THREE.AmbientLight(0xfff4e6, 0.78));
-    const dirLight = new THREE.DirectionalLight(0xfff1d6, 0.72);
-    dirLight.position.set(6, 11, 7); dirLight.castShadow = true; scene.add(dirLight);
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+    scene.add(new THREE.AmbientLight(0xffffff, 1.0));
 
-    function makePixelTexture(drawFn, size = 64) {
-      const c = document.createElement('canvas'); c.width = c.height = size;
-      drawFn(c.getContext('2d'), size);
-      const tex = new THREE.CanvasTexture(c);
-      tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.NearestFilter;
-      tex.wrapS = tex.wrapT = THREE.RepeatWrapping; return tex;
-    }
+    // 主房間貼圖（3:2 比例）
+    const roomGroup = new THREE.Group();
+    const loader = new THREE.TextureLoader();
+    const roomTex = loader.load(ROOM_TEXTURE_URL, undefined, undefined, () => {
+      // 載入失敗時的備援色塊，避免全黑
+      roomPlane.material = new THREE.MeshBasicMaterial({ color: 0xf4efe4 });
+    });
+    roomTex.colorSpace = THREE.SRGBColorSpace;
+    roomTex.magFilter = THREE.NearestFilter;
+    roomTex.minFilter = THREE.NearestFilter;
 
-    const floorTex = makePixelTexture((ctx, s) => {
-      ctx.fillStyle = '#e7d7b9'; ctx.fillRect(0, 0, s, s);
-      for (let y = 0; y < s; y += 16) {
-        ctx.fillStyle = y % 32 === 0 ? '#decba9' : '#e4d3b4'; ctx.fillRect(0, y, s, 15);
-        ctx.fillStyle = '#c8b28d'; ctx.fillRect(0, y + 15, s, 1);
+    const roomPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(12, 8),
+      new THREE.MeshBasicMaterial({ map: roomTex })
+    );
+    roomGroup.add(roomPlane);
+
+    const backPlate = new THREE.Mesh(
+      new THREE.PlaneGeometry(12, 8),
+      new THREE.MeshBasicMaterial({ color: 0x242030, side: THREE.BackSide })
+    );
+    roomGroup.add(backPlate);
+    scene.add(roomGroup);
+
+    // 10 個家具互動熱區（可按左上按鈕切換顯示微調）
+    const HOTSPOT_DEFS = [
+      { x: -3.2, y: -1.35, w: 2.3, h: 1.5, label: '格紋床鋪' },
+      { x: -3.8, y: -0.55, w: 1.4, h: 0.8, label: '枕頭區' },
+      { x: -1.9, y: -2.45, w: 0.9, h: 0.9, label: '床邊小盆栽' },
+      { x: -1.6, y: -0.45, w: 2.2, h: 1.4, label: '書桌與螢幕' },
+      { x: -2.3, y:  1.15, w: 2.2, h: 1.2, label: '軟木照片板' },
+      { x: -0.1, y:  1.65, w: 1.0, h: 1.0, label: '牆面圓鐘' },
+      { x:  0.4, y:  0.15, w: 1.6, h: 2.1, label: '冰箱與微波爐' },
+      { x:  2.2, y: -0.15, w: 1.7, h: 1.6, label: '淺木色矮櫃' },
+      { x:  2.4, y:  1.65, w: 1.2, h: 1.0, label: '藍蓮花框畫' },
+      { x:  4.1, y: -0.35, w: 2.2, h: 2.2, label: '流理台與瀝水架' }
+    ];
+
+    const interactables = HOTSPOT_DEFS.map((h, qIdx) => {
+      const mat = new THREE.MeshBasicMaterial({
+        color: 0xf6c959,
+        transparent: true,
+        opacity: 0.0,
+        wireframe: true
+      });
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(h.w, h.h), mat);
+      mesh.position.set(h.x, h.y, 0.08);
+      mesh.userData = { qIdx, label: h.label };
+      roomGroup.add(mesh);
+      return mesh;
+    });
+
+    let showHitboxes = false;
+    const btnHit = document.getElementById('btnToggleHitboxes');
+    btnHit.onclick = () => {
+      showHitboxes = !showHitboxes;
+      btnHit.textContent = showHitboxes
+        ? (isKo ? '히트박스: 켜짐' : '熱區框：開')
+        : (isKo ? '히트박스: 꺼짐' : '熱區框：關');
+      interactables.forEach(m => { m.material.opacity = showHitboxes ? 0.85 : 0.0; });
+    };
+
+    // 玩家標記（優先使用 avatars.js 像素精靈，否則退回紅點）
+    const PALETTE = { '.': null, 'k': '#1a1622', 'w': '#ffffff', 's': '#ffdfc4', 'b': '#2b2638', 'g': '#f6c959', 'r': '#e6485c', 'p': '#f48fb1', 'm': '#7ee0c6', 'c': '#6d4c41', 'u': '#5c9ce6', 'y': '#fef08a', 'a': '#9ca3af' };
+    const avatarPool = window.AVATAR_POOL || [];
+    const chosenAvatar = avatarPool.find(a => a.id === avatarId) || avatarPool[0] || null;
+
+    let player;
+    if (chosenAvatar?.sprite) {
+      const rows = chosenAvatar.sprite.length;
+      const cols = chosenAvatar.sprite[0].length;
+      const ac = document.createElement('canvas');
+      ac.width = cols;
+      ac.height = rows;
+      const actx = ac.getContext('2d');
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const color = PALETTE[chosenAvatar.sprite[r][c]];
+          if (!color) continue;
+          actx.fillStyle = color;
+          actx.fillRect(c, r, 1, 1);
+        }
       }
-    });
-    floorTex.repeat.set(5, 4);
-
-    const plaidTex = makePixelTexture((ctx, s) => {
-      ctx.fillStyle = '#e6dec8'; ctx.fillRect(0, 0, s, s);
-      ctx.fillStyle = '#a89681';
-      for (let i = 0; i < s; i += 16) { ctx.fillRect(i, 0, 6, s); ctx.fillRect(0, i, s, 6); }
-    });
-
-    const ROOM_W = 10, ROOM_D = 8, WALL_H = 3.2;
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(ROOM_W, ROOM_D), new THREE.MeshLambertMaterial({ map: floorTex }));
-    floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
-
-    const wallMat = new THREE.MeshLambertMaterial({ color: 0xf7f1e3 });
-    function addWall(w, h, d, x, y, z) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wallMat); m.position.set(x, y, z); m.receiveShadow = true; scene.add(m); }
-    addWall(ROOM_W + 0.3, WALL_H, 0.25, 0, WALL_H / 2, -ROOM_D / 2);
-    addWall(ROOM_W + 0.3, WALL_H, 0.25, 0, WALL_H / 2,  ROOM_D / 2);
-    addWall(0.25, WALL_H, ROOM_D + 0.3, -ROOM_W / 2, WALL_H / 2, 0);
-    addWall(0.25, WALL_H, ROOM_D + 0.3,  ROOM_W / 2, WALL_H / 2, 0);
-
-    const interactables = [];
-    function box(w, h, d, color, x, y, z, map = null) {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial(map ? { map } : { color }));
-      m.position.set(x, y, z); return m;
+      const atex = new THREE.CanvasTexture(ac);
+      atex.colorSpace = THREE.SRGBColorSpace;
+      atex.magFilter = THREE.NearestFilter;
+      atex.minFilter = THREE.NearestFilter;
+      player = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.85, 0.85),
+        new THREE.MeshBasicMaterial({ map: atex, transparent: true })
+      );
+    } else {
+      player = new THREE.Mesh(
+        new THREE.CircleGeometry(0.24, 16),
+        new THREE.MeshBasicMaterial({ color: 0xe6485c })
+      );
     }
-    function reg(mesh, qIdx, label) { mesh.userData = { qIdx, label }; interactables.push(mesh); mesh.castShadow = true; mesh.receiveShadow = true; scene.add(mesh); return mesh; }
+    player.position.set(0.5, -1.2, 0.14);
+    roomGroup.add(player);
 
-    reg(box(2.4, 0.65, 3.2, 0xffffff, -3.5, 0.33, 1.9, plaidTex), 0, '格紋床鋪');
-    reg(box(1.2, 0.22, 0.6, 0xfffaf0, -3.5, 0.72, 2.85), 1, '枕頭區');
-    reg(box(0.55, 0.75, 0.55, 0x4f7d4c, -1.9, 0.38, 3.1), 2, '床邊小盆栽');
-    reg(box(2.1, 0.75, 1.05, 0xd8be96, -2.5, 0.38, -3.15), 3, '書桌與電腦');
-    reg(box(2.0, 1.15, 0.08, 0xc99c62, -2.5, 2.05, -3.84), 4, '軟木照片板');
-    const clock = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.1, 16), new THREE.MeshLambertMaterial({ color: 0xffffff }));
-    clock.rotation.x = Math.PI / 2; clock.position.set(-0.3, 2.35, -3.83); reg(clock, 5, '牆面圓鐘');
-    reg(box(1.15, 1.7, 1.1, 0xf2f4f7, 0.15, 0.85, -3.2), 6, '冰箱與微波爐');
-    reg(box(1.3, 1.35, 0.9, 0xc69359, 3.1, 0.68, -3.3), 7, '淺木色矮櫃');
-    reg(box(0.95, 0.8, 0.08, 0x7fd1e6, 4.82, 2.1, -2.6), 8, '藍蓮花框畫');
-    reg(box(1.2, 0.95, 2.9, 0xf5f6f8, 4.25, 0.48, -0.35), 9, '流理台與瀝水架');
-
-    const player = new THREE.Group();
-    const body = box(0.56, 0.72, 0.4, 0x5c9ce6, 0, 0.68, 0);
-    const head = box(0.52, 0.52, 0.48, 0xffdfc4, 0, 1.3, 0);
-    const hair = box(0.56, 0.22, 0.52, 0x5d4037, 0, 1.56, -0.02);
-    [body, head, hair].forEach(m => { m.castShadow = true; player.add(m); });
-    player.position.set(0, 0, 1.2); scene.add(player);
-
+    // 控制與視角
     const keys = {};
     let nearestHotspot = null;
-    function modalOpen() { return !document.getElementById('quizModal').classList.contains('hidden'); }
-    window.addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; if (e.key === ' ' && nearestHotspot && !modalOpen()) openQuiz(nearestHotspot.userData.qIdx); });
-    window.addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
+    let camYaw = 0;
+    let isDragging = false, lastX = 0, clickDown = { x: 0, y: 0 };
 
-    let camYaw = 0, isDragging = false, lastX = 0, clickDown = { x: 0, y: 0 };
-    const raycaster = new THREE.Raycaster(), pointer = new THREE.Vector2();
-    renderer.domElement.addEventListener('pointerdown', e => { isDragging = true; lastX = e.clientX; clickDown = { x: e.clientX, y: e.clientY }; });
+    function modalOpen() {
+      return !document.getElementById('quizModal').classList.contains('hidden');
+    }
+
+    document.getElementById('btnResetView').onclick = () => { camYaw = 0; };
+
+    window.addEventListener('keydown', e => {
+      keys[e.key.toLowerCase()] = true;
+      if (e.key === ' ' && nearestHotspot && !modalOpen()) {
+        e.preventDefault();
+        openQuiz(nearestHotspot.userData.qIdx);
+      }
+    });
+    window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+
+    renderer.domElement.addEventListener('pointerdown', e => {
+      isDragging = true;
+      lastX = e.clientX;
+      clickDown = { x: e.clientX, y: e.clientY };
+    });
+
     window.addEventListener('pointerup', e => {
+      const wasDragging = isDragging;
       isDragging = false;
-      if (modalOpen() || Math.hypot(e.clientX - clickDown.x, e.clientY - clickDown.y) > 6) return;
-      pointer.x = (e.clientX / window.innerWidth) * 2 - 1; pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      if (!wasDragging || modalOpen()) return;
+      if (Math.hypot(e.clientX - clickDown.x, e.clientY - clickDown.y) > 6) return;
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
       const hits = raycaster.intersectObjects(interactables, false);
       if (hits.length > 0) openQuiz(hits[0].object.userData.qIdx);
     });
-    window.addEventListener('pointermove', e => { if (!isDragging || modalOpen()) return; camYaw -= (e.clientX - lastX) * 0.006; lastX = e.clientX; });
 
+    window.addEventListener('pointermove', e => {
+      if (!isDragging || modalOpen()) return;
+      camYaw = Math.max(-MAX_CAM_YAW, Math.min(MAX_CAM_YAW, camYaw - (e.clientX - lastX) * 0.0035));
+      lastX = e.clientX;
+    });
+
+    // 問答彈窗
     function openQuiz(qIdx) {
-      const q = questions[qIdx];
-      if (!q) return;
+      const q = questions[qIdx] || {
+        itemName: HOTSPOT_DEFS[qIdx].label,
+        question: isKo ? '퀴즈 데이터를 찾을 수 없습니다.' : '尚未載入此題目資料。',
+        options: ['A', 'B', 'C', 'D'],
+        answer: 0,
+        explanation: ''
+      };
       document.getElementById('qTag').textContent = `Q${qIdx + 1}` + (solved.has(qIdx) ? ' ✔' : '');
-      document.getElementById('qItem').textContent = q.itemName || interactables[qIdx]?.userData.label || '';
+      document.getElementById('qItem').textContent = q.itemName || HOTSPOT_DEFS[qIdx].label;
       document.getElementById('qText').textContent = q.question;
-      const opts = document.getElementById('qOpts'); opts.innerHTML = '';
-      const fb = document.getElementById('qFeedback'); fb.classList.add('hidden');
+      const opts = document.getElementById('qOpts');
+      opts.innerHTML = '';
+      const fb = document.getElementById('qFeedback');
+      fb.classList.add('hidden');
+
       q.options.forEach((txt, idx) => {
         const b = document.createElement('button');
         b.className = 'w-full text-left p-2.5 rounded border-2 border-[#9e8c6c] bg-white hover:bg-[#fff3d6] font-bold text-sm';
-        b.textContent = `${['A','B','C','D'][idx]}. ${txt}`;
+        b.textContent = `${['A', 'B', 'C', 'D'][idx]}. ${txt}`;
         b.onclick = () => {
           if (idx === q.answer) {
-            solved.add(qIdx); document.getElementById('uiProg').textContent = `${solved.size} / ${questions.length}`;
-            interactables[qIdx].material.emissive?.setHex(0x2d6a4f);
+            solved.add(qIdx);
+            document.getElementById('uiProg').textContent = `${solved.size} / ${questions.length || 10}`;
             fb.className = 'mt-3 p-3 rounded border-2 bg-[#d8f3dc] border-[#2d6a4f] text-[#1b4332] text-sm font-bold';
             fb.textContent = (isKo ? '정답입니다! ' : '答對了！') + (q.explanation || '');
           } else {
             fb.className = 'mt-3 p-3 rounded border-2 bg-[#ffe5ec] border-[#c9184a] text-[#800f2f] text-sm font-bold';
-            fb.textContent = isKo ? '오답입니다.' : '再試試看～';
+            fb.textContent = isKo ? '오답입니다. 다시 시도해 보세요.' : '再試試看～';
           }
           fb.classList.remove('hidden');
         };
@@ -209,44 +302,64 @@
       });
       document.getElementById('quizModal').classList.remove('hidden');
     }
+
     document.getElementById('btnCloseQuiz').onclick = () => document.getElementById('quizModal').classList.add('hidden');
     document.getElementById('btnInteract').onclick = () => { if (nearestHotspot) openQuiz(nearestHotspot.userData.qIdx); };
 
-    function shortestDiff(cur, tgt) { let d = ((tgt - cur + Math.PI) % (Math.PI * 2)) - Math.PI; return d < -Math.PI ? d + Math.PI * 2 : d; }
-
+    // 主迴圈
     function animate() {
       requestAnimationFrame(animate);
+
       if (!modalOpen()) {
-        const fwd = new THREE.Vector3(-Math.sin(camYaw), 0, -Math.cos(camYaw));
-        const rgt = new THREE.Vector3(Math.cos(camYaw), 0, -Math.sin(camYaw));
-        const move = new THREE.Vector3();
-        if (keys['w'] || keys['arrowup']) move.add(fwd);
-        if (keys['s'] || keys['arrowdown']) move.sub(fwd);
-        if (keys['d'] || keys['arrowright']) move.add(rgt);
-        if (keys['a'] || keys['arrowleft']) move.sub(rgt);
-        if (move.lengthSq() > 0) {
-          move.normalize(); player.position.addScaledVector(move, 0.085);
-          player.position.x = Math.max(-4.35, Math.min(3.55, player.position.x));
-          player.position.z = Math.max(-2.55, Math.min(3.45, player.position.z));
-          const targetYaw = Math.atan2(-move.x, -move.z);
-          player.rotation.y += shortestDiff(player.rotation.y, targetYaw) * 0.18;
-          if (!isDragging && (keys['a'] || keys['d'] || keys['arrowleft'] || keys['arrowright'])) camYaw += shortestDiff(camYaw, targetYaw) * 0.035;
+        let vx = 0, vy = 0;
+        if (keys['d'] || keys['arrowright']) vx += 1;
+        if (keys['a'] || keys['arrowleft'])  vx -= 1;
+        if (keys['w'] || keys['arrowup'])    vy += 1;
+        if (keys['s'] || keys['arrowdown'])  vy -= 1;
+
+        if (vx || vy) {
+          const len = Math.hypot(vx, vy);
+          const nx = vx / len;
+          const ny = vy / len;
+          player.position.x = Math.max(-4.8, Math.min(4.8, player.position.x + nx * 0.06));
+          player.position.y = Math.max(-2.9, Math.min(2.4, player.position.y + ny * 0.06));
+          if (nx < -0.05) player.scale.x = -1;
+          if (nx >  0.05) player.scale.x =  1;
+          if (!isDragging) {
+            const targetYaw = Math.max(-MAX_CAM_YAW, Math.min(MAX_CAM_YAW, nx * 0.45));
+            camYaw += (targetYaw - camYaw) * 0.05;
+          }
         }
       }
-      camera.position.lerp(new THREE.Vector3(player.position.x + Math.sin(camYaw) * 5.4, player.position.y + 3.5, player.position.z + Math.cos(camYaw) * 5.4), 0.12);
-      camera.lookAt(player.position.x, player.position.y + 1.0, player.position.z);
 
-      nearestHotspot = null; let minD = 2.6;
-      interactables.forEach(m => { const d = m.position.distanceTo(player.position); if (d < minD) { minD = d; nearestHotspot = m; } });
+      const dist = 10.6;
+      camera.position.lerp(
+        new THREE.Vector3(Math.sin(camYaw) * dist, 0.3, Math.cos(camYaw) * dist),
+        0.1
+      );
+      camera.lookAt(player.position.x * 0.25, player.position.y * 0.25, 0);
+
+      nearestHotspot = null;
+      let minD = 1.65;
+      interactables.forEach(m => {
+        const d = Math.hypot(m.position.x - player.position.x, m.position.y - player.position.y);
+        if (d < minD) { minD = d; nearestHotspot = m; }
+      });
+
       const prompt = document.getElementById('prompt');
       prompt.classList.toggle('hidden', !nearestHotspot || modalOpen());
-      if (nearestHotspot) document.getElementById('btnInteract').textContent = `🔍 ${nearestHotspot.userData.label} (Q${nearestHotspot.userData.qIdx + 1}) [Space]`;
+      if (nearestHotspot) {
+        document.getElementById('btnInteract').textContent =
+          `🔍 ${nearestHotspot.userData.label} (Q${nearestHotspot.userData.qIdx + 1}) [Space]`;
+      }
+
       renderer.render(scene, camera);
     }
     animate();
 
     window.addEventListener('resize', () => {
-      camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix();
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
   </script>

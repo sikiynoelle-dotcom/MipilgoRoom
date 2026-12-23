@@ -26,7 +26,7 @@
       <button id="btnMute" class="px-2 py-1 rounded bg-[#6d597a] text-white font-bold text-xs">🔊 音效：開</button>
       <div class="pl-1">
         <div id="uiTitle" class="font-black text-[#f6c959]">STORY CORRIDOR ‧ S01 → S02</div>
-        <div id="uiHint" class="text-[11px] text-[#cbbba0]">點擊地板走動｜點牆上 3 張畫讀劇情回顧｜沿紅色箭頭到門口</div>
+        <div id="uiHint" class="text-[11px] text-[#cbbba0]">點擊地板走動｜點牆上 3 張畫讀劇情回顧｜沿紅色箭頭到左牆開門</div>
       </div>
     </div>
     <div class="hud-card text-center min-w-[108px]">
@@ -36,7 +36,7 @@
   </div>
 
   <div id="storyBanner" class="hud-card bg-[#231f2e]/95 border-[#e7d3a3] text-[#f7f2e7] font-bold text-xs sm:text-sm px-4 py-2 shadow-xl">
-    🕯️ 點擊牆上 3 張畫作回顧第一季名場面，再沿著紅色箭頭走到門口進入第二季。
+    🕯️ 點擊牆上 3 張畫作回顧第一季名場面，再沿著紅色箭頭走到左牆打開的門進入第二季。
   </div>
 
   <div id="prompt" class="hidden">
@@ -67,7 +67,7 @@
       <div class="text-xs font-black text-[#ff758f] tracking-wider mb-1">NEXT CHAPTER ‧ SEASON 02</div>
       <h3 id="gateTitle" class="text-xl font-black text-[#f6c959] mb-3">推開第二季 3D 房間</h3>
       <p id="gateDesc" class="text-sm leading-relaxed text-[#ece4d5] bg-[#181520] border border-[#4a3f5c] rounded p-4 mb-5">
-        你已來到走廊盡頭的門扉前。確定要帶著第一季的記憶進入第二季房間嗎？
+        你已來到左牆打開的門前。確定要帶著第一季的記憶進入第二季房間嗎？
       </p>
       <div class="flex justify-end gap-2.5">
         <button id="btnStayCorridor" class="px-4 py-2 rounded bg-[#3a334e] text-white font-bold text-sm">留在走廊</button>
@@ -87,8 +87,8 @@
 
     const CORRIDOR_TEXTURE_URL = './img/corridor_s1_s2.jpeg';
     const MAX_CAM_YAW = 0.55;
-    // 紅色箭頭與門口互動點：對齊藍色箭頭位置並指向走廊盡頭玻璃門
-    const EXIT_SPOT = { x: -0.25, y: 0.45 };
+    // 左牆打開的門前方互動點（僅在地板範圍內）
+    const EXIT_SPOT = { x: -1.35, y: -0.68 };
 
     const AVATAR_3D_MAP = {
       '0': './img/avatar_wooyeon.png',
@@ -114,7 +114,6 @@
     document.getElementById('btnPrevRoom').href = `./season1_3d.html?${queryStr}`;
     document.getElementById('btnGoSeason2').href = `./season2_3d.html?${queryStr}&from=corridor_s1_s2`;
 
-    // Web Audio API 內建合成音效
     let audioCtx = null;
     let soundMuted = false;
     const btnMute = document.getElementById('btnMute');
@@ -184,13 +183,13 @@
     if (isKo) {
       document.documentElement.lang = 'ko';
       document.getElementById('uiTitle').textContent = `STORY CORRIDOR ‧ S01 → S02 (${playerName})`;
-      document.getElementById('uiHint').textContent = '바닥 클릭 이동 | 벽면 3점 회고 | 빨간 화살표로 문 앞 이동';
+      document.getElementById('uiHint').textContent = '바닥 클릭 이동 | 벽면 3점 회고 | 빨간 화살표로 왼쪽 열린 문 이동';
       document.getElementById('uiProgLabel').textContent = '스토리 회고';
-      document.getElementById('storyBanner').textContent = '🕯️ 벽면 3점의 그림으로 시즌 1을 회고한 뒤, 빨간 화살표를 따라 문 앞으로 가세요.';
+      document.getElementById('storyBanner').textContent = '🕯️ 벽면 3점의 그림으로 시즌 1을 회고한 뒤, 빨간 화살표를 따라 왼쪽 열린 문으로 가세요.';
       document.getElementById('btnMemory').textContent = '🖼️ 스토리 회고 [Space]';
       document.getElementById('btnEnterS2').textContent = '🚪 시즌 2 방 입장 [Space]';
       document.getElementById('gateTitle').textContent = '시즌 2 3D 방으로 이동';
-      document.getElementById('gateDesc').textContent = '복도 끝 문 앞에 도착했습니다. 시즌 2 방으로 들어갈까요?';
+      document.getElementById('gateDesc').textContent = '왼쪽 열린 문 앞에 도착했습니다. 시즌 2 방으로 들어갈까요?';
       document.getElementById('btnStayCorridor').textContent = '복도에 머무르기';
       document.getElementById('btnGoSeason2').textContent = '시즌 2 입장 →';
       document.getElementById('btnPrevScene').textContent = '← 이전 장면';
@@ -200,11 +199,10 @@
     }
     updateMuteButton();
 
-    // 縮進牆壁畫框內的 3 張劇情回顧畫作（左牆 2 張、右牆 1 張）
     const PAINTING_SPECS = [
-      { id: 0, x: -3.62, y:  0.42, w: 0.78, h: 1.24, rotY:  0.34, standX: -2.45, standY: -1.15, accent: '#b55239', tone: '#f3d9b1' },
-      { id: 1, x: -2.06, y:  0.18, w: 0.56, h: 0.94, rotY:  0.34, standX: -1.15, standY: -1.45, accent: '#4a5d6e', tone: '#e6dcc8' },
-      { id: 2, x:  3.48, y:  0.46, w: 0.62, h: 1.12, rotY: -0.36, standX:  1.45, standY: -0.45, accent: '#2b2623', tone: '#f2e3c6' }
+      { id: 0, x: -3.62, y:  0.42, w: 0.78, h: 1.24, rotY:  0.34, standX: -2.25, standY: -1.18, accent: '#b55239', tone: '#f3d9b1' },
+      { id: 1, x: -2.06, y:  0.18, w: 0.56, h: 0.94, rotY:  0.34, standX: -0.75, standY: -1.55, accent: '#4a5d6e', tone: '#e6dcc8' },
+      { id: 2, x:  3.48, y:  0.46, w: 0.62, h: 1.12, rotY: -0.36, standX:  1.15, standY: -0.82, accent: '#2b2623', tone: '#f2e3c6' }
     ];
 
     const readScenes = new Set();
@@ -288,13 +286,13 @@
     roomGroup.add(roomPlane);
     scene.add(roomGroup);
 
-    // 隱藏的走廊地板多邊形（不顯示邊界線）
+    // 嚴格收緊的走廊地板多邊形（排除左右牆壁、左牆門框與盡頭玻璃門）
     const CORRIDOR_POLY = [
-      { x: -4.25, y: -1.45 },
-      { x: -1.25, y: -2.55 },
-      { x:  3.65, y: -0.45 },
-      { x:  2.75, y:  0.85 },
-      { x: -2.85, y: -0.25 }
+      { x: -3.25, y: -1.35 },
+      { x: -1.05, y: -2.25 },
+      { x:  2.75, y: -0.78 },
+      { x:  1.95, y: -0.08 },
+      { x: -1.85, y: -0.62 }
     ];
 
     function pointInPolygon(x, y, poly) {
@@ -323,10 +321,12 @@
         const d = Math.hypot(pos.x - cp.x, pos.y - cp.y);
         if (d < bestDist) { bestDist = d; best = cp; }
       }
-      pos.x = best.x; pos.y = best.y;
+      // 往多邊形重心微幅內縮，避免卡在牆角邊線
+      const cx = -0.35, cy = -1.05;
+      pos.x = best.x + (cx - best.x) * 0.08;
+      pos.y = best.y + (cy - best.y) * 0.08;
     }
 
-    // 緊貼牆壁畫框內部的劇情回顧貼圖
     function makeScenePaintingTexture(spec, sceneObj, isRead) {
       const c = document.createElement('canvas');
       c.width = 200;
@@ -365,6 +365,7 @@
     }
 
     const paintingMeshes = PAINTING_SPECS.map((spec) => {
+      clampToFloor({ x: spec.standX, y: spec.standY });
       const mat = new THREE.MeshBasicMaterial({
         map: makeScenePaintingTexture(spec, rawScenes[spec.id], false),
         transparent: true,
@@ -388,7 +389,7 @@
       mesh.material.needsUpdate = true;
     }
 
-    // 紅色箭頭：跟隨藍色箭頭位置並指向走廊盡頭玻璃門
+    // 紅色箭頭：指向左牆打開的門
     const arrowShape = new THREE.Shape();
     arrowShape.moveTo(-0.34, -0.14);
     arrowShape.lineTo(0.08, -0.14);
@@ -412,11 +413,10 @@
     arrowHalo.position.z = -0.01;
     corridorArrow.add(arrowHalo, arrowMesh);
     corridorArrow.position.set(EXIT_SPOT.x, EXIT_SPOT.y, 0.45);
-    corridorArrow.rotation.z = Math.PI * 0.48;
+    corridorArrow.rotation.z = Math.PI * 0.86; // 指向左牆打開的門
     corridorArrow.renderOrder = 900;
     roomGroup.add(corridorArrow);
 
-    // 3D 化身建立
     function createAvatar3DGroup(avatarKey, size = 1.52) {
       const group = new THREE.Group();
       const url = AVATAR_3D_MAP[String(avatarKey)] || AVATAR_3D_MAP['1'];
@@ -458,7 +458,8 @@
     const player = createAvatar3DGroup(avatarIdParam, 1.52);
     const playerAvatarMesh = player.getObjectByName('avatarMesh');
     const playerBaseY = playerAvatarMesh?.userData?.baseY ?? 0.52;
-    player.position.set(-2.35, -1.25, 0.55);
+    player.position.set(0.55, -1.25, 0.55);
+    clampToFloor(player.position);
     player.renderOrder = 999;
     roomGroup.add(player);
 
@@ -608,9 +609,13 @@
           moveTarget = null; pendingSceneId = null; pendingGate = false; targetMarker.visible = false;
           const len = Math.hypot(kx, ky);
           moveDirX = kx / len;
-          player.position.x += moveDirX * speed;
-          player.position.y += (ky / len) * speed;
-          clampToFloor(player.position);
+          const nextPos = {
+            x: player.position.x + moveDirX * speed,
+            y: player.position.y + (ky / len) * speed
+          };
+          clampToFloor(nextPos);
+          player.position.x = nextPos.x;
+          player.position.y = nextPos.y;
           moving = true;
         } else if (moveTarget) {
           const dx = moveTarget.x - player.position.x, dy = moveTarget.y - player.position.y;
@@ -618,9 +623,13 @@
           if (dist > 0.08) {
             const step = Math.min(speed, dist);
             moveDirX = dx / dist;
-            player.position.x += (dx / dist) * step;
-            player.position.y += (dy / dist) * step;
-            clampToFloor(player.position);
+            const nextPos = {
+              x: player.position.x + (dx / dist) * step,
+              y: player.position.y + (dy / dist) * step
+            };
+            clampToFloor(nextPos);
+            player.position.x = nextPos.x;
+            player.position.y = nextPos.y;
             moving = true;
           } else {
             player.position.x = moveTarget.x; player.position.y = moveTarget.y;

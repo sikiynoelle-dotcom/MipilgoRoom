@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>粉絲自製像素記憶展間</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
   <style>
     body {
       background-color: #15131c;
       color: #f7f2e7;
-      font-family: 'Noto Sans TC', sans-serif;
+      font-family: 'Noto Sans TC', 'Noto Sans KR', sans-serif;
     }
     .pixel-box {
       background: #242030;
@@ -40,37 +40,77 @@
 </head>
 <body class="min-h-screen flex flex-col items-center justify-center p-4">
 
+  <!-- 右上角語系切換列 -->
+  <div class="w-full max-w-2xl flex justify-end gap-2 mb-3">
+    <button id="btnLangZh" class="pixel-btn bg-[#f6c959] text-[#1a1510] px-3 py-1.5 text-xs">
+      繁體中文
+    </button>
+    <button id="btnLangKo" class="pixel-btn bg-[#352d47] text-[#f7f2e7] px-3 py-1.5 text-xs">
+      한국어
+    </button>
+  </div>
+
   <div class="w-full max-w-2xl pixel-box p-6 sm:p-10 text-center">
-    <div class="inline-block bg-[#352d47] border-2 border-[#f6c959] text-[#f6c959] text-xs font-bold px-3 py-1 rounded-full mb-3">
+    <div id="uiLobbyBadge" class="inline-block bg-[#352d47] border-2 border-[#f6c959] text-[#f6c959] text-xs font-bold px-3 py-1 rounded-full mb-3">
       MAIN ENTRY ‧ 總入口大廳
     </div>
-    <h1 class="text-2xl sm:text-4xl font-black text-[#fdf6e7] mb-2">
+    <h1 id="uiLobbyTitle" class="text-2xl sm:text-4xl font-black text-[#fdf6e7] mb-2">
       像素記憶展間 ✦ 章節選單
     </h1>
-    <p class="text-xs sm:text-sm text-[#cbbba0] mb-8">
+    <p id="uiLobbySub" class="text-xs sm:text-sm text-[#cbbba0] mb-8">
       選擇你想進入的作品章節
-      <!-- （未來可在此擴充更多外傳或新作）-->
     </p>
 
-    <!-- 章節呼叫區 (如同 C 語言的 switch-case 呼叫不同 function) -->
+    <!-- 章節呼叫區 -->
     <div class="grid grid-cols-1 gap-4">
-      <!-- 章節 1：未必故意的戀愛史 -->
-      <a href="./LoveHistoryCausedbyWillful%20Negligence.html"
+      <a id="uiCh1Btn" href="./LoveHistoryCausedbyWillful%20Negligence.html"
          class="pixel-btn bg-[#e09f3e] text-[#1a1510] px-6 py-4 text-base sm:text-lg w-full">
         🚪 進入章節 01：《未必故意的戀愛史》（S1～S3 記憶展間）
       </a>
 
-      <!-- 預留擴充槽位 -->
-      <button disabled
+      <button id="uiCh2Btn" disabled
               class="pixel-btn bg-[#2f2a3e] text-[#8d8299] px-6 py-4 text-sm sm:text-base w-full cursor-not-allowed">
         🔒 章節 02：確定故意的戀愛史 / 外傳（擴充預留中...）
       </button>
     </div>
 
-    <div class="mt-8 text-xs text-[#8e829e]">
-      <!-- 架構說明：index.html（總入口）➔ 呼叫各章節獨立 HTML ➔ 動態載入各季 JS 題庫 -->
+    <div id="uiArchNote" class="mt-8 text-xs text-[#8e829e]">
+      <!--  架構說明：index.html（總入口）➔ 呼叫各章節獨立 HTML ➔ 動態載入各季 JS 題庫 -->
     </div>
   </div>
 
+  <script src="./i18n.js"></script>
+  <script>
+    function applyLobbyLang() {
+      const lang = window.getCurrentLang();
+      document.getElementById('uiLobbyBadge').textContent = window.t('lobbyBadge');
+      document.getElementById('uiLobbyTitle').textContent = window.t('lobbyTitle');
+      document.getElementById('uiLobbySub').textContent = window.t('lobbySub');
+      document.getElementById('uiCh1Btn').textContent = window.t('ch1Btn');
+      document.getElementById('uiCh2Btn').textContent = window.t('ch2Btn');
+      document.getElementById('uiArchNote').textContent = window.t('archNote');
+
+      const btnZh = document.getElementById('btnLangZh');
+      const btnKo = document.getElementById('btnLangKo');
+      if (lang === 'ko') {
+        btnKo.className = 'pixel-btn bg-[#f6c959] text-[#1a1510] px-3 py-1.5 text-xs';
+        btnZh.className = 'pixel-btn bg-[#352d47] text-[#f7f2e7] px-3 py-1.5 text-xs';
+      } else {
+        btnZh.className = 'pixel-btn bg-[#f6c959] text-[#1a1510] px-3 py-1.5 text-xs';
+        btnKo.className = 'pixel-btn bg-[#352d47] text-[#f7f2e7] px-3 py-1.5 text-xs';
+      }
+    }
+
+    document.getElementById('btnLangZh').addEventListener('click', () => {
+      window.setCurrentLang('zh');
+      applyLobbyLang();
+    });
+    document.getElementById('btnLangKo').addEventListener('click', () => {
+      window.setCurrentLang('ko');
+      applyLobbyLang();
+    });
+
+    applyLobbyLang();
+  </script>
 </body>
 </html>

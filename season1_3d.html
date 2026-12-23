@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>第一季 3D 房間 — 消圖解鎖與走動版</title>
+  <title>第一季 3D 房間 — 消圖解鎖與滑鼠跟隨版</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
   <style>
@@ -23,11 +23,11 @@
       <a id="btnLobby" href="./index.html" class="px-2.5 py-1 rounded bg-[#52796f] text-white font-bold text-xs">🏠 大廳</a>
       <a id="btn2d" href="./LoveHistoryCausedbyWillful%20Negligence.html" class="px-2.5 py-1 rounded bg-[#3a334e] text-white font-bold text-xs">2D 展間</a>
       <button id="btnToggleHitboxes" class="px-2.5 py-1 rounded bg-[#8c6d46] text-white font-bold text-xs">熱區框：關</button>
-      <button id="btnToggleNpc" class="px-2.5 py-1 rounded bg-[#6d597a] text-white font-bold text-xs">NPC 走動：開</button>
+      <button id="btnToggleFollow" class="px-2.5 py-1 rounded bg-[#6d597a] text-white font-bold text-xs">滑鼠跟隨：開</button>
       <button id="btnResetView" class="px-2.5 py-1 rounded bg-[#496a81] text-white font-bold text-xs">重置視角</button>
       <div>
         <div id="uiTitle" class="font-black text-[#f6c959]">SEASON 01 ‧ 3D 貼圖房間</div>
-        <div id="uiHint" class="text-[11px] text-[#cbbba0]">WASD / 方向鍵走動｜拖曳微調｜答對消除題圖看完整房間</div>
+        <div id="uiHint" class="text-[11px] text-[#cbbba0]">滑鼠移動帶角色走動｜WASD 微調｜右鍵或拖曳轉視角｜點擊家具答題</div>
       </div>
     </div>
     <div class="hud-card text-center min-w-[96px]">
@@ -88,7 +88,7 @@
     if (isKo) {
       document.documentElement.lang = 'ko';
       document.getElementById('uiTitle').textContent = `SEASON 01 ‧ 3D 텍스처 방 (${playerName})`;
-      document.getElementById('uiHint').textContent = 'WASD / 방향키 이동 | 정답 시 퀴즈 카드 소멸 & 전체 방 공개';
+      document.getElementById('uiHint').textContent = '마우스를 따라 캐릭터 이동 | WASD 미세조정 | 드래그 시점 | 가구 클릭';
       document.getElementById('uiProgLabel').textContent = '해결한 퀴즈';
       document.getElementById('btnResetView').textContent = '시점 초기화';
       document.getElementById('completeBanner').textContent = '✨ 모두 정답! 퀴즈 카드가 사라지고 전체 방이 공개되었습니다!';
@@ -179,7 +179,7 @@
     }
 
     const cardOverlays = [];
-    const fadingCards = []; // { mesh, qIdx }
+    const fadingCards = [];
     const interactables = HOTSPOT_DEFS.map((h, qIdx) => {
       const hitMesh = new THREE.Mesh(
         new THREE.PlaneGeometry(h.w, h.h),
@@ -189,7 +189,6 @@
       hitMesh.userData = { qIdx, label: h.label };
       roomGroup.add(hitMesh);
 
-      // 若有獨立題圖（如 q.imageUrl），可改用 loader.load(q.imageUrl) 貼上去
       const qData = questions[qIdx];
       const cardMat = new THREE.MeshBasicMaterial({
         map: makeCardTexture(`Q${qIdx + 1}`),
@@ -221,7 +220,7 @@
       interactables.forEach(m => { m.material.opacity = showHitboxes ? 0.85 : 0.0; });
     };
 
-    // 玩家精靈建立
+    // 選定角色建立（支援字串或數字 avatarId）
     const PALETTE = { '.': null, 'k': '#1a1622', 'w': '#ffffff', 's': '#ffdfc4', 'b': '#2b2638', 'g': '#f6c959', 'r': '#e6485c', 'p': '#f48fb1', 'm': '#7ee0c6', 'c': '#6d4c41', 'u': '#5c9ce6', 'y': '#fef08a', 'a': '#9ca3af' };
     const avatarPool = window.AVATAR_POOL || [];
     const chosenAvatar = avatarPool.find(a => String(a.id) === String(avatarIdParam)) || avatarPool[Number(avatarIdParam)] || avatarPool[0] || null;
@@ -250,24 +249,25 @@
     }
 
     const player = createSpriteMesh(chosenAvatar, 0.85, 0xe6485c);
-    const playerBaseY = -1.2;
-    player.position.set(0.5, playerBaseY, 0.14);
+    player.position.set(0.5, -1.2, 0.14);
     roomGroup.add(player);
 
-    // 房內可自主走動的 NPC（可開關）
-    let npcEnabled = true;
-    const npcAvatar = avatarPool.find(a => a !== chosenAvatar) || chosenAvatar;
-    const npc = createSpriteMesh(npcAvatar, 0.78, 0x5c9ce6);
-    npc.position.set(-0.6, -1.7, 0.13);
-    const npcVel = { x: 0.015, y: 0.01 };
-    roomGroup.add(npc);
-
-    const btnNpc = document.getElementById('btnToggleNpc');
-    btnNpc.onclick = () => {
-      npcEnabled = !npcEnabled;
-      npc.visible = npcEnabled;
-      btnNpc.textContent = npcEnabled ? (isKo ? 'NPC 이동: 켜짐' : 'NPC 走動：開') : (isKo ? 'NPC 이동: 꺼짐' : 'NPC 走動：關');
+    // 滑鼠跟隨開關與目標點
+    let cursorFollow = true;
+    const btnFollow = document.getElementById('btnToggleFollow');
+    btnFollow.onclick = () => {
+      cursorFollow = !cursorFollow;
+      btnFollow.textContent = cursorFollow ? (isKo ? '마우스 따라가기: 켜짐' : '滑鼠跟隨：開') : (isKo ? '마우스 따라가기: 꺼짐' : '滑鼠跟隨：關');
     };
+
+    const followPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -0.14);
+    const followTarget = new THREE.Vector3(player.position.x, player.position.y, 0.14);
+    let hasCursorTarget = false;
+
+    function clampFloor(pos, radius = 0.25) {
+      pos.x = Math.max(-4.5 + radius, Math.min(4.2 - radius, pos.x));
+      pos.y = Math.max(-2.7 + radius, Math.min(1.6 - radius, pos.y));
+    }
 
     // 控制與點擊
     const keys = {};
@@ -287,9 +287,33 @@
 
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
+    const hitPoint = new THREE.Vector3();
     const clickTargets = [...interactables, ...cardOverlays];
 
-    renderer.domElement.addEventListener('pointerdown', e => { isDragging = true; lastX = e.clientX; clickDown = { x: e.clientX, y: e.clientY }; });
+    renderer.domElement.addEventListener('pointerdown', e => {
+      isDragging = true;
+      lastX = e.clientX;
+      clickDown = { x: e.clientX, y: e.clientY };
+    });
+
+    window.addEventListener('pointermove', e => {
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+
+      if (cursorFollow && !modalOpen()) {
+        raycaster.setFromCamera(pointer, camera);
+        if (raycaster.ray.intersectPlane(followPlane, hitPoint)) {
+          followTarget.copy(hitPoint);
+          clampFloor(followTarget);
+          hasCursorTarget = true;
+        }
+      }
+
+      if (!isDragging || modalOpen()) return;
+      camYaw = Math.max(-MAX_CAM_YAW, Math.min(MAX_CAM_YAW, camYaw - (e.clientX - lastX) * 0.0035));
+      lastX = e.clientX;
+    });
+
     window.addEventListener('pointerup', e => {
       const wasDragging = isDragging;
       isDragging = false;
@@ -298,13 +322,8 @@
       pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
       pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
-      const hits = raycaster.intersectObjects(clickTargets, false).filter(h => h.object.visible);
+      const hits = raycaster.intersectObjects(clickTargets, false).filter(h => h.object.visible && !solved.has(h.object.userData.qIdx));
       if (hits.length > 0) openQuiz(hits[0].object.userData.qIdx);
-    });
-    window.addEventListener('pointermove', e => {
-      if (!isDragging || modalOpen()) return;
-      camYaw = Math.max(-MAX_CAM_YAW, Math.min(MAX_CAM_YAW, camYaw - (e.clientX - lastX) * 0.0035));
-      lastX = e.clientX;
     });
 
     function checkAllSolved() {
@@ -354,11 +373,6 @@
     document.getElementById('btnCloseQuiz').onclick = () => document.getElementById('quizModal').classList.add('hidden');
     document.getElementById('btnInteract').onclick = () => { if (nearestHotspot) openQuiz(nearestHotspot.userData.qIdx); };
 
-    function clampFloor(pos, radius = 0.25) {
-      pos.x = Math.max(-4.5 + radius, Math.min(4.2 - radius, pos.x));
-      pos.y = Math.max(-2.7 + radius, Math.min(1.6 - radius, pos.y));
-    }
-
     function animate() {
       requestAnimationFrame(animate);
 
@@ -380,33 +394,42 @@
         if (keys['w'] || keys['arrowup'])    vy += 1;
         if (keys['s'] || keys['arrowdown'])  vy -= 1;
 
+        let moving = false;
+        let moveDirX = 0;
+
         if (vx || vy) {
           const len = Math.hypot(vx, vy);
-          const nx = vx / len, ny = vy / len;
-          player.position.x += nx * 0.065;
-          player.position.y += ny * 0.065;
+          moveDirX = vx / len;
+          player.position.x += moveDirX * 0.065;
+          player.position.y += (vy / len) * 0.065;
           clampFloor(player.position);
+          followTarget.set(player.position.x, player.position.y, 0.14);
+          moving = true;
+        } else if (cursorFollow && hasCursorTarget) {
+          const dx = followTarget.x - player.position.x;
+          const dy = followTarget.y - player.position.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 0.14) {
+            const step = Math.min(0.06, dist * 0.12);
+            moveDirX = dx / dist;
+            player.position.x += moveDirX * step;
+            player.position.y += (dy / dist) * step;
+            clampFloor(player.position);
+            moving = true;
+          }
+        }
 
+        if (moving) {
           walkPhase += 0.25;
           player.position.y += Math.sin(walkPhase) * 0.035;
-          if (nx < -0.05) player.scale.x = -Math.abs(player.scale.x);
-          if (nx >  0.05) player.scale.x =  Math.abs(player.scale.x);
-
+          if (moveDirX < -0.05) player.scale.x = -Math.abs(player.scale.x);
+          if (moveDirX >  0.05) player.scale.x =  Math.abs(player.scale.x);
           if (!isDragging) {
-            const targetYaw = Math.max(-MAX_CAM_YAW, Math.min(MAX_CAM_YAW, nx * 0.45));
+            const targetYaw = Math.max(-MAX_CAM_YAW, Math.min(MAX_CAM_YAW, moveDirX * 0.45));
             camYaw += (targetYaw - camYaw) * 0.05;
           }
         } else {
           walkPhase = 0;
-        }
-
-        // NPC 自主走動與邊界反彈
-        if (npcEnabled) {
-          npc.position.x += npcVel.x;
-          npc.position.y += npcVel.y;
-          if (npc.position.x < -3.6 || npc.position.x > 2.6) npcVel.x *= -1;
-          if (npc.position.y < -2.3 || npc.position.y > 0.4) npcVel.y *= -1;
-          npc.scale.x = npcVel.x < 0 ? -Math.abs(npc.scale.x) : Math.abs(npc.scale.x);
         }
       }
 

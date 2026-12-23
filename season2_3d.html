@@ -36,12 +36,12 @@
   </div>
 
   <div id="completeBanner" class="hidden hud-card bg-[#1b4332]/95 border-[#80cbc4] text-[#d8f3dc] font-black text-sm px-5 py-2 shadow-xl">
-    ✨ 全部答對！請沿著紅色箭頭前往劇情走廊，再進入下一間房間！
+    ✨ 全部答對！請點選下方「前往劇情走廊」進入下一段！
   </div>
 
   <div id="prompt" class="hidden">
     <button id="btnInteract" class="px-5 py-2.5 rounded-lg bg-[#f6c959] text-[#1a1510] font-black border-2 border-[#1a1510] shadow-lg">🔍 調查 [Space]</button>
-    <button id="btnCorridor" class="hidden px-5 py-2.5 rounded-lg bg-[#e63946] text-white font-black border-2 border-[#1a1510] shadow-lg">➡️ 前往劇情走廊 [Space]</button>
+    <button id="btnCorridor" class="hidden px-5 py-2.5 rounded-lg bg-[#e63946] text-white font-black border-2 border-[#1a1510] shadow-lg">前往劇情走廊</button>
   </div>
 
   <div id="quizModal" class="hidden fixed inset-0 bg-black/75 z-30 flex items-center justify-center p-4">
@@ -88,7 +88,6 @@
     const ROOM_IMAGE_SCALE = 1.2; // 只放大房間底圖 20%，人物與照片維持原大小
     const MAX_CAM_YAW = 0.55;
     const PHOTO_SCALE = 0.75;
-    const CORRIDOR_EXIT = { x: -0.35, y: -1.65 };
 
     const AVATAR_3D_MAP = {
       '0': './img/avatar_wooyeon.png',
@@ -183,8 +182,8 @@
       document.getElementById('uiHint').textContent = '바닥 클릭 이동 | 겹친 사진은 맨 위만 열림 | WASD 미세조정 | 드래그 시점';
       document.getElementById('uiProgLabel').textContent = '해결한 퀴즈';
       document.getElementById('btnResetView').textContent = '시점 초기화';
-      document.getElementById('completeBanner').textContent = '✨ 모두 정답! 빨간 화살표를 눌러 스토리 복도로 이동하세요!';
-      document.getElementById('btnCorridor').textContent = '➡️ 스토리 복도로 이동 [Space]';
+      document.getElementById('completeBanner').textContent = '✨ 모두 정답! 아래 "스토리 복도로 이동"을 눌러 다음으로 이동하세요!';
+      document.getElementById('btnCorridor').textContent = '스토리 복도로 이동';
       document.getElementById('corridorTitle').textContent = '스토리 복도: 시즌 2 → 시즌 3';
       document.getElementById('corridorText').textContent = '시즌 2의 단서를 모두 모았습니다. 스토리 복도로 이동해 다음 장을 열어보세요.';
       document.getElementById('btnStayRoom').textContent = '방에 머무르기';
@@ -431,36 +430,6 @@
       card.renderOrder = Math.round(topZCounter * 1000);
     }
 
-    // 3B. 全部答對後顯示的紅色走廊箭頭
-    const corridorArrowGroup = new THREE.Group();
-    const arrowShape = new THREE.Shape();
-    arrowShape.moveTo(-0.34, -0.14);
-    arrowShape.lineTo(0.08, -0.14);
-    arrowShape.lineTo(0.08, -0.32);
-    arrowShape.lineTo(0.46, 0.0);
-    arrowShape.lineTo(0.08, 0.32);
-    arrowShape.lineTo(0.08, 0.14);
-    arrowShape.lineTo(-0.34, 0.14);
-    arrowShape.closePath();
-
-    const arrowMesh = new THREE.Mesh(
-      new THREE.ShapeGeometry(arrowShape),
-      new THREE.MeshBasicMaterial({ color: 0xe63946, transparent: true, opacity: 0.95, depthWrite: false })
-    );
-    const arrowOutline = new THREE.Mesh(
-      new THREE.ShapeGeometry(arrowShape),
-      new THREE.MeshBasicMaterial({ color: 0xfff3b0, transparent: true, opacity: 0.45, depthWrite: false })
-    );
-    arrowOutline.scale.setScalar(1.18);
-    arrowOutline.position.z = -0.01;
-
-    corridorArrowGroup.add(arrowOutline, arrowMesh);
-    corridorArrowGroup.position.set(CORRIDOR_EXIT.x, CORRIDOR_EXIT.y, 0.55);
-    corridorArrowGroup.rotation.z = Math.PI * 0.42;
-    corridorArrowGroup.renderOrder = 950;
-    corridorArrowGroup.visible = false;
-    roomGroup.add(corridorArrowGroup);
-
     // 4. 3D 化身建立（維持原大小）
     function createAvatar3DGroup(avatarKey, size = 1.52) {
       const group = new THREE.Group();
@@ -518,10 +487,9 @@
 
     const keys = {};
     let nearestHotspot = null;
-    let nearCorridor = false;
     let camYaw = 0, isDragging = false, lastX = 0, clickDown = { x: 0, y: 0 };
-    let moveTarget = null, pendingQuizIdx = null, pendingCorridor = false;
-    let walkPhase = 0, arrowPulse = 0;
+    let moveTarget = null, pendingQuizIdx = null;
+    let walkPhase = 0;
 
     function anyModalOpen() {
       return !document.getElementById('quizModal').classList.contains('hidden')
@@ -530,7 +498,7 @@
 
     function openCorridorModal() {
       sfx.click();
-      moveTarget = null; pendingCorridor = false; targetMarker.visible = false;
+      moveTarget = null; targetMarker.visible = false;
       document.getElementById('corridorModal').classList.remove('hidden');
     }
 
@@ -538,22 +506,14 @@
     document.getElementById('btnStayRoom').onclick = () => { sfx.click(); document.getElementById('corridorModal').classList.add('hidden'); };
     document.getElementById('btnCorridor').onclick = () => {
       if (!corridorUnlocked) return;
-      if (nearCorridor) {
-        openCorridorModal();
-      } else {
-        sfx.click();
-        const dest = { x: CORRIDOR_EXIT.x, y: CORRIDOR_EXIT.y };
-        clampToFloorPolygon(dest);
-        moveTarget = dest; pendingQuizIdx = null; pendingCorridor = true;
-        targetMarker.position.set(dest.x, dest.y, 0.45); targetMarker.visible = true;
-      }
+      openCorridorModal();
     };
 
     window.addEventListener('keydown', e => {
       keys[e.key.toLowerCase()] = true;
       if (e.key === ' ' && !anyModalOpen()) {
         if (nearestHotspot) { e.preventDefault(); sfx.click(); openQuiz(nearestHotspot.userData.qIdx); }
-        else if (corridorUnlocked && nearCorridor) { e.preventDefault(); openCorridorModal(); }
+        else if (corridorUnlocked) { e.preventDefault(); openCorridorModal(); }
       }
     });
     window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
@@ -583,18 +543,6 @@
       pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
 
-      if (corridorUnlocked) {
-        const arrowHits = raycaster.intersectObjects([arrowMesh, arrowOutline], false);
-        if (arrowHits.length > 0) {
-          sfx.click();
-          const dest = { x: CORRIDOR_EXIT.x, y: CORRIDOR_EXIT.y };
-          clampToFloorPolygon(dest);
-          moveTarget = dest; pendingQuizIdx = null; pendingCorridor = true;
-          targetMarker.position.set(dest.x, dest.y, 0.45); targetMarker.visible = true;
-          return;
-        }
-      }
-
       const cardHits = raycaster.intersectObjects(photoCards, false)
         .filter(h => h.object.visible && !solved.has(h.object.userData.qIdx))
         .sort((a, b) => b.object.position.z - a.object.position.z);
@@ -605,7 +553,7 @@
         bringCardToTop(topCard);
         const dest = { x: topCard.position.x, y: topCard.position.y };
         clampToFloorPolygon(dest);
-        moveTarget = dest; pendingQuizIdx = topCard.userData.qIdx; pendingCorridor = false;
+        moveTarget = dest; pendingQuizIdx = topCard.userData.qIdx;
         targetMarker.position.set(dest.x, dest.y, topCard.position.z + 0.01); targetMarker.visible = true;
         return;
       }
@@ -614,7 +562,7 @@
         sfx.click();
         const dest = { x: hitPoint.x, y: hitPoint.y };
         clampToFloorPolygon(dest);
-        moveTarget = dest; pendingQuizIdx = null; pendingCorridor = false;
+        moveTarget = dest; pendingQuizIdx = null;
         targetMarker.position.set(dest.x, dest.y, 0.25); targetMarker.visible = true;
       }
     });
@@ -622,7 +570,6 @@
     function checkAllSolved() {
       if (solved.size >= totalQuestions) {
         corridorUnlocked = true;
-        corridorArrowGroup.visible = true;
         document.getElementById('completeBanner').classList.remove('hidden');
         if (!completedAnnounced) { completedAnnounced = true; sfx.complete(); }
       }
@@ -684,12 +631,6 @@
         }
       }
 
-      if (corridorArrowGroup.visible) {
-        arrowPulse += 0.08;
-        corridorArrowGroup.scale.setScalar(1 + Math.sin(arrowPulse) * 0.12);
-        corridorArrowGroup.position.z = topZCounter + 0.12 + Math.sin(arrowPulse) * 0.04;
-      }
-
       if (!anyModalOpen()) {
         let kx = 0, ky = 0;
         if (keys['d'] || keys['arrowright']) kx += 1;
@@ -701,7 +642,7 @@
         const speed = 0.045;
 
         if (kx || ky) {
-          moveTarget = null; pendingQuizIdx = null; pendingCorridor = false; targetMarker.visible = false;
+          moveTarget = null; pendingQuizIdx = null; targetMarker.visible = false;
           const len = Math.hypot(kx, ky);
           moveDirX = kx / len;
           player.position.x += moveDirX * speed;
@@ -723,8 +664,6 @@
             moveTarget = null; targetMarker.visible = false;
             if (pendingQuizIdx !== null && !solved.has(pendingQuizIdx)) {
               const qIdx = pendingQuizIdx; pendingQuizIdx = null; openQuiz(qIdx);
-            } else if (pendingCorridor && corridorUnlocked) {
-              openCorridorModal();
             }
           }
         }
@@ -763,9 +702,6 @@
           const d = Math.hypot(card.position.x - player.position.x, card.position.y - player.position.y);
           if (d < minD) nearestHotspot = card;
         });
-
-      nearCorridor = corridorUnlocked
-        && Math.hypot(CORRIDOR_EXIT.x - player.position.x, CORRIDOR_EXIT.y - player.position.y) < 0.95;
 
       const prompt = document.getElementById('prompt');
       const btnInteract = document.getElementById('btnInteract');

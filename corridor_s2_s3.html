@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>劇情走廊 S02 → S03 — 3D 顆粒感藝廊走廊</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; user-select: none; }
+    body { margin: 0; overflow: hidden; background: #f5f2eb; color: #f7f2e7; font-family: 'Noto Sans TC', 'Noto Sans KR', sans-serif; }
+    #hud { position: fixed; top: 12px; left: 12px; right: 12px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; align-items: center; pointer-events: none; z-index: 20; }
+    .hud-card { pointer-events: auto; background: rgba(30,26,41,0.92); border: 2px solid #e7d3a3; border-radius: 8px; padding: 7px 12px; font-size: 13px; }
+    #prompt { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 25; display: flex; flex-wrap: nowrap; gap: 10px; }
+    #storyBanner { position: fixed; top: 76px; left: 50%; transform: translateX(-50%); z-index: 20; max-width: 92vw; }
+    canvas { display: block; image-rendering: pixelated; }
+  </style>
+</head>
+<body>
+
+  <div id="hud">
+    <div class="hud-card flex flex-wrap items-center gap-1.5">
+      <a id="btnLobby" href="./index.html" class="px-2 py-1 rounded bg-[#52796f] text-white font-bold text-xs">🏠 大廳</a>
+      <a id="btnPrevRoom" href="./season2_3d.html" class="px-2 py-1 rounded bg-[#3a334e] text-white font-bold text-xs">← 第二季房間</a>
+      <button id="btnResetView" class="px-2 py-1 rounded bg-[#496a81] text-white font-bold text-xs">重置視角</button>
+      <button id="btnMute" class="px-2 py-1 rounded bg-[#6d597a] text-white font-bold text-xs">🔊 音效：開</button>
+      <div class="pl-1">
+        <div id="uiTitle" class="font-black text-[#f6c959]">STORY CORRIDOR ‧ S02 → S03</div>
+        <div id="uiHint" class="text-[11px] text-[#cbbba0]">點擊地板走動｜點牆上 3 張畫讀劇情回顧｜沿紅色箭頭到左牆開門</div>
+      </div>
+    </div>
+    <div class="hud-card text-center min-w-[108px]">
+      <div id="uiProgLabel" class="text-[10px] text-[#cbbba0]">劇情回顧</div>
+      <div id="uiProg" class="font-black text-[#f6c959] text-base">0 / 3</div>
+    </div>
+  </div>
+
+  <div id="storyBanner" class="hud-card bg-[#231f2e]/95 border-[#e7d3a3] text-[#f7f2e7] font-bold text-xs sm:text-sm px-4 py-2 shadow-xl">
+    🕯️ 點擊牆上 3 張畫作回顧第二季名場面，再沿著紅色箭頭走到左牆打開的門進入第三季。
+  </div>
+
+  <div id="prompt" class="hidden">
+    <button id="btnMemory" class="hidden px-4 py-2 rounded-lg bg-[#f6c959] text-[#1a1510] font-black border-2 border-[#1a1510] shadow-lg whitespace-nowrap">🖼️ 劇情回顧 [Space]</button>
+    <button id="btnEnterS3" class="hidden px-4 py-2 rounded-lg bg-[#e63946] text-white font-black border-2 border-[#1a1510] shadow-lg whitespace-nowrap">🚪 進入第三季房間 [Space]</button>
+  </div>
+
+  <div id="memoryModal" class="hidden fixed inset-0 bg-black/75 z-30 flex items-center justify-center p-4">
+    <div class="w-full max-w-lg bg-[#fdf8ee] text-[#2c241d] border-4 border-[#4a3b2c] rounded-lg p-5 shadow-2xl">
+      <div class="flex justify-between items-center border-b-2 border-[#cbbba0] pb-2 mb-3">
+        <div>
+          <div id="mTag" class="text-xs font-black text-[#9e4747]">SCENE 01</div>
+          <h3 id="mTitle" class="text-lg font-black">劇情回顧</h3>
+        </div>
+        <button id="btnCloseMemory" class="px-3 py-1 bg-[#d9cbb5] rounded font-bold text-xs">✕ 關閉</button>
+      </div>
+      <p id="mBody" class="text-sm font-bold bg-[#f3e8d2] border border-[#bfa986] rounded p-4 leading-relaxed whitespace-pre-line"></p>
+      <div class="flex justify-between items-center mt-4">
+        <button id="btnPrevScene" class="px-3 py-1.5 rounded bg-[#e6dcc8] text-[#2c241d] font-bold text-xs">← 上一幕</button>
+        <div id="mCounter" class="text-xs font-bold text-[#6c584c]">1 / 3</div>
+        <button id="btnNextScene" class="px-3 py-1.5 rounded bg-[#4a3b2c] text-white font-bold text-xs">下一幕 →</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="gateModal" class="hidden fixed inset-0 bg-black/80 z-30 flex items-center justify-center p-4">
+    <div class="w-full max-w-lg bg-[#231f2e] text-[#f7f2e7] border-4 border-[#e63946] rounded-lg p-6 shadow-2xl">
+      <div class="text-xs font-black text-[#ff758f] tracking-wider mb-1">NEXT CHAPTER ‧ SEASON 03</div>
+      <h3 id="gateTitle" class="text-xl font-black text-[#f6c959] mb-3">推開第三季 3D 房間</h3>
+      <p id="gateDesc" class="text-sm leading-relaxed text-[#ece4d5] bg-[#181520] border border-[#4a3f5c] rounded p-4 mb-5">
+        你已來到左牆打開的門前。確定要帶著第二季的線索進入第三季房間嗎？
+      </p>
+      <div class="flex justify-end gap-2.5">
+        <button id="btnStayCorridor" class="px-4 py-2 rounded bg-[#3a334e] text-white font-bold text-sm">留在走廊</button>
+        <a id="btnGoSeason3" href="./season3_3d.html" class="px-5 py-2 rounded bg-[#e63946] hover:bg-[#ff4d5a] text-white font-black text-sm">進入第三季 →</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="./season2.js"></script>
+  <script src="./season2_ko.js"></script>
+
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    const CORRIDOR_TEXTURE_URL = './img/corridor_s1_s2.jpeg';
+    const MAX_CAM_YAW = 0.55;
+    // 左牆打開的門前方互動點（僅在地板範圍內）
+    const EXIT_SPOT = { x: -1.35, y: -0.68 };
+
+    const AVATAR_3D_MAP = {
+      '0': './img/avatar_wooyeon.png',
+      '1': './img/avatar_inseop.png',
+      '2': './img/avatar_philip.png',
+      '3': './img/avatar_peter.png',
+      wooyeon: './img/avatar_wooyeon.png',
+      inseop: './img/avatar_inseop.png',
+      philip: './img/avatar_philip.png',
+      peter: './img/avatar_peter.png'
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const lang = params.get('lang') || (() => {
+      try { return localStorage.getItem('pixel_gallery_lang') || 'zh'; } catch (e) { return 'zh'; }
+    })();
+    const isKo = lang === 'ko';
+    const playerName = params.get('name') || (isKo ? '방문객' : '訪客');
+    const avatarIdParam = params.get('avatarId') ?? '0';
+
+    const queryStr = new URLSearchParams({ lang, name: playerName, avatarId: avatarIdParam }).toString();
+    document.getElementById('btnLobby').href = `./index.html?lang=${encodeURIComponent(lang)}`;
+    document.getElementById('btnPrevRoom').href = `./season2_3d.html?${queryStr}`;
+    document.getElementById('btnGoSeason3').href = `./season3_3d.html?${queryStr}&from=corridor_s2_s3`;
+
+    let audioCtx = null;
+    let soundMuted = false;
+    const btnMute = document.getElementById('btnMute');
+
+    function updateMuteButton() {
+      btnMute.textContent = soundMuted
+        ? (isKo ? '🔇 소리: 꺼짐' : '🔇 音效：關')
+        : (isKo ? '🔊 소리: 켜짐' : '🔊 音效：開');
+    }
+
+    function ensureAudioContext() {
+      if (soundMuted) return null;
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return null;
+      if (!audioCtx) audioCtx = new AudioContextClass();
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+
+    function playTone(freq, duration = 0.12, type = 'sine', delay = 0, gainPeak = 0.11) {
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    const sfx = {
+      click: () => playTone(620, 0.06, 'triangle', 0, 0.08),
+      chime: () => {
+        playTone(523.25, 0.12, 'sine', 0, 0.11);
+        playTone(783.99, 0.22, 'triangle', 0.09, 0.12);
+      }
+    };
+
+    btnMute.onclick = () => {
+      soundMuted = !soundMuted;
+      updateMuteButton();
+      if (!soundMuted) { ensureAudioContext(); sfx.click(); }
+    };
+    window.addEventListener('pointerdown', () => ensureAudioContext(), { passive: true });
+    window.addEventListener('keydown', () => ensureAudioContext(), { passive: true });
+
+    const fallbackScenes = isKo ? [
+      { title: '명장면 I: 흔들리는 경계선', body: '서로의 진심을 감춘 채 가까워진 두 사람 사이에 미묘한 균열이 생기기 시작한다.' },
+      { title: '명장면 II: 감춰진 단서의 조각', body: '남겨진 기록과 선택들이 맞물리며 숨겨졌던 과거의 의도가 드러난다.' },
+      { title: '명장면 III: 최종장으로 향하는 문', body: '모든 오해를 넘어 시즌 3의 문 앞에서 마지막 답을 마주한다.' }
+    ] : [
+      { title: '名場面 I：動搖的界線', body: '當試探與默契在日常裡反覆交錯，原本小心翼翼維持的距離終於出現裂縫。' },
+      { title: '名場面 II：拼湊未完的線索', body: '第二季留下的每個細節都在指向更深的伏筆，過去的選擇正一步步浮現。' },
+      { title: '名場面 III：通往終章的門扉', body: '穿過這道走廊，帶著全部記憶推開第三季的門，迎向最終解答。' }
+    ];
+
+    const season2Source = isKo
+      ? (window.SEASON_2_DATA_KO || window.SEASON_2_DATA)
+      : window.SEASON_2_DATA;
+
+    const rawScenes = Array.isArray(season2Source?.corridor?.scenes) && season2Source.corridor.scenes.length >= 3
+      ? season2Source.corridor.scenes.slice(0, 3)
+      : fallbackScenes;
+
+    if (isKo) {
+      document.documentElement.lang = 'ko';
+      document.getElementById('uiTitle').textContent = `STORY CORRIDOR ‧ S02 → S03 (${playerName})`;
+      document.getElementById('uiHint').textContent = '바닥 클릭 이동 | 벽면 3점 회고 | 빨간 화살표로 왼쪽 열린 문 이동';
+      document.getElementById('uiProgLabel').textContent = '스토리 회고';
+      document.getElementById('storyBanner').textContent = '🕯️ 벽면 3점의 그림으로 시즌 2를 회고한 뒤, 빨간 화살표를 따라 왼쪽 열린 문으로 가세요.';
+      document.getElementById('btnMemory').textContent = '🖼️ 스토리 회고 [Space]';
+      document.getElementById('btnEnterS3').textContent = '🚪 시즌 3 방 입장 [Space]';
+      document.getElementById('gateTitle').textContent = '시즌 3 3D 방으로 이동';
+      document.getElementById('gateDesc').textContent = '왼쪽 열린 문 앞에 도착했습니다. 시즌 3 방으로 들어갈까요?';
+      document.getElementById('btnStayCorridor').textContent = '복도에 머무르기';
+      document.getElementById('btnGoSeason3').textContent = '시즌 3 입장 →';
+      document.getElementById('btnPrevScene').textContent = '← 이전 장면';
+      document.getElementById('btnNextScene').textContent = '다음 장면 →';
+    } else {
+      document.getElementById('uiTitle').textContent = `${season2Source?.corridor?.title || '劇情走廊 ‧ S02 → S03'}（${playerName}）`;
+    }
+    updateMuteButton();
+
+    const PAINTING_SPECS = [
+      { id: 0, x: -3.62, y:  0.42, w: 0.78, h: 1.24, rotY:  0.34, standX: -2.25, standY: -1.18, accent: '#6b7d8e', tone: '#e2e6ea' },
+      { id: 1, x: -2.06, y:  0.18, w: 0.56, h: 0.94, rotY:  0.34, standX: -0.75, standY: -1.55, accent: '#4a5568', tone: '#edf0f2' },
+      { id: 2, x:  3.48, y:  0.46, w: 0.62, h: 1.12, rotY: -0.36, standX:  1.15, standY: -0.82, accent: '#2d3748', tone: '#dde2e7' }
+    ];
+
+    const readScenes = new Set();
+    let activeSceneIndex = 0;
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    document.body.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#f5f2eb');
+
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+    scene.add(new THREE.AmbientLight(0xffffff, 1.0));
+
+    const roomGroup = new THREE.Group();
+    const loader = new THREE.TextureLoader();
+    const roomPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(12.6, 7.1),
+      new THREE.MeshBasicMaterial({ color: 0xf5f2eb, transparent: true, alphaTest: 0.05 })
+    );
+
+    function removeOuterWhiteBorder(img) {
+      const c = document.createElement('canvas');
+      c.width = img.naturalWidth || img.width;
+      c.height = img.naturalHeight || img.height;
+      const rctx = c.getContext('2d');
+      rctx.drawImage(img, 0, 0);
+      const imgData = rctx.getImageData(0, 0, c.width, c.height);
+      const d = imgData.data;
+      const w = c.width, h = c.height;
+
+      const visited = new Uint8Array(w * h);
+      const queue = new Int32Array(w * h);
+      let head = 0, tail = 0;
+
+      const isNearWhite = (idx) => d[idx] >= 244 && d[idx + 1] >= 242 && d[idx + 2] >= 235;
+      const pushIfEdge = (x, y) => {
+        const p = y * w + x;
+        if (visited[p]) return;
+        const idx = p * 4;
+        if (isNearWhite(idx)) {
+          visited[p] = 1;
+          queue[tail++] = p;
+        }
+      };
+
+      for (let x = 0; x < w; x++) { pushIfEdge(x, 0); pushIfEdge(x, h - 1); }
+      for (let y = 0; y < h; y++) { pushIfEdge(0, y); pushIfEdge(w - 1, y); }
+
+      while (head < tail) {
+        const p = queue[head++];
+        const x = p % w;
+        const y = (p - x) / w;
+        if (x > 0) pushIfEdge(x - 1, y);
+        if (x < w - 1) pushIfEdge(x + 1, y);
+        if (y > 0) pushIfEdge(x, y - 1);
+        if (y < h - 1) pushIfEdge(x, y + 1);
+      }
+
+      for (let p = 0; p < w * h; p++) {
+        if (visited[p]) d[p * 4 + 3] = 0;
+      }
+      rctx.putImageData(imgData, 0, 0);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.magFilter = THREE.NearestFilter;
+      tex.minFilter = THREE.NearestFilter;
+      return tex;
+    }
+
+    loader.load(CORRIDOR_TEXTURE_URL, (tex) => {
+      const cleanedTex = tex.image ? removeOuterWhiteBorder(tex.image) : tex;
+      roomPlane.material.map = cleanedTex;
+      roomPlane.material.color.setHex(0xffffff);
+      roomPlane.material.needsUpdate = true;
+    });
+    roomGroup.add(roomPlane);
+    scene.add(roomGroup);
+
+    const CORRIDOR_POLY = [
+      { x: -3.25, y: -1.35 },
+      { x: -1.05, y: -2.25 },
+      { x:  2.75, y: -0.78 },
+      { x:  1.95, y: -0.08 },
+      { x: -1.85, y: -0.62 }
+    ];
+
+    function pointInPolygon(x, y, poly) {
+      let inside = false;
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const xi = poly[i].x, yi = poly[i].y, xj = poly[j].x, yj = poly[j].y;
+        const intersect = ((yi > y) !== (yj > y)) && (x < ((xj - xi) * (y - yi)) / ((yj - yi) || 1e-6) + xi);
+        if (intersect) inside = !inside;
+      }
+      return inside;
+    }
+
+    function closestPointOnSegment(px, py, ax, ay, bx, by) {
+      const abx = bx - ax, aby = by - ay;
+      const lenSq = abx * abx + aby * aby || 1e-6;
+      const t = Math.max(0, Math.min(1, ((px - ax) * abx + (py - ay) * aby) / lenSq));
+      return { x: ax + abx * t, y: ay + aby * t };
+    }
+
+    function clampToFloor(pos) {
+      if (pointInPolygon(pos.x, pos.y, CORRIDOR_POLY)) return;
+      let best = CORRIDOR_POLY[0], bestDist = Infinity;
+      for (let i = 0; i < CORRIDOR_POLY.length; i++) {
+        const a = CORRIDOR_POLY[i], b = CORRIDOR_POLY[(i + 1) % CORRIDOR_POLY.length];
+        const cp = closestPointOnSegment(pos.x, pos.y, a.x, a.y, b.x, b.y);
+        const d = Math.hypot(pos.x - cp.x, pos.y - cp.y);
+        if (d < bestDist) { bestDist = d; best = cp; }
+      }
+      const cx = -0.35, cy = -1.05;
+      pos.x = best.x + (cx - best.x) * 0.08;
+      pos.y = best.y + (cy - best.y) * 0.08;
+    }
+
+    function makeScenePaintingTexture(spec, sceneObj, isRead) {
+      const c = document.createElement('canvas');
+      c.width = 200;
+      c.height = 320;
+      const ctx = c.getContext('2d');
+
+      ctx.fillStyle = spec.tone;
+      ctx.fillRect(0, 0, 200, 320);
+
+      ctx.fillStyle = spec.accent;
+      ctx.beginPath();
+      ctx.arc(100, 108, 46, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(44, 36, 29, 0.22)';
+      ctx.fillRect(28, 152, 144, 68);
+
+      ctx.fillStyle = 'rgba(30, 26, 41, 0.9)';
+      ctx.fillRect(14, 236, 172, 68);
+
+      ctx.fillStyle = isRead ? '#80cbc4' : '#f6c959';
+      ctx.font = '900 18px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`S0${spec.id + 1}${isRead ? ' ✔' : ''}`, 100, 263);
+
+      ctx.fillStyle = '#f7f2e7';
+      ctx.font = '700 14px sans-serif';
+      const shortTitle = (sceneObj?.title || '').replace(/^名場面\s*[I]+\s*[：:]\s*/, '').slice(0, 9);
+      ctx.fillText(shortTitle, 100, 289);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.magFilter = THREE.NearestFilter;
+      tex.minFilter = THREE.NearestFilter;
+      return tex;
+    }
+
+    const paintingMeshes = PAINTING_SPECS.map((spec) => {
+      clampToFloor({ x: spec.standX, y: spec.standY });
+      const mat = new THREE.MeshBasicMaterial({
+        map: makeScenePaintingTexture(spec, rawScenes[spec.id], false),
+        transparent: true,
+        opacity: 0.92,
+        depthWrite: false
+      });
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(spec.w, spec.h), mat);
+      mesh.position.set(spec.x, spec.y, 0.16);
+      mesh.rotation.y = spec.rotY;
+      mesh.renderOrder = 250 + spec.id;
+      mesh.userData = { spec, sceneObj: rawScenes[spec.id] };
+      roomGroup.add(mesh);
+      return mesh;
+    });
+
+    function refreshPaintingTexture(specId) {
+      const mesh = paintingMeshes[specId];
+      if (!mesh) return;
+      const spec = PAINTING_SPECS[specId];
+      mesh.material.map = makeScenePaintingTexture(spec, rawScenes[specId], readScenes.has(specId));
+      mesh.material.needsUpdate = true;
+    }
+
+    const arrowShape = new THREE.Shape();
+    arrowShape.moveTo(-0.34, -0.14);
+    arrowShape.lineTo(0.08, -0.14);
+    arrowShape.lineTo(0.08, -0.32);
+    arrowShape.lineTo(0.46, 0.0);
+    arrowShape.lineTo(0.08, 0.32);
+    arrowShape.lineTo(0.08, 0.14);
+    arrowShape.lineTo(-0.34, 0.14);
+    arrowShape.closePath();
+
+    const corridorArrow = new THREE.Group();
+    const arrowMesh = new THREE.Mesh(
+      new THREE.ShapeGeometry(arrowShape),
+      new THREE.MeshBasicMaterial({ color: 0xe63946, transparent: true, opacity: 0.96, depthWrite: false })
+    );
+    const arrowHalo = new THREE.Mesh(
+      new THREE.ShapeGeometry(arrowShape),
+      new THREE.MeshBasicMaterial({ color: 0xfff3b0, transparent: true, opacity: 0.45, depthWrite: false })
+    );
+    arrowHalo.scale.setScalar(1.18);
+    arrowHalo.position.z = -0.01;
+    corridorArrow.add(arrowHalo, arrowMesh);
+    corridorArrow.position.set(EXIT_SPOT.x, EXIT_SPOT.y, 0.45);
+    corridorArrow.rotation.z = Math.PI * 0.86;
+    corridorArrow.renderOrder = 900;
+    roomGroup.add(corridorArrow);
+
+    function createAvatar3DGroup(avatarKey, size = 1.52) {
+      const group = new THREE.Group();
+      const url = AVATAR_3D_MAP[String(avatarKey)] || AVATAR_3D_MAP['1'];
+      const tex = loader.load(url);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.minFilter = THREE.LinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+
+      const avatarMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(size, size),
+        new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.08, depthWrite: false })
+      );
+      const baseY = size * 0.34;
+      avatarMesh.position.set(0, baseY, 0.04);
+      avatarMesh.userData.baseY = baseY;
+      avatarMesh.name = 'avatarMesh';
+      group.add(avatarMesh);
+
+      const shadowCanvas = document.createElement('canvas');
+      shadowCanvas.width = 64; shadowCanvas.height = 64;
+      const sctx = shadowCanvas.getContext('2d');
+      const grad = sctx.createRadialGradient(32, 32, 4, 32, 32, 28);
+      grad.addColorStop(0, 'rgba(24, 18, 14, 0.42)');
+      grad.addColorStop(1, 'rgba(24, 18, 14, 0)');
+      sctx.fillStyle = grad;
+      sctx.fillRect(0, 0, 64, 64);
+      const shadowTex = new THREE.CanvasTexture(shadowCanvas);
+      shadowTex.colorSpace = THREE.SRGBColorSpace;
+
+      const shadowMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(size * 0.58, size * 0.22),
+        new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false })
+      );
+      shadowMesh.position.set(0, -size * 0.14, 0.01);
+      group.add(shadowMesh);
+      return group;
+    }
+
+    const player = createAvatar3DGroup(avatarIdParam, 1.52);
+    const playerAvatarMesh = player.getObjectByName('avatarMesh');
+    const playerBaseY = playerAvatarMesh?.userData?.baseY ?? 0.52;
+    player.position.set(0.55, -1.25, 0.55);
+    clampToFloor(player.position);
+    player.renderOrder = 999;
+    roomGroup.add(player);
+
+    const targetMarker = new THREE.Mesh(
+      new THREE.RingGeometry(0.09, 0.15, 16),
+      new THREE.MeshBasicMaterial({ color: 0xf6c959, transparent: true, opacity: 0.85, depthWrite: false })
+    );
+    targetMarker.visible = false;
+    roomGroup.add(targetMarker);
+
+    const keys = {};
+    let camYaw = 0, isDragging = false, lastX = 0, clickDown = { x: 0, y: 0 };
+    let moveTarget = null, pendingSceneId = null, pendingGate = false;
+    let nearestPainting = null, nearGate = false, walkPhase = 0, pulsePhase = 0;
+
+    function anyModalOpen() {
+      return !document.getElementById('memoryModal').classList.contains('hidden')
+        || !document.getElementById('gateModal').classList.contains('hidden');
+    }
+
+    function renderSceneModal(idx) {
+      activeSceneIndex = (idx + rawScenes.length) % rawScenes.length;
+      const sc = rawScenes[activeSceneIndex];
+      readScenes.add(activeSceneIndex);
+      refreshPaintingTexture(activeSceneIndex);
+      document.getElementById('uiProg').textContent = `${readScenes.size} / ${rawScenes.length}`;
+      document.getElementById('mTag').textContent = `SCENE 0${activeSceneIndex + 1}`;
+      document.getElementById('mTitle').textContent = sc?.title || '劇情回顧';
+      document.getElementById('mBody').textContent = sc?.body || '';
+      document.getElementById('mCounter').textContent = `${activeSceneIndex + 1} / ${rawScenes.length}`;
+    }
+
+    function openSceneModal(idx) {
+      sfx.chime();
+      renderSceneModal(idx);
+      document.getElementById('memoryModal').classList.remove('hidden');
+    }
+
+    function openGate() {
+      sfx.chime();
+      document.getElementById('gateModal').classList.remove('hidden');
+    }
+
+    function walkToGate() {
+      sfx.click();
+      const dest = { x: EXIT_SPOT.x, y: EXIT_SPOT.y };
+      clampToFloor(dest);
+      moveTarget = dest;
+      pendingSceneId = null;
+      pendingGate = true;
+      targetMarker.position.set(dest.x, dest.y, 0.3);
+      targetMarker.visible = true;
+    }
+
+    document.getElementById('btnResetView').onclick = () => { sfx.click(); camYaw = 0; };
+    document.getElementById('btnCloseMemory').onclick = () => { sfx.click(); document.getElementById('memoryModal').classList.add('hidden'); };
+    document.getElementById('btnPrevScene').onclick = () => { sfx.click(); renderSceneModal(activeSceneIndex - 1); };
+    document.getElementById('btnNextScene').onclick = () => { sfx.click(); renderSceneModal(activeSceneIndex + 1); };
+    document.getElementById('btnStayCorridor').onclick = () => { sfx.click(); document.getElementById('gateModal').classList.add('hidden'); };
+    document.getElementById('btnMemory').onclick = () => { if (nearestPainting) openSceneModal(nearestPainting.userData.spec.id); };
+    document.getElementById('btnEnterS3').onclick = () => { if (nearGate) openGate(); };
+
+    window.addEventListener('keydown', e => {
+      keys[e.key.toLowerCase()] = true;
+      if (e.key === ' ' && !anyModalOpen()) {
+        e.preventDefault();
+        if (nearestPainting) openSceneModal(nearestPainting.userData.spec.id);
+        else if (nearGate) openGate();
+      }
+    });
+    window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    const floorPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -0.09);
+    const hitPoint = new THREE.Vector3();
+
+    renderer.domElement.addEventListener('pointerdown', e => {
+      if (e.button !== 0 || anyModalOpen()) return;
+      isDragging = true; lastX = e.clientX; clickDown = { x: e.clientX, y: e.clientY };
+    });
+    window.addEventListener('pointermove', e => {
+      if (!isDragging || anyModalOpen()) return;
+      const dx = e.clientX - lastX; lastX = e.clientX;
+      if (Math.hypot(e.clientX - clickDown.x, e.clientY - clickDown.y) > 6) {
+        camYaw = Math.max(-MAX_CAM_YAW, Math.min(MAX_CAM_YAW, camYaw - dx * 0.0035));
+      }
+    });
+    window.addEventListener('pointerup', e => {
+      const wasDragging = isDragging; isDragging = false;
+      if (!wasDragging || anyModalOpen()) return;
+      if (Math.hypot(e.clientX - clickDown.x, e.clientY - clickDown.y) > 6) return;
+
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+
+      const arrowHits = raycaster.intersectObjects([arrowMesh, arrowHalo], false);
+      if (arrowHits.length > 0) {
+        walkToGate();
+        return;
+      }
+
+      const artHits = raycaster.intersectObjects(paintingMeshes, false);
+      if (artHits.length > 0) {
+        sfx.click();
+        const spec = artHits[0].object.userData.spec;
+        const dest = { x: spec.standX, y: spec.standY };
+        clampToFloor(dest);
+        moveTarget = dest;
+        pendingSceneId = spec.id;
+        pendingGate = false;
+        targetMarker.position.set(dest.x, dest.y, 0.3);
+        targetMarker.visible = true;
+        return;
+      }
+
+      if (raycaster.ray.intersectPlane(floorPlane, hitPoint)) {
+        sfx.click();
+        const dest = { x: hitPoint.x, y: hitPoint.y };
+        clampToFloor(dest);
+        moveTarget = dest;
+        pendingSceneId = null;
+        pendingGate = false;
+        targetMarker.position.set(dest.x, dest.y, 0.3);
+        targetMarker.visible = true;
+      }
+    });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      pulsePhase += 0.08;
+
+      corridorArrow.scale.setScalar(1 + Math.sin(pulsePhase) * 0.12);
+
+      if (!anyModalOpen()) {
+        let kx = 0, ky = 0;
+        if (keys['d'] || keys['arrowright']) kx += 1;
+        if (keys['a'] || keys['arrowleft'])  kx -= 1;
+        if (keys['w'] || keys['arrowup'])    ky += 1;
+        if (keys['s'] || keys['arrowdown'])  ky -= 1;
+
+        let moving = false, moveDirX = 0;
+        const speed = 0.048;
+
+        if (kx || ky) {
+          moveTarget = null; pendingSceneId = null; pendingGate = false; targetMarker.visible = false;
+          const len = Math.hypot(kx, ky);
+          moveDirX = kx / len;
+          const nextPos = {
+            x: player.position.x + moveDirX * speed,
+            y: player.position.y + (ky / len) * speed
+          };
+          clampToFloor(nextPos);
+          player.position.x = nextPos.x;
+          player.position.y = nextPos.y;
+          moving = true;
+        } else if (moveTarget) {
+          const dx = moveTarget.x - player.position.x, dy = moveTarget.y - player.position.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 0.08) {
+            const step = Math.min(speed, dist);
+            moveDirX = dx / dist;
+            const nextPos = {
+              x: player.position.x + (dx / dist) * step,
+              y: player.position.y + (dy / dist) * step
+            };
+            clampToFloor(nextPos);
+            player.position.x = nextPos.x;
+            player.position.y = nextPos.y;
+            moving = true;
+          } else {
+            player.position.x = moveTarget.x; player.position.y = moveTarget.y;
+            moveTarget = null; targetMarker.visible = false;
+            if (pendingSceneId !== null) { const sid = pendingSceneId; pendingSceneId = null; openSceneModal(sid); }
+            else if (pendingGate) { pendingGate = false; openGate(); }
+          }
+        }
+
+        if (moving) {
+          walkPhase += 0.2;
+          const hop = Math.abs(Math.sin(walkPhase)) * 0.06;
+          if (playerAvatarMesh) {
+            playerAvatarMesh.position.y = playerBaseY + hop;
+            if (moveDirX < -0.05) playerAvatarMesh.scale.x = -Math.abs(playerAvatarMesh.scale.x);
+            if (moveDirX >  0.05) playerAvatarMesh.scale.x =  Math.abs(playerAvatarMesh.scale.x);
+          }
+          if (!isDragging) {
+            const targetYaw = Math.max(-MAX_CAM_YAW, Math.min(MAX_CAM_YAW, moveDirX * 0.35));
+            camYaw += (targetYaw - camYaw) * 0.04;
+          }
+        } else if (playerAvatarMesh) {
+          playerAvatarMesh.position.y = playerBaseY;
+        }
+      }
+
+      const dist = 11.2;
+      camera.position.lerp(new THREE.Vector3(Math.sin(camYaw) * dist, 0.35, Math.cos(camYaw) * dist), 0.1);
+      camera.lookAt(player.position.x * 0.16, player.position.y * 0.16, 0);
+
+      nearestPainting = null;
+      paintingMeshes.forEach((mesh) => {
+        if (nearestPainting) return;
+        const spec = mesh.userData.spec;
+        if (Math.hypot(spec.standX - player.position.x, spec.standY - player.position.y) < 1.25) {
+          nearestPainting = mesh;
+        }
+      });
+
+      nearGate = Math.hypot(EXIT_SPOT.x - player.position.x, EXIT_SPOT.y - player.position.y) < 1.05;
+
+      const prompt = document.getElementById('prompt');
+      const btnMem = document.getElementById('btnMemory');
+      const btnEnter = document.getElementById('btnEnterS3');
+      btnMem.classList.toggle('hidden', !nearestPainting);
+      btnEnter.classList.toggle('hidden', !nearGate);
+      prompt.classList.toggle('hidden', anyModalOpen() || (!nearestPainting && !nearGate));
+
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>

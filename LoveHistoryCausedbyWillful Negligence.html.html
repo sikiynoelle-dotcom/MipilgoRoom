@@ -145,13 +145,13 @@
         </div>
 
         <div id="hudProgressBox" class="bg-[#14111c] border-2 border-[#f6c959] px-3 py-1 rounded text-center min-w-[78px]">
-          <div class="text-[10px] text-[#cbbba0] font-bold">掛畫解謎</div>
+          <div id="hudProgressLabel" class="text-[10px] text-[#cbbba0] font-bold">掛畫解謎</div>
           <div id="hudProgressText" class="font-pixel-en text-xs sm:text-sm text-[#f6c959] mt-0.5">0/10</div>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5">
-        <a href="./index.html" class="pixel-btn bg-[#52796f] text-white px-2.5 py-1.5 text-xs" title="返回章節大廳">
+        <a id="btnBackLobbyTop" href="./index.html" class="pixel-btn bg-[#52796f] text-white px-2.5 py-1.5 text-xs" title="返回章節大廳">
           <span>🏠</span><span class="hidden sm:inline">大廳</span>
         </a>
         <button id="btnAudioToggle" class="pixel-btn bg-[#3a334e] text-[#f7f2e7] px-2.5 py-1.5 text-xs" title="開關 8-bit 音效">
@@ -176,10 +176,10 @@
         <div class="inline-block bg-[#352d47] border-2 border-[#f6c959] text-[#f6c959] text-xs font-bold px-3 py-1 rounded-full mb-2 tracking-wider">
           FAN-MADE PIXEL GALLERY PROJECT
         </div>
-        <h1 class="text-2xl sm:text-4xl font-black tracking-wide text-[#fdf6e7] drop-shadow-[0_3px_0_#000]">
+        <h1 id="uiGameTitle" class="text-2xl sm:text-4xl font-black tracking-wide text-[#fdf6e7] drop-shadow-[0_3px_0_#000]">
           《未必故意的戀愛史》
         </h1>
-        <p class="text-sm sm:text-base text-[#f48fb1] font-bold mt-1">
+        <p id="uiGameSub" class="text-sm sm:text-base text-[#f48fb1] font-bold mt-1">
           三季記憶展間 ✦ 像素密室互動企畫
         </p>
       </div>
@@ -201,7 +201,7 @@
 
         <div class="flex flex-col justify-between space-y-3.5">
           <div>
-            <label for="playerNameInput" class="block text-xs font-bold text-[#e7d3a3] mb-1">
+            <label id="uiNameLabel" for="playerNameInput" class="block text-xs font-bold text-[#e7d3a3] mb-1">
               1. 輸入訪客暱稱：
             </label>
             <input
@@ -215,7 +215,7 @@
           </div>
 
           <div class="bg-[#242031] border-2 border-[#3d3650] rounded p-3">
-            <div class="text-xs text-[#cbbba0] font-bold">2. 當前抽中像素身分：</div>
+            <div id="uiAvatarLabel" class="text-xs text-[#cbbba0] font-bold">2. 當前抽中像素身分：</div>
             <div id="avatarTitleDisplay" class="text-base sm:text-lg font-black text-[#f6c959] mt-0.5">
               載入中...
             </div>
@@ -224,7 +224,7 @@
             </p>
           </div>
 
-          <div class="text-xs text-[#b8ab96] space-y-1 bg-[#1f1c29] p-2.5 rounded border border-[#352f45]">
+          <div id="uiRuleBox" class="text-xs text-[#b8ab96] space-y-1 bg-[#1f1c29] p-2.5 rounded border border-[#352f45]">
             <div>• 展間共有 <span class="text-[#f6c959] font-bold">3 季小房間</span>，每間隨機抽取該季 10 題掛畫。</div>
             <div>• 答對全部 10 題後出口解鎖，可穿過 <span class="text-[#f48fb1] font-bold">劇情走道</span> 回顧名場面！</div>
           </div>
@@ -232,7 +232,7 @@
       </div>
 
       <div class="mt-6 flex flex-wrap justify-center gap-3">
-        <a href="./index.html" class="pixel-btn bg-[#3a334e] text-[#f7f2e7] px-5 py-3.5 text-sm sm:text-base">
+        <a id="btnBackLobbyStart" href="./index.html" class="pixel-btn bg-[#3a334e] text-[#f7f2e7] px-5 py-3.5 text-sm sm:text-base">
           ← 返回大廳
         </a>
         <button id="btnStartAdventure" class="pixel-btn bg-[#e09f3e] text-[#1a1510] px-8 py-3.5 text-base sm:text-lg">
@@ -357,7 +357,7 @@
         <div class="text-xs font-black tracking-widest text-[#9e4747] mb-1">
           UNINTENTIONAL LOVE STORY ✦ EXHIBITION COMPLETE
         </div>
-        <h2 class="text-2xl sm:text-3xl font-black text-[#2c241d]">
+        <h2 id="uiEndingTitle" class="text-2xl sm:text-3xl font-black text-[#2c241d]">
           《確定故意的戀愛史》<br>全三季記憶展間通關紀念證書
         </h2>
       </div>
@@ -367,24 +367,24 @@
           <canvas id="endingAvatarCanvas" width="80" height="80"></canvas>
         </div>
         <div class="text-center sm:text-left space-y-1">
-          <div class="text-xs font-bold text-[#755e43]">榮譽觀展人</div>
+          <div class="text-xs font-bold text-[#755e43]">榮譽觀展人 / 명예 관람객</div>
           <div id="endingPlayerName" class="text-xl font-black text-[#2c241d]">仁涉的筆記本守護者</div>
-          <div id="endingAvatarInfo" class="text-xs font-bold text-[#9e4747]">化身：小彼得（雙腳步行通關）</div>
+          <div id="endingAvatarInfo" class="text-xs font-bold text-[#9e4747]">化身：小彼得</div>
           <div class="pt-1 flex flex-wrap justify-center sm:justify-start gap-1.5">
-            <span class="px-2 py-0.5 bg-[#3d6b58] text-white text-[11px] font-bold rounded">✔ S1 秘密試探</span>
-            <span class="px-2 py-0.5 bg-[#3c5678] text-white text-[11px] font-bold rounded">✔ S2 舊日真相</span>
-            <span class="px-2 py-0.5 bg-[#9e4747] text-white text-[11px] font-bold rounded">✔ S3 確定故意</span>
+            <span class="px-2 py-0.5 bg-[#3d6b58] text-white text-[11px] font-bold rounded">✔ S1</span>
+            <span class="px-2 py-0.5 bg-[#3c5678] text-white text-[11px] font-bold rounded">✔ S2</span>
+            <span class="px-2 py-0.5 bg-[#9e4747] text-white text-[11px] font-bold rounded">✔ S3</span>
           </div>
         </div>
       </div>
 
-      <div class="bg-[#fffaf0] border-2 border-[#d4c2a1] rounded p-3.5 text-xs sm:text-sm text-[#3d3126] leading-relaxed mb-5">
+      <div id="uiEndingMsg" class="bg-[#fffaf0] border-2 border-[#d4c2a1] rounded p-3.5 text-xs sm:text-sm text-[#3d3126] leading-relaxed mb-5">
         「從最初懷抱著各自秘密的『未必故意』，到看清彼此心意後明知故犯的『確定故意』——感謝你陪著李偶然與崔仁涉走過這三季的喜怒哀樂，見證小彼得與菲利普跨越多年的雙向奔赴！」
       </div>
 
       <div class="flex flex-wrap justify-center gap-3">
         <a href="./index.html" class="pixel-btn bg-[#3a334e] text-[#f7f2e7] px-5 py-2.5 text-sm">
-          🏠 返回章節大廳
+          🏠 返回章節大廳 / 로비
         </a>
         <button id="btnReplayFromEnding" class="pixel-btn bg-[#e09f3e] text-[#1c1824] px-6 py-2.5 text-sm">
           🎲 重新抽取題目與化身再玩一次
@@ -396,15 +396,14 @@
   <!-- 彈窗四：操作與企畫說明 -->
   <div id="helpModal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
     <div class="w-full max-w-md pixel-box p-5 animate-pop">
-      <h3 class="text-lg font-black text-[#f6c959] mb-3">🎮 展間探索操作說明</h3>
+      <h3 class="text-lg font-black text-[#f6c959] mb-3">🎮 展間探索操作說明 / 조작 안내</h3>
       <ul class="text-xs sm:text-sm text-[#efe7d6] space-y-2 leading-relaxed mb-4">
-        <li>• <strong>移動方式</strong>：電腦可用 <span class="text-[#f6c959]">方向鍵 / WASD</span>；手機可使用下方虛擬方向鍵；也可以<strong>直接用滑鼠或手指點擊房間內的掛畫或出口大門</strong>自動走過去！</li>
-        <li>• <strong>化身特性</strong>：「人物類」移動時雙腳交替步行；「物品類」移動時會 Q 彈上下跳躍。</li>
-        <li>• <strong>隨機抽題與多語系</strong>：會自動依大廳選擇的語言讀取中文或韓文題庫，並隨機洗牌抽出 10 題配置在左右兩面牆上。</li>
-        <li>• <strong>劇情走道</strong>：穿過出口大門會進入該季的劇情走道，沿途可觸發名場面回顧卡片，走到走道盡頭即可進入下一季。</li>
+        <li>• <strong>移動 / 이동</strong>：方向鍵 / WASD，或直接點擊畫布上的掛畫與大門自動前往。</li>
+        <li>• <strong>互動 / 상호작용</strong>：靠近掛畫後按空白鍵（Space）或點擊浮動按鈕即可答題。</li>
+        <li>• <strong>語系 / 언어</strong>：會自動依大廳選擇的語言讀取中文或韓文題庫，並隨機抽出 10 題。</li>
       </ul>
       <div class="text-right">
-        <button id="btnCloseHelp" class="pixel-btn bg-[#f6c959] text-[#1c1824] px-4 py-1.5 text-sm">我知道了</button>
+        <button id="btnCloseHelp" class="pixel-btn bg-[#f6c959] text-[#1c1824] px-4 py-1.5 text-sm">OK</button>
       </div>
     </div>
   </div>
@@ -420,6 +419,42 @@
 
   <script>
     /* ============================================================================
+       0. 讀取語系參數 (優先讀取網址 ?lang=ko，其次 localStorage)
+       ============================================================================ */
+    const urlParams = new URLSearchParams(window.location.search);
+    const currentLang = urlParams.get('lang') || (function () {
+      try { return localStorage.getItem('pixel_gallery_lang') || 'zh'; } catch (e) { return 'zh'; }
+    })();
+    const isKo = currentLang === 'ko';
+
+    try { localStorage.setItem('pixel_gallery_lang', currentLang); } catch (e) {}
+
+    // 若為韓文模式，立即切換主遊戲靜態介面文字
+    if (isKo) {
+      document.title = '미필적 고의에 의한 연애사 — 픽셀 기억 전시관';
+      document.getElementById('uiGameTitle').textContent = '《미필적 고의에 의한 연애사》';
+      document.getElementById('uiGameSub').textContent = '시즌 1~3 기억 전시관 ✦ 픽셀 방탈출 인터랙티브';
+      document.getElementById('btnRerollAvatar').textContent = '🎲 픽셀 아바타 랜덤 뽑기';
+      document.getElementById('uiNameLabel').textContent = '1. 방문객 닉네임 입력:';
+      document.getElementById('playerNameInput').placeholder = '예: 어린 피터, 비밀 매니저...';
+      document.getElementById('playerNameInput').value = '인섭의 수첩 지킴이';
+      document.getElementById('uiAvatarLabel').textContent = '2. 현재 선택된 픽셀 아바타:';
+      document.getElementById('uiRuleBox').innerHTML =
+        '<div>• 전시관은 총 <span class="text-[#f6c959] font-bold">3개의 시즌 방</span>으로 구성되며, 각 방마다 10문제가 랜덤 출제됩니다.</div>' +
+        '<div>• 10문제를 모두 맞히면 출구가 열리며, <span class="text-[#f48fb1] font-bold">스토리 복도</span>에서 명장면을 볼 수 있습니다!</div>';
+      document.getElementById('btnBackLobbyStart').textContent = '← 로비로 돌아가기';
+      document.getElementById('btnStartAdventure').textContent = '🚪 신분 확인, 시즌 1 방 입장!';
+      document.getElementById('hudProgressLabel').textContent = '액자 퀴즈';
+      document.getElementById('btnCloseQuiz').textContent = '✕ 나가기';
+      document.getElementById('btnQuizContinue').textContent = '클리어 도장을 찍고 방으로 돌아가기 ➔';
+      document.getElementById('btnCloseCorridorCard').textContent = '복도를 따라 계속 이동하기 ➔';
+      document.getElementById('uiEndingTitle').innerHTML = '《확정적 고의에 의한 연애사》<br>전 시즌 기억 전시관 클리어 증서';
+      document.getElementById('uiEndingMsg').textContent =
+        '「처음 각자의 비밀을 품은 "미필적 고의"에서, 서로의 마음을 확인한 "확정적 고의"까지 — 이우연과 최인섭의 모든 순간을 함께해 주셔서 감사합니다!」';
+      document.getElementById('btnReplayFromEnding').textContent = '🎲 문제와 아바타 다시 뽑아 플레이하기';
+    }
+
+    /* ============================================================================
        1. Web Audio API 復古 8-bit 音效合成器
        ============================================================================ */
     class RetroSound {
@@ -427,105 +462,67 @@
         this.enabled = true;
         this.ctx = null;
       }
-
       init() {
         if (!this.ctx) {
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
           if (AudioCtx) this.ctx = new AudioCtx();
         }
-        if (this.ctx && this.ctx.state === 'suspended') {
-          this.ctx.resume();
-        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
       }
-
       playTone(freq, type = 'square', duration = 0.08, volume = 0.08, slideTo = null) {
         if (!this.enabled) return;
         this.init();
         if (!this.ctx) return;
-
         const now = this.ctx.currentTime;
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
         osc.type = type;
         osc.frequency.setValueAtTime(freq, now);
-        if (slideTo) {
-          osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
-        }
-
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
         gain.gain.setValueAtTime(volume, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-
         osc.connect(gain);
         gain.connect(this.ctx.destination);
         osc.start(now);
         osc.stop(now + duration);
       }
-
       step(isObject) {
-        if (isObject) {
-          this.playTone(260, 'sine', 0.09, 0.06, 480);
-        } else {
-          this.playTone(170, 'triangle', 0.05, 0.05, 120);
-        }
+        if (isObject) this.playTone(260, 'sine', 0.09, 0.06, 480);
+        else this.playTone(170, 'triangle', 0.05, 0.05, 120);
       }
-
       reroll() {
         this.playTone(440, 'square', 0.06, 0.07);
         setTimeout(() => this.playTone(620, 'square', 0.08, 0.07), 55);
       }
-
       openModal() {
         this.playTone(523.25, 'square', 0.07, 0.07);
         setTimeout(() => this.playTone(659.25, 'square', 0.09, 0.07), 60);
       }
-
       correct() {
-        const notes = [523.25, 659.25, 783.99, 1046.5];
-        notes.forEach((n, i) => {
+        [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => {
           setTimeout(() => this.playTone(n, 'square', 0.11, 0.08), i * 75);
         });
       }
-
       wrong() {
         this.playTone(210, 'sawtooth', 0.14, 0.08, 140);
         setTimeout(() => this.playTone(155, 'sawtooth', 0.18, 0.08, 110), 120);
       }
-
       unlockDoor() {
-        const notes = [392, 493.88, 587.33, 783.99, 987.77];
-        notes.forEach((n, i) => {
+        [392, 493.88, 587.33, 783.99, 987.77].forEach((n, i) => {
           setTimeout(() => this.playTone(n, 'triangle', 0.14, 0.1), i * 85);
         });
       }
     }
-
     const sfx = new RetroSound();
 
     /* ============================================================================
        2. 像素調色盤與道具圖示渲染引擎
        ============================================================================ */
     const PALETTE = {
-      '.': null,
-      'k': '#1a1622',
-      'w': '#ffffff',
-      's': '#ffdfc4',
-      'S': '#e8b996',
-      'b': '#2b2638',
-      'B': '#49425c',
-      'g': '#f6c959',
-      'G': '#d49b27',
-      'r': '#e6485c',
-      'R': '#a8283b',
-      'p': '#f48fb1',
-      'P': '#c95b83',
-      'm': '#7ee0c6',
-      'M': '#3ea88f',
-      'c': '#6d4c41',
-      'C': '#432c24',
-      'u': '#5c9ce6',
-      'U': '#3668a8',
-      'y': '#fef08a',
-      'a': '#9ca3af'
+      '.': null, 'k': '#1a1622', 'w': '#ffffff', 's': '#ffdfc4', 'S': '#e8b996',
+      'b': '#2b2638', 'B': '#49425c', 'g': '#f6c959', 'G': '#d49b27', 'r': '#e6485c',
+      'R': '#a8283b', 'p': '#f48fb1', 'P': '#c95b83', 'm': '#7ee0c6', 'M': '#3ea88f',
+      'c': '#6d4c41', 'C': '#432c24', 'u': '#5c9ce6', 'U': '#3668a8', 'y': '#fef08a', 'a': '#9ca3af'
     };
 
     const ITEM_ICONS = {
@@ -577,19 +574,12 @@
           const ch = matrix[r][c];
           const color = PALETTE[ch];
           if (!color) continue;
-
           let extraY = 0;
           if (stepOffset !== 0 && r >= 12) {
             extraY = c < cols / 2 ? stepOffset : -stepOffset;
           }
-
           ctx.fillStyle = color;
-          ctx.fillRect(
-            Math.floor(c * pixelSize),
-            Math.floor(r * pixelSize + extraY),
-            Math.ceil(pixelSize),
-            Math.ceil(pixelSize)
-          );
+          ctx.fillRect(Math.floor(c * pixelSize), Math.floor(r * pixelSize + extraY), Math.ceil(pixelSize), Math.ceil(pixelSize));
         }
       }
       ctx.restore();
@@ -618,11 +608,10 @@
     let SEASONS_DATA = [];
 
     function reloadRandomizedSeasons() {
-      const currentLang = localStorage.getItem('pixel_gallery_lang') || 'zh';
       SEASONS_DATA = [
-        buildRandomizedSeason(currentLang === 'ko' ? window.SEASON_1_DATA_KO : window.SEASON_1_DATA),
-        buildRandomizedSeason(currentLang === 'ko' ? window.SEASON_2_DATA_KO : window.SEASON_2_DATA),
-        buildRandomizedSeason(currentLang === 'ko' ? window.SEASON_3_DATA_KO : window.SEASON_3_DATA)
+        buildRandomizedSeason(isKo ? window.SEASON_1_DATA_KO : window.SEASON_1_DATA),
+        buildRandomizedSeason(isKo ? window.SEASON_2_DATA_KO : window.SEASON_2_DATA),
+        buildRandomizedSeason(isKo ? window.SEASON_3_DATA_KO : window.SEASON_3_DATA)
       ].filter(Boolean);
     }
 
@@ -631,24 +620,16 @@
        ============================================================================ */
     const state = {
       screen: 'start',
-      playerName: '仁涉的筆記本守護者',
+      playerName: isKo ? '인섭의 수첩 지킴이' : '仁涉的筆記本守護者',
       avatar: AVATAR_POOL[0] || null,
       seasonIndex: 0,
       mode: 'room',
       solved: [new Set(), new Set(), new Set()],
       corridorViewed: [new Set(), new Set(), new Set()],
       player: {
-        x: 400,
-        y: 470,
-        vx: 0,
-        vy: 0,
-        speed: 3.4,
-        targetX: null,
-        targetY: null,
-        pendingAction: null,
-        animTime: 0,
-        isMoving: false,
-        facing: 1
+        x: 400, y: 470, vx: 0, vy: 0, speed: 3.4,
+        targetX: null, targetY: null, pendingAction: null,
+        animTime: 0, isMoving: false, facing: 1
       },
       keys: { up: false, down: false, left: false, right: false },
       activePainting: null,
@@ -665,8 +646,7 @@
         const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
         const speed = 1.2 + Math.random() * 2.8;
         state.particles.push({
-          x,
-          y,
+          x, y,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed - 1,
           size: 4 + Math.floor(Math.random() * 4),
@@ -682,20 +662,14 @@
       const paintings = [];
       const startY = 128;
       const gapY = 74;
-
       season.questions.forEach((q, idx) => {
         const isLeft = q.wall === 'left';
         const localIdx = isLeft ? idx : idx - 5;
         const py = startY + localIdx * gapY;
         paintings.push({
-          qIndex: idx,
-          data: q,
-          x: isLeft ? 54 : 686,
-          y: py,
-          w: 60,
-          h: 52,
-          interactX: isLeft ? 148 : 652,
-          interactY: py + 26
+          qIndex: idx, data: q,
+          x: isLeft ? 54 : 686, y: py, w: 60, h: 52,
+          interactX: isLeft ? 148 : 652, interactY: py + 26
         });
       });
       return paintings;
@@ -704,16 +678,10 @@
     function getCorridorBoards(seasonIdx) {
       const season = SEASONS_DATA[seasonIdx];
       if (!season) return [];
-      const scenes = season.corridor.scenes;
-      return scenes.map((sc, idx) => ({
-        index: idx,
-        data: sc,
-        x: idx % 2 === 0 ? 185 : 535,
-        y: 375 - idx * 110,
-        w: 80,
-        h: 58,
-        interactX: idx % 2 === 0 ? 275 : 525,
-        interactY: 404 - idx * 110
+      return season.corridor.scenes.map((sc, idx) => ({
+        index: idx, data: sc,
+        x: idx % 2 === 0 ? 185 : 535, y: 375 - idx * 110, w: 80, h: 58,
+        interactX: idx % 2 === 0 ? 275 : 525, interactY: 404 - idx * 110
       }));
     }
 
@@ -721,13 +689,11 @@
       state.seasonIndex = seasonIdx;
       state.mode = 'room';
       state.doorUnlockAnim = 0;
-
       state.player.x = 400;
       state.player.y = 515;
       state.player.targetX = 400;
       state.player.targetY = 425;
       state.player.pendingAction = null;
-
       updateHUD();
     }
 
@@ -739,7 +705,6 @@
       state.player.targetX = 400;
       state.player.targetY = 445;
       state.player.pendingAction = null;
-
       sfx.unlockDoor();
       updateHUD();
     }
@@ -749,9 +714,9 @@
       if (!season || !state.avatar) return;
       document.getElementById('hudName').textContent = state.playerName;
       document.getElementById('hudTypeBadge').textContent = state.avatar.categoryLabel;
-      document.getElementById('hudMoveStyle').textContent = `移動方式：${state.avatar.moveDesc}`;
+      document.getElementById('hudMoveStyle').textContent = isKo ? `이동: ${state.avatar.moveDesc}` : `移動方式：${state.avatar.moveDesc}`;
       document.getElementById('stageMoveBadge').textContent =
-        state.avatar.category === 'object' ? '🦘 物品 Q彈跳躍' : '🚶 人物雙腳步行';
+        state.avatar.category === 'object' ? (isKo ? '🦘 점프 이동' : '🦘 物品 Q彈跳躍') : (isKo ? '🚶 도보 이동' : '🚶 人物雙腳步行');
 
       const hudCanvas = document.getElementById('hudAvatarCanvas');
       const hCtx = hudCanvas.getContext('2d');
@@ -765,16 +730,16 @@
         document.getElementById('hudStageSub').textContent = season.roomSubtitle;
         document.getElementById('hudProgressBox').classList.remove('hidden');
         document.getElementById('hudProgressText').textContent = `${count}/${totalQ}`;
-        document.getElementById('stageHintText').textContent =
-          count < totalQ
-            ? `💡 靠近並調查左右牆共 ${totalQ} 幅掛畫（剩餘 ${totalQ - count} 幅），全數蓋章即可開啟上方大門！`
-            : `🎉 ${totalQ} 幅掛畫全數通關！請前往上方已解鎖的出口大門進入劇情走道！`;
+        document.getElementById('stageHintText').textContent = isKo
+          ? (count < totalQ ? `💡 좌우 벽의 액자 ${totalQ}개를 조사해 주세요 (남은 문제: ${totalQ - count})` : '🎉 모든 액자 클리어! 위쪽 출구로 나가 스토리 복도로 이동하세요!')
+          : (count < totalQ ? `💡 靠近並調查左右牆共 ${totalQ} 幅掛畫（剩餘 ${totalQ - count} 幅），全數蓋章即可開啟上方大門！` : `🎉 ${totalQ} 幅掛畫全數通關！請前往上方已解鎖的出口大門進入劇情走道！`);
       } else {
-        document.getElementById('hudStageLabel').textContent = `劇情走道 0${season.season}`;
+        document.getElementById('hudStageLabel').textContent = isKo ? `스토리 복도 0${season.season}` : `劇情走道 0${season.season}`;
         document.getElementById('hudStageSub').textContent = season.corridor.title;
         document.getElementById('hudProgressBox').classList.add('hidden');
-        document.getElementById('stageHintText').textContent =
-          '✨ 沿著劇情走道前進可調查回憶展板，走到最上方大門前往下一階段！';
+        document.getElementById('stageHintText').textContent = isKo
+          ? '✨ 복도의 추억 보드를 확인하고, 맨 위 문으로 이동해 다음 시즌으로 가세요!'
+          : '✨ 沿著劇情走道前進可調查回憶展板，走到最上方大門前往下一階段！';
       }
     }
 
@@ -786,44 +751,33 @@
       state.activePainting = qIndex;
       sfx.openModal();
 
-      const wallText = q.wall === 'left' ? `左牆第 ${q.index} 幅掛畫` : `右牆第 ${q.index - 5} 幅掛畫`;
-      document.getElementById('quizWallTag').textContent = `第 ${season.season} 季 ‧ ${wallText}`;
-      document.getElementById('quizItemName').textContent = q.itemName + (isSolved ? ' 【已蓋通關印章 ✔】' : '');
+      const wallText = isKo
+        ? (q.wall === 'left' ? `왼쪽 벽 ${q.index}번 액자` : `오른쪽 벽 ${q.index - 5}번 액자`)
+        : (q.wall === 'left' ? `左牆第 ${q.index} 幅掛畫` : `右牆第 ${q.index - 5} 幅掛畫`);
+      document.getElementById('quizWallTag').textContent = isKo ? `시즌 ${season.season} ‧ ${wallText}` : `第 ${season.season} 季 ‧ ${wallText}`;
+      document.getElementById('quizItemName').textContent = q.itemName + (isSolved ? ' ✔' : '');
       document.getElementById('quizQuestionText').textContent = q.question;
 
       const iCanvas = document.getElementById('quizItemCanvas');
       const iCtx = iCanvas.getContext('2d');
       iCtx.clearRect(0, 0, 40, 40);
-      const iconMatrix = ITEM_ICONS[q.icon] || ITEM_ICONS.badge;
-      drawPixelMatrix(iCtx, iconMatrix, 4, 6, 2.6);
+      drawPixelMatrix(iCtx, ITEM_ICONS[q.icon] || ITEM_ICONS.badge, 4, 6, 2.6);
 
       const optionsBox = document.getElementById('quizOptionsContainer');
       optionsBox.innerHTML = '';
-      const feedbackBox = document.getElementById('quizFeedbackBox');
-      feedbackBox.classList.add('hidden');
+      document.getElementById('quizFeedbackBox').classList.add('hidden');
 
       const labels = ['A', 'B', 'C', 'D'];
       q.options.forEach((optText, idx) => {
         const btn = document.createElement('button');
-        btn.className =
-          'w-full text-left p-3 rounded border-2 font-bold text-xs sm:text-sm transition flex items-start gap-2.5 ' +
-          (isSolved && idx === q.answer
-            ? 'bg-[#d8f3dc] border-[#2d6a4f] text-[#1b4332]'
-            : 'bg-white hover:bg-[#fff3d6] border-[#9e8c6c] text-[#2c241d]');
-
-        btn.innerHTML = `
-          <span class="inline-flex items-center justify-center w-6 h-6 rounded bg-[#4a3b2c] text-[#fdf8ee] text-xs font-pixel-en shrink-0 mt-0.5">${labels[idx]}</span>
-          <span class="leading-snug">${optText}</span>
-        `;
-
+        btn.className = 'w-full text-left p-3 rounded border-2 font-bold text-xs sm:text-sm transition flex items-start gap-2.5 ' +
+          (isSolved && idx === q.answer ? 'bg-[#d8f3dc] border-[#2d6a4f] text-[#1b4332]' : 'bg-white hover:bg-[#fff3d6] border-[#9e8c6c] text-[#2c241d]');
+        btn.innerHTML = `<span class="inline-flex items-center justify-center w-6 h-6 rounded bg-[#4a3b2c] text-[#fdf8ee] text-xs font-pixel-en shrink-0 mt-0.5">${labels[idx]}</span><span class="leading-snug">${optText}</span>`;
         btn.addEventListener('click', () => handleAnswerSelect(idx, btn));
         optionsBox.appendChild(btn);
       });
 
-      if (isSolved) {
-        showQuizFeedback(true, q.explanation);
-      }
-
+      if (isSolved) showQuizFeedback(true, q.explanation);
       document.getElementById('quizModal').classList.remove('hidden');
     }
 
@@ -832,41 +786,27 @@
       const season = SEASONS_DATA[state.seasonIndex];
       const q = season.questions[qIndex];
       const totalQ = season.questions.length;
-      const isCorrect = selectedIdx === q.answer;
 
-      if (isCorrect) {
+      if (selectedIdx === q.answer) {
         sfx.correct();
         const wasAlreadySolved = state.solved[state.seasonIndex].has(qIndex);
         state.solved[state.seasonIndex].add(qIndex);
-
-        const allBtns = document.querySelectorAll('#quizOptionsContainer button');
-        allBtns.forEach((b, i) => {
+        document.querySelectorAll('#quizOptionsContainer button').forEach((b, i) => {
           b.disabled = true;
-          if (i === q.answer) {
-            b.className =
-              'w-full text-left p-3 rounded border-2 font-bold text-xs sm:text-sm flex items-start gap-2.5 bg-[#d8f3dc] border-[#2d6a4f] text-[#1b4332]';
-          }
+          if (i === q.answer) b.className = 'w-full text-left p-3 rounded border-2 font-bold text-xs sm:text-sm flex items-start gap-2.5 bg-[#d8f3dc] border-[#2d6a4f] text-[#1b4332]';
         });
-
         showQuizFeedback(true, q.explanation);
-
-        const paintings = getRoomPaintings(state.seasonIndex);
-        const p = paintings[qIndex];
+        const p = getRoomPaintings(state.seasonIndex)[qIndex];
         if (p) spawnParticles(p.x + p.w / 2, p.y + p.h / 2, '#f6c959', 18);
-
         if (!wasAlreadySolved && state.solved[state.seasonIndex].size === totalQ) {
           state.doorUnlockAnim = 1;
-          setTimeout(() => {
-            sfx.unlockDoor();
-            spawnParticles(400, 62, '#80cbc4', 26);
-          }, 300);
+          setTimeout(() => { sfx.unlockDoor(); spawnParticles(400, 62, '#80cbc4', 26); }, 300);
         }
         updateHUD();
       } else {
         sfx.wrong();
-        clickedBtn.className =
-          'w-full text-left p-3 rounded border-2 font-bold text-xs sm:text-sm flex items-start gap-2.5 bg-[#ffe5ec] border-[#c9184a] text-[#800f2f]';
-        showQuizFeedback(false, '這幅掛畫的記憶線索好像不太對喔！再回想一下原作劇情，重新選擇其他答案吧～');
+        clickedBtn.className = 'w-full text-left p-3 rounded border-2 font-bold text-xs sm:text-sm flex items-start gap-2.5 bg-[#ffe5ec] border-[#c9184a] text-[#800f2f]';
+        showQuizFeedback(false, isKo ? '오답입니다! 원작 스토리를 다시 떠올려 보세요.' : '這幅掛畫的記憶線索好像不太對喔！再回想一下原作劇情吧～');
       }
     }
 
@@ -875,16 +815,15 @@
       const title = document.getElementById('quizFeedbackTitle');
       const body = document.getElementById('quizFeedbackText');
       const contBtn = document.getElementById('btnQuizContinue');
-
       box.classList.remove('hidden');
       if (isCorrect) {
         box.className = 'mt-4 p-3.5 rounded border-2 bg-[#e9f5db] border-[#588157] text-[#1b4332]';
-        title.textContent = '🎉 回答正確！已在掛畫印上「OK♥ 通關印章」！';
+        title.textContent = isKo ? '🎉 정답입니다! 클리어 도장「OK♥」를 찍었습니다!' : '🎉 回答正確！已在掛畫印上「OK♥ 通關印章」！';
         body.textContent = text;
         contBtn.classList.remove('hidden');
       } else {
         box.className = 'mt-4 p-3.5 rounded border-2 bg-[#fff0f3] border-[#ff4d6d] text-[#800f2f]';
-        title.textContent = '❌ 記憶線索有誤，再試一次！';
+        title.textContent = isKo ? '❌ 다시 시도해 보세요!' : '❌ 記憶線索有誤，再試一次！';
         body.textContent = text;
         contBtn.classList.add('hidden');
       }
@@ -900,9 +839,8 @@
       const scene = season.corridor.scenes[boardIdx];
       state.activeCorridorCard = boardIdx;
       state.corridorViewed[state.seasonIndex].add(boardIdx);
-
       sfx.openModal();
-      document.getElementById('corridorTag').textContent = `劇情走道 0${season.season} ‧ 名場面回顧`;
+      document.getElementById('corridorTag').textContent = isKo ? `스토리 복도 0${season.season} ‧ 명장면` : `劇情走道 0${season.season} ‧ 名場面回顧`;
       document.getElementById('corridorStepText').textContent = `${boardIdx + 1} / ${season.corridor.scenes.length}`;
       document.getElementById('corridorSceneTitle').textContent = scene.title;
       document.getElementById('corridorSceneBody').textContent = scene.body;
@@ -917,36 +855,28 @@
     function showEndingCertificate() {
       sfx.correct();
       document.getElementById('endingPlayerName').textContent = state.playerName;
-      document.getElementById('endingAvatarInfo').textContent = `化身：${state.avatar.name}（${state.avatar.moveDesc}通關）`;
-
+      document.getElementById('endingAvatarInfo').textContent = isKo ? `아바타: ${state.avatar.name}` : `化身：${state.avatar.name}`;
       const eCanvas = document.getElementById('endingAvatarCanvas');
       const eCtx = eCanvas.getContext('2d');
       eCtx.clearRect(0, 0, 80, 80);
       drawPixelMatrix(eCtx, state.avatar.sprite, 8, 8, 4);
-
       document.getElementById('endingModal').classList.remove('hidden');
     }
 
     let stepSoundCooldown = 0;
-
     function updateGame() {
-      if (state.screen !== 'playing') return;
-      if (state.activePainting !== null || state.activeCorridorCard !== null) return;
+      if (state.screen !== 'playing' || state.activePainting !== null || state.activeCorridorCard !== null) return;
       if (!document.getElementById('endingModal').classList.contains('hidden')) return;
 
       const p = state.player;
-      let dx = 0;
-      let dy = 0;
-
+      let dx = 0, dy = 0;
       if (state.keys.up) dy -= 1;
       if (state.keys.down) dy += 1;
       if (state.keys.left) dx -= 1;
       if (state.keys.right) dx += 1;
 
       if (dx !== 0 || dy !== 0) {
-        p.targetX = null;
-        p.targetY = null;
-        p.pendingAction = null;
+        p.targetX = null; p.targetY = null; p.pendingAction = null;
         const len = Math.hypot(dx, dy);
         dx = (dx / len) * p.speed;
         dy = (dy / len) * p.speed;
@@ -956,36 +886,23 @@
           dx = ((p.targetX - p.x) / dist) * p.speed;
           dy = ((p.targetY - p.y) / dist) * p.speed;
         } else {
-          p.x = p.targetX;
-          p.y = p.targetY;
-          p.targetX = null;
-          p.targetY = null;
-          if (p.pendingAction) {
-            const act = p.pendingAction;
-            p.pendingAction = null;
-            act();
-          }
+          p.x = p.targetX; p.y = p.targetY; p.targetX = null; p.targetY = null;
+          if (p.pendingAction) { const act = p.pendingAction; p.pendingAction = null; act(); }
         }
       }
 
       if (dx !== 0 || dy !== 0) {
-        p.isMoving = true;
-        p.animTime += 0.22;
+        p.isMoving = true; p.animTime += 0.22;
         if (dx < -0.1) p.facing = -1;
         if (dx > 0.1) p.facing = 1;
-
-        p.x += dx;
-        p.y += dy;
-
+        p.x += dx; p.y += dy;
         if (stepSoundCooldown <= 0) {
           sfx.step(state.avatar.category === 'object');
           stepSoundCooldown = state.avatar.category === 'object' ? 16 : 14;
         }
       } else {
-        p.isMoving = false;
-        p.animTime = 0;
+        p.isMoving = false; p.animTime = 0;
       }
-
       if (stepSoundCooldown > 0) stepSoundCooldown--;
 
       if (state.mode === 'room') {
@@ -998,18 +915,13 @@
 
       for (let i = state.particles.length - 1; i >= 0; i--) {
         const pt = state.particles[i];
-        pt.x += pt.vx;
-        pt.y += pt.vy;
-        pt.vy += 0.08;
-        pt.life--;
+        pt.x += pt.vx; pt.y += pt.vy; pt.vy += 0.08; pt.life--;
         if (pt.life <= 0) state.particles.splice(i, 1);
       }
-
       checkProximityAndTriggers();
     }
 
     let currentNearestInteractable = null;
-
     function checkProximityAndTriggers() {
       const p = state.player;
       const floatBtn = document.getElementById('btnInteractFloat');
@@ -1018,61 +930,35 @@
       if (state.mode === 'room') {
         const season = SEASONS_DATA[state.seasonIndex];
         const totalQ = season ? season.questions.length : 10;
-        const paintings = getRoomPaintings(state.seasonIndex);
         let minDist = 72;
-        paintings.forEach((pt) => {
+        getRoomPaintings(state.seasonIndex).forEach((pt) => {
           const d = Math.hypot(p.x - pt.interactX, p.y - pt.interactY);
-          if (d < minDist) {
-            minDist = d;
-            currentNearestInteractable = { type: 'painting', index: pt.qIndex, data: pt.data };
-          }
+          if (d < minDist) { minDist = d; currentNearestInteractable = { type: 'painting', index: pt.qIndex, data: pt.data }; }
         });
 
         const isUnlocked = state.solved[state.seasonIndex].size === totalQ;
-        const doorDist = Math.hypot(p.x - 400, p.y - 95);
-        if (doorDist < 48) {
-          if (isUnlocked) {
-            enterCorridor(state.seasonIndex);
-            return;
-          } else {
-            currentNearestInteractable = { type: 'lockedDoor', remaining: totalQ - state.solved[state.seasonIndex].size };
-          }
+        if (Math.hypot(p.x - 400, p.y - 95) < 48) {
+          if (isUnlocked) { enterCorridor(state.seasonIndex); return; }
+          else currentNearestInteractable = { type: 'lockedDoor', remaining: totalQ - state.solved[state.seasonIndex].size };
         }
       } else {
-        const boards = getCorridorBoards(state.seasonIndex);
         let minDist = 75;
-        boards.forEach((bd) => {
+        getCorridorBoards(state.seasonIndex).forEach((bd) => {
           const d = Math.hypot(p.x - bd.interactX, p.y - bd.interactY);
-          if (d < minDist) {
-            minDist = d;
-            currentNearestInteractable = { type: 'board', index: bd.index, data: bd.data };
-          }
+          if (d < minDist) { minDist = d; currentNearestInteractable = { type: 'board', index: bd.index, data: bd.data }; }
         });
 
-        const exitDist = Math.hypot(p.x - 400, p.y - 88);
-        if (exitDist < 45) {
-          if (state.seasonIndex < SEASONS_DATA.length - 1) {
-            enterRoom(state.seasonIndex + 1);
-            return;
-          } else {
-            p.y = 115;
-            p.targetX = null;
-            p.targetY = null;
-            showEndingCertificate();
-            return;
-          }
+        if (Math.hypot(p.x - 400, p.y - 88) < 45) {
+          if (state.seasonIndex < SEASONS_DATA.length - 1) { enterRoom(state.seasonIndex + 1); return; }
+          else { p.y = 115; p.targetX = null; p.targetY = null; showEndingCertificate(); return; }
         }
       }
 
       if (currentNearestInteractable) {
         floatBtn.classList.remove('hidden');
-        if (currentNearestInteractable.type === 'painting') {
-          floatBtn.textContent = `🔍 調查「${currentNearestInteractable.data.itemName}」 [空白鍵]`;
-        } else if (currentNearestInteractable.type === 'lockedDoor') {
-          floatBtn.textContent = `🔒 大門已上鎖（尚餘 ${currentNearestInteractable.remaining} 題掛畫）`;
-        } else if (currentNearestInteractable.type === 'board') {
-          floatBtn.textContent = `📖 閱讀「${currentNearestInteractable.data.title}」 [空白鍵]`;
-        }
+        if (currentNearestInteractable.type === 'painting') floatBtn.textContent = isKo ? `🔍 「${currentNearestInteractable.data.itemName}」 조사 [Space]` : `🔍 調查「${currentNearestInteractable.data.itemName}」 [空白鍵]`;
+        else if (currentNearestInteractable.type === 'lockedDoor') floatBtn.textContent = isKo ? `🔒 출구 잠김 (남은 문제: ${currentNearestInteractable.remaining})` : `🔒 大門已上鎖（尚餘 ${currentNearestInteractable.remaining} 題掛畫）`;
+        else if (currentNearestInteractable.type === 'board') floatBtn.textContent = isKo ? `📖 「${currentNearestInteractable.data.title}」 보기 [Space]` : `📖 閱讀「${currentNearestInteractable.data.title}」 [空白鍵]`;
       } else {
         floatBtn.classList.add('hidden');
       }
@@ -1080,53 +966,26 @@
 
     function triggerCurrentInteractable() {
       if (!currentNearestInteractable) return;
-      if (currentNearestInteractable.type === 'painting') {
-        openQuizModal(currentNearestInteractable.index);
-      } else if (currentNearestInteractable.type === 'board') {
-        openCorridorCard(currentNearestInteractable.index);
-      } else if (currentNearestInteractable.type === 'lockedDoor') {
-        sfx.wrong();
-      }
+      if (currentNearestInteractable.type === 'painting') openQuizModal(currentNearestInteractable.index);
+      else if (currentNearestInteractable.type === 'board') openCorridorCard(currentNearestInteractable.index);
+      else if (currentNearestInteractable.type === 'lockedDoor') sfx.wrong();
     }
 
     function drawStampBadge(ctx, x, y) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(-0.18);
-
-      ctx.fillStyle = '#e63946';
-      ctx.beginPath();
-      ctx.roundRect(-16, -11, 32, 22, 4);
-      ctx.fill();
-
-      ctx.strokeStyle = '#fff3b0';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(-13, -8, 26, 16);
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '900 10px "Press Start 2P", monospace';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('OK♥', 1, 1);
-
+      ctx.save(); ctx.translate(x, y); ctx.rotate(-0.18);
+      ctx.fillStyle = '#e63946'; ctx.beginPath(); ctx.roundRect(-16, -11, 32, 22, 4); ctx.fill();
+      ctx.strokeStyle = '#fff3b0'; ctx.lineWidth = 2; ctx.strokeRect(-13, -8, 26, 16);
+      ctx.fillStyle = '#ffffff'; ctx.font = '900 10px "Press Start 2P", monospace';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('OK♥', 1, 1);
       ctx.restore();
     }
 
     function renderGame() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      if (state.mode === 'room') {
-        renderRoomScene();
-      } else {
-        renderCorridorScene();
-      }
-
+      if (state.mode === 'room') renderRoomScene();
+      else renderCorridorScene();
       renderPlayerCharacter();
-
-      state.particles.forEach((pt) => {
-        ctx.fillStyle = pt.color;
-        ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size);
-      });
+      state.particles.forEach((pt) => { ctx.fillStyle = pt.color; ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size); });
     }
 
     function renderRoomScene() {
@@ -1137,118 +996,57 @@
       const solvedCount = state.solved[state.seasonIndex].size;
       const isUnlocked = solvedCount === totalQ;
 
-      ctx.fillStyle = '#14111a';
-      ctx.fillRect(0, 0, 800, 540);
-
-      const tileSize = 40;
+      ctx.fillStyle = '#14111a'; ctx.fillRect(0, 0, 800, 540);
       for (let r = 2; r < 13; r++) {
         for (let c = 3; c < 17; c++) {
           ctx.fillStyle = (r + c) % 2 === 0 ? th.floorA : th.floorB;
-          ctx.fillRect(c * tileSize, r * tileSize, tileSize, tileSize);
+          ctx.fillRect(c * 40, r * 40, 40, 40);
         }
       }
 
       ctx.fillStyle = th.wallFace;
-      ctx.fillRect(120, 24, 560, 66);
+      ctx.fillRect(120, 24, 560, 66); ctx.fillRect(42, 24, 78, 492); ctx.fillRect(680, 24, 78, 492);
+      ctx.fillRect(120, 496, 225, 22); ctx.fillRect(455, 496, 225, 22);
       ctx.fillStyle = th.wallTop;
-      ctx.fillRect(120, 14, 560, 14);
+      ctx.fillRect(120, 14, 560, 14); ctx.fillRect(32, 14, 14, 508); ctx.fillRect(754, 14, 14, 508);
 
-      ctx.fillStyle = th.wallFace;
-      ctx.fillRect(42, 24, 78, 492);
-      ctx.fillStyle = th.wallTop;
-      ctx.fillRect(32, 14, 14, 508);
+      ctx.fillStyle = '#2d2638'; ctx.fillRect(345, 494, 110, 26);
+      ctx.fillStyle = '#cbbba0'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(isKo ? '▼ 입구 ▼' : '▼ 入口大門 ▼', 400, 511);
 
-      ctx.fillStyle = th.wallFace;
-      ctx.fillRect(680, 24, 78, 492);
-      ctx.fillStyle = th.wallTop;
-      ctx.fillRect(754, 14, 14, 508);
-
-      ctx.fillStyle = th.wallFace;
-      ctx.fillRect(120, 496, 225, 22);
-      ctx.fillRect(455, 496, 225, 22);
-      ctx.fillStyle = '#2d2638';
-      ctx.fillRect(345, 494, 110, 26);
-      ctx.fillStyle = '#cbbba0';
-      ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('▼ 入口大門 ▼', 400, 511);
-
-      ctx.fillStyle = isUnlocked ? '#2d6a4f' : '#3d2c2e';
-      ctx.fillRect(345, 26, 110, 64);
-      ctx.strokeStyle = isUnlocked ? '#80cbc4' : '#a47148';
-      ctx.lineWidth = 4;
-      ctx.strokeRect(345, 26, 110, 64);
-
+      ctx.fillStyle = isUnlocked ? '#2d6a4f' : '#3d2c2e'; ctx.fillRect(345, 26, 110, 64);
+      ctx.strokeStyle = isUnlocked ? '#80cbc4' : '#a47148'; ctx.lineWidth = 4; ctx.strokeRect(345, 26, 110, 64);
       if (isUnlocked) {
-        ctx.fillStyle = '#d8f3dc';
-        ctx.fillRect(353, 32, 94, 56);
-        ctx.fillStyle = '#1b4332';
-        ctx.font = '900 13px "Noto Sans TC", sans-serif';
-        ctx.fillText('▲ 出口開啟 ▲', 400, 56);
-        ctx.font = 'bold 10px "Noto Sans TC", sans-serif';
-        ctx.fillText('前往劇情走道', 400, 73);
+        ctx.fillStyle = '#d8f3dc'; ctx.fillRect(353, 32, 94, 56);
+        ctx.fillStyle = '#1b4332'; ctx.font = '900 13px sans-serif'; ctx.fillText(isKo ? '▲ 출구 열림 ▲' : '▲ 出口開啟 ▲', 400, 56);
+        ctx.font = 'bold 10px sans-serif'; ctx.fillText(isKo ? '스토리 복도로' : '前往劇情走道', 400, 73);
       } else {
-        ctx.fillStyle = '#f6c959';
-        ctx.font = '900 12px "Noto Sans TC", sans-serif';
-        ctx.fillText(`🔒 鎖定 (${solvedCount}/${totalQ})`, 400, 55);
-        ctx.fillStyle = '#cbbba0';
-        ctx.font = '10px "Noto Sans TC", sans-serif';
-        ctx.fillText('解開全部掛畫開啟', 400, 73);
+        ctx.fillStyle = '#f6c959'; ctx.font = '900 12px sans-serif'; ctx.fillText(`🔒 (${solvedCount}/${totalQ})`, 400, 55);
+        ctx.fillStyle = '#cbbba0'; ctx.font = '10px sans-serif'; ctx.fillText(isKo ? '모두 풀면 열림' : '解開全部掛畫開啟', 400, 73);
       }
 
       for (let i = 0; i < totalQ; i++) {
-        const lx = 262 + i * 28;
         ctx.fillStyle = i < solvedCount ? '#f6c959' : '#262130';
-        ctx.beginPath();
-        ctx.arc(lx, 16, 6, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#14111a';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
+        ctx.beginPath(); ctx.arc(262 + i * 28, 16, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#14111a'; ctx.lineWidth = 1.5; ctx.stroke();
       }
 
-      ctx.fillStyle = 'rgba(255,255,255,0.45)';
-      ctx.fillRect(285, 240, 230, 76);
-      ctx.strokeStyle = th.trim;
-      ctx.lineWidth = 3;
-      ctx.strokeRect(285, 240, 230, 76);
-      ctx.fillStyle = '#2c241d';
-      ctx.font = '900 16px "Noto Sans TC", sans-serif';
-      ctx.fillText(`SEASON 0${season.season}`, 400, 270);
-      ctx.font = 'bold 13px "Noto Sans TC", sans-serif';
-      ctx.fillText(season.roomSubtitle, 400, 294);
+      ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.fillRect(285, 240, 230, 76);
+      ctx.strokeStyle = th.trim; ctx.lineWidth = 3; ctx.strokeRect(285, 240, 230, 76);
+      ctx.fillStyle = '#2c241d'; ctx.font = '900 16px sans-serif'; ctx.fillText(`SEASON 0${season.season}`, 400, 270);
+      ctx.font = 'bold 13px sans-serif'; ctx.fillText(season.roomSubtitle, 400, 294);
 
-      const paintings = getRoomPaintings(state.seasonIndex);
-      paintings.forEach((pt) => {
+      getRoomPaintings(state.seasonIndex).forEach((pt) => {
         const isSolved = state.solved[state.seasonIndex].has(pt.qIndex);
-        const isNear =
-          currentNearestInteractable &&
-          currentNearestInteractable.type === 'painting' &&
-          currentNearestInteractable.index === pt.qIndex;
-
-        ctx.fillStyle = 'rgba(0,0,0,0.35)';
-        ctx.fillRect(pt.x + 4, pt.y + 4, pt.w, pt.h);
-
-        ctx.fillStyle = isNear ? '#fff3b0' : '#d4a359';
-        ctx.fillRect(pt.x, pt.y, pt.w, pt.h);
-        ctx.strokeStyle = isNear ? '#ff4d6d' : '#4a3520';
-        ctx.lineWidth = isNear ? 3.5 : 2.5;
-        ctx.strokeRect(pt.x, pt.y, pt.w, pt.h);
-
-        ctx.fillStyle = isSolved ? '#f3f9d2' : '#fdf8ee';
-        ctx.fillRect(pt.x + 7, pt.y + 7, pt.w - 14, pt.h - 14);
-
-        const iconMatrix = ITEM_ICONS[pt.data.icon] || ITEM_ICONS.badge;
-        drawPixelMatrix(ctx, iconMatrix, pt.x + 12, pt.y + 11, 3);
-
-        ctx.fillStyle = '#2c241d';
-        ctx.font = '900 9px "Press Start 2P", monospace';
-        ctx.textAlign = 'center';
+        const isNear = currentNearestInteractable && currentNearestInteractable.type === 'painting' && currentNearestInteractable.index === pt.qIndex;
+        ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(pt.x + 4, pt.y + 4, pt.w, pt.h);
+        ctx.fillStyle = isNear ? '#fff3b0' : '#d4a359'; ctx.fillRect(pt.x, pt.y, pt.w, pt.h);
+        ctx.strokeStyle = isNear ? '#ff4d6d' : '#4a3520'; ctx.lineWidth = isNear ? 3.5 : 2.5; ctx.strokeRect(pt.x, pt.y, pt.w, pt.h);
+        ctx.fillStyle = isSolved ? '#f3f9d2' : '#fdf8ee'; ctx.fillRect(pt.x + 7, pt.y + 7, pt.w - 14, pt.h - 14);
+        drawPixelMatrix(ctx, ITEM_ICONS[pt.data.icon] || ITEM_ICONS.badge, pt.x + 12, pt.y + 11, 3);
+        ctx.fillStyle = '#2c241d'; ctx.font = '900 9px "Press Start 2P", monospace'; ctx.textAlign = 'center';
         ctx.fillText(`Q${pt.data.index}`, pt.x + pt.w / 2, pt.y + pt.h + 12);
-
-        if (isSolved) {
-          drawStampBadge(ctx, pt.x + pt.w - 6, pt.y + 8);
-        }
+        if (isSolved) drawStampBadge(ctx, pt.x + pt.w - 6, pt.y + 8);
       });
     }
 
@@ -1256,75 +1054,40 @@
       const season = SEASONS_DATA[state.seasonIndex];
       if (!season) return;
       const th = season.theme;
-
-      ctx.fillStyle = '#120f18';
-      ctx.fillRect(0, 0, 800, 540);
-
+      ctx.fillStyle = '#120f18'; ctx.fillRect(0, 0, 800, 540);
       for (let r = 1; r < 13; r++) {
         for (let c = 6; c < 14; c++) {
           ctx.fillStyle = (r + c) % 2 === 0 ? th.floorA : th.floorB;
           ctx.fillRect(c * 40, r * 40, 40, 40);
         }
       }
+      ctx.fillStyle = 'rgba(230, 57, 70, 0.16)'; ctx.fillRect(355, 65, 90, 455);
+      ctx.fillStyle = th.wallFace; ctx.fillRect(170, 20, 70, 500); ctx.fillRect(560, 20, 70, 500); ctx.fillRect(240, 20, 320, 58);
+      ctx.fillStyle = th.wallTop; ctx.fillRect(160, 20, 12, 500); ctx.fillRect(628, 20, 12, 500);
 
-      ctx.fillStyle = 'rgba(230, 57, 70, 0.16)';
-      ctx.fillRect(355, 65, 90, 455);
-
-      ctx.fillStyle = th.wallFace;
-      ctx.fillRect(170, 20, 70, 500);
-      ctx.fillRect(560, 20, 70, 500);
-      ctx.fillStyle = th.wallTop;
-      ctx.fillRect(160, 20, 12, 500);
-      ctx.fillRect(628, 20, 12, 500);
-
-      ctx.fillStyle = th.wallFace;
-      ctx.fillRect(240, 20, 320, 58);
-
-      ctx.fillStyle = '#2d6a4f';
-      ctx.fillRect(345, 24, 110, 54);
-      ctx.strokeStyle = '#f6c959';
-      ctx.lineWidth = 3;
-      ctx.strokeRect(345, 24, 110, 54);
-      ctx.fillStyle = '#fdf8ee';
-      ctx.font = '900 12px "Noto Sans TC", sans-serif';
-      ctx.textAlign = 'center';
+      ctx.fillStyle = '#2d6a4f'; ctx.fillRect(345, 24, 110, 54);
+      ctx.strokeStyle = '#f6c959'; ctx.lineWidth = 3; ctx.strokeRect(345, 24, 110, 54);
+      ctx.fillStyle = '#fdf8ee'; ctx.font = '900 12px sans-serif'; ctx.textAlign = 'center';
       ctx.fillText(
-        state.seasonIndex < SEASONS_DATA.length - 1 ? `▲ 進入第 ${state.seasonIndex + 2} 季房間 ▲` : '🏆 領取通關證書 🏆',
-        400,
-        55
+        state.seasonIndex < SEASONS_DATA.length - 1
+          ? (isKo ? `▲ 시즌 ${state.seasonIndex + 2} 방 입장 ▲` : `▲ 進入第 ${state.seasonIndex + 2} 季房間 ▲`)
+          : (isKo ? '🏆 클리어 증서 받기 🏆' : '🏆 領取通關證書 🏆'),
+        400, 55
       );
 
-      ctx.fillStyle = 'rgba(24, 21, 34, 0.85)';
-      ctx.fillRect(255, 492, 290, 36);
-      ctx.fillStyle = '#f6c959';
-      ctx.font = '900 13px "Noto Sans TC", sans-serif';
-      ctx.fillText(season.corridor.title, 400, 514);
+      ctx.fillStyle = 'rgba(24, 21, 34, 0.85)'; ctx.fillRect(255, 492, 290, 36);
+      ctx.fillStyle = '#f6c959'; ctx.font = '900 13px sans-serif'; ctx.fillText(season.corridor.title, 400, 514);
 
-      const boards = getCorridorBoards(state.seasonIndex);
-      boards.forEach((bd) => {
+      getCorridorBoards(state.seasonIndex).forEach((bd) => {
         const viewed = state.corridorViewed[state.seasonIndex].has(bd.index);
-        const isNear =
-          currentNearestInteractable &&
-          currentNearestInteractable.type === 'board' &&
-          currentNearestInteractable.index === bd.index;
-
-        ctx.fillStyle = isNear ? '#fff3b0' : '#d4a359';
-        ctx.fillRect(bd.x, bd.y, bd.w, bd.h);
-        ctx.strokeStyle = isNear ? '#ff4d6d' : '#3d2c1e';
-        ctx.lineWidth = 3;
-        ctx.strokeRect(bd.x, bd.y, bd.w, bd.h);
-
-        ctx.fillStyle = '#242030';
-        ctx.fillRect(bd.x + 6, bd.y + 6, bd.w - 12, bd.h - 12);
-
-        ctx.fillStyle = '#f6c959';
-        ctx.font = '900 11px "Noto Sans TC", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(`回憶 0${bd.index + 1}`, bd.x + bd.w / 2, bd.y + 26);
-
-        ctx.fillStyle = viewed ? '#80cbc4' : '#f48fb1';
-        ctx.font = 'bold 10px "Noto Sans TC", sans-serif';
-        ctx.fillText(viewed ? '✔ 已閱讀' : '✨ 點擊回顧', bd.x + bd.w / 2, bd.y + 42);
+        const isNear = currentNearestInteractable && currentNearestInteractable.type === 'board' && currentNearestInteractable.index === bd.index;
+        ctx.fillStyle = isNear ? '#fff3b0' : '#d4a359'; ctx.fillRect(bd.x, bd.y, bd.w, bd.h);
+        ctx.strokeStyle = isNear ? '#ff4d6d' : '#3d2c1e'; ctx.lineWidth = 3; ctx.strokeRect(bd.x, bd.y, bd.w, bd.h);
+        ctx.fillStyle = '#242030'; ctx.fillRect(bd.x + 6, bd.y + 6, bd.w - 12, bd.h - 12);
+        ctx.fillStyle = '#f6c959'; ctx.font = '900 11px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(isKo ? `추억 0${bd.index + 1}` : `回憶 0${bd.index + 1}`, bd.x + bd.w / 2, bd.y + 26);
+        ctx.fillStyle = viewed ? '#80cbc4' : '#f48fb1'; ctx.font = 'bold 10px sans-serif';
+        ctx.fillText(viewed ? (isKo ? '✔ 확인함' : '✔ 已閱讀') : (isKo ? '✨ 클릭해 보기' : '✨ 點擊回顧'), bd.x + bd.w / 2, bd.y + 42);
       });
     }
 
@@ -1332,57 +1095,29 @@
       if (!state.avatar) return;
       const p = state.player;
       const isObj = state.avatar.category === 'object';
-
-      let jumpY = 0;
-      let scaleX = p.facing;
-      let scaleY = 1;
-      let stepOffset = 0;
-
+      let jumpY = 0, scaleX = p.facing, scaleY = 1, stepOffset = 0;
       if (p.isMoving) {
         if (isObj) {
           const hop = Math.abs(Math.sin(p.animTime * 1.4));
-          jumpY = -hop * 16;
-          scaleY = 0.88 + hop * 0.22;
-          scaleX = p.facing * (1.12 - hop * 0.16);
+          jumpY = -hop * 16; scaleY = 0.88 + hop * 0.22; scaleX = p.facing * (1.12 - hop * 0.16);
         } else {
-          jumpY = -Math.abs(Math.sin(p.animTime * 1.6)) * 3;
-          stepOffset = Math.sin(p.animTime * 1.6) * 2.5;
+          jumpY = -Math.abs(Math.sin(p.animTime * 1.6)) * 3; stepOffset = Math.sin(p.animTime * 1.6) * 2.5;
         }
       }
-
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
-      ctx.beginPath();
-      const shadowScale = isObj ? 1 - Math.abs(jumpY) / 45 : 1;
-      ctx.ellipse(p.x, p.y + 18, 16 * shadowScale, 6 * shadowScale, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      const pixelSize = 2.6;
-      const drawX = p.x - (16 * pixelSize) / 2;
-      const drawY = p.y - 22 + jumpY;
-
-      drawPixelMatrix(ctx, state.avatar.sprite, drawX, drawY, pixelSize, {
-        scaleX,
-        scaleY,
-        stepOffset
-      });
-
-      ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
-      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.28)'; ctx.beginPath();
+      const sScale = isObj ? 1 - Math.abs(jumpY) / 45 : 1;
+      ctx.ellipse(p.x, p.y + 18, 16 * sScale, 6 * sScale, 0, 0, Math.PI * 2); ctx.fill();
+      const drawX = p.x - (16 * 2.6) / 2; const drawY = p.y - 22 + jumpY;
+      drawPixelMatrix(ctx, state.avatar.sprite, drawX, drawY, 2.6, { scaleX, scaleY, stepOffset });
+      ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
       const nameW = ctx.measureText(state.playerName).width + 12;
-      ctx.fillStyle = 'rgba(20, 17, 28, 0.78)';
-      ctx.beginPath();
-      ctx.roundRect(p.x - nameW / 2, drawY - 18, nameW, 16, 4);
-      ctx.fill();
-
-      ctx.fillStyle = '#fdf6e7';
-      ctx.fillText(state.playerName, p.x, drawY - 6);
+      ctx.fillStyle = 'rgba(20, 17, 28, 0.78)'; ctx.beginPath(); ctx.roundRect(p.x - nameW / 2, drawY - 18, nameW, 16, 4); ctx.fill();
+      ctx.fillStyle = '#fdf6e7'; ctx.fillText(state.playerName, p.x, drawY - 6);
     }
 
     function gameLoop() {
       updateGame();
-      if (state.screen === 'playing') {
-        renderGame();
-      }
+      if (state.screen === 'playing') renderGame();
       requestAnimationFrame(gameLoop);
     }
 
@@ -1392,37 +1127,16 @@
       const pCanvas = document.getElementById('previewAvatarCanvas');
       const pCtx = pCanvas.getContext('2d');
       pCtx.clearRect(0, 0, 112, 112);
-
       previewAnimTick += 0.08;
       const isObj = state.avatar.category === 'object';
-      let jumpY = 0;
-      let scaleX = 1;
-      let scaleY = 1;
-      let stepOffset = 0;
-
+      let jumpY = 0, scaleX = 1, scaleY = 1, stepOffset = 0;
       if (isObj) {
         const hop = Math.abs(Math.sin(previewAnimTick * 1.2));
-        jumpY = -hop * 14;
-        scaleY = 0.9 + hop * 0.18;
-        scaleX = 1.08 - hop * 0.14;
-      } else {
-        stepOffset = Math.sin(previewAnimTick * 1.4) * 2.5;
-      }
-
-      pCtx.fillStyle = 'rgba(0,0,0,0.35)';
-      pCtx.beginPath();
-      pCtx.ellipse(56, 96, 24, 7, 0, 0, Math.PI * 2);
-      pCtx.fill();
-
-      drawPixelMatrix(pCtx, state.avatar.sprite, 16, 18 + jumpY, 5, {
-        scaleX,
-        scaleY,
-        stepOffset
-      });
-
-      if (state.screen === 'start') {
-        requestAnimationFrame(renderStartPreview);
-      }
+        jumpY = -hop * 14; scaleY = 0.9 + hop * 0.18; scaleX = 1.08 - hop * 0.14;
+      } else stepOffset = Math.sin(previewAnimTick * 1.4) * 2.5;
+      pCtx.fillStyle = 'rgba(0,0,0,0.35)'; pCtx.beginPath(); pCtx.ellipse(56, 96, 24, 7, 0, 0, Math.PI * 2); pCtx.fill();
+      drawPixelMatrix(pCtx, state.avatar.sprite, 16, 18 + jumpY, 5, { scaleX, scaleY, stepOffset });
+      if (state.screen === 'start') requestAnimationFrame(renderStartPreview);
     }
 
     function updateStartAvatarUI() {
@@ -1432,113 +1146,73 @@
       document.getElementById('avatarDescDisplay').textContent = av.desc;
       const tag = document.getElementById('previewCategoryTag');
       tag.textContent = `${av.categoryLabel} ✦ ${av.moveDesc}`;
-      tag.className =
-        av.category === 'object'
-          ? 'relative z-10 mt-1 px-2.5 py-0.5 rounded text-xs font-black bg-[#80cbc4] text-[#1c1824]'
-          : 'relative z-10 mt-1 px-2.5 py-0.5 rounded text-xs font-black bg-[#f6c959] text-[#1c1824]';
+      tag.className = av.category === 'object'
+        ? 'relative z-10 mt-1 px-2.5 py-0.5 rounded text-xs font-black bg-[#80cbc4] text-[#1c1824]'
+        : 'relative z-10 mt-1 px-2.5 py-0.5 rounded text-xs font-black bg-[#f6c959] text-[#1c1824]';
     }
 
     document.getElementById('btnRerollAvatar').addEventListener('click', () => {
-      if (AVATAR_POOL.length === 0) return;
+      if (!AVATAR_POOL.length) return;
       sfx.reroll();
       let next;
-      do {
-        next = AVATAR_POOL[Math.floor(Math.random() * AVATAR_POOL.length)];
-      } while (next.id === state.avatar.id && AVATAR_POOL.length > 1);
-      state.avatar = next;
-      updateStartAvatarUI();
+      do { next = AVATAR_POOL[Math.floor(Math.random() * AVATAR_POOL.length)]; } while (next.id === state.avatar.id && AVATAR_POOL.length > 1);
+      state.avatar = next; updateStartAvatarUI();
     });
 
     document.getElementById('btnStartAdventure').addEventListener('click', () => {
-      const rawName = document.getElementById('playerNameInput').value.trim();
-      state.playerName = rawName || '展間訪客';
+      state.playerName = document.getElementById('playerNameInput').value.trim() || (isKo ? '방문객' : '展間訪客');
       state.screen = 'playing';
       state.solved = [new Set(), new Set(), new Set()];
       state.corridorViewed = [new Set(), new Set(), new Set()];
-
       reloadRandomizedSeasons();
-
       sfx.unlockDoor();
       document.getElementById('startScreen').classList.add('hidden');
       document.getElementById('topBar').classList.remove('hidden');
       document.getElementById('gameStageSection').classList.remove('hidden');
-
       enterRoom(0);
     });
 
     canvas.addEventListener('click', (e) => {
       if (state.screen !== 'playing') return;
       const rect = canvas.getBoundingClientRect();
-      const scaleX = canvas.width / rect.width;
-      const scaleY = canvas.height / rect.height;
-      const clickX = (e.clientX - rect.left) * scaleX;
-      const clickY = (e.clientY - rect.top) * scaleY;
-
+      const clickX = (e.clientX - rect.left) * (canvas.width / rect.width);
+      const clickY = (e.clientY - rect.top) * (canvas.height / rect.height);
       if (state.mode === 'room') {
-        const paintings = getRoomPaintings(state.seasonIndex);
-        for (const pt of paintings) {
-          if (
-            clickX >= pt.x - 10 &&
-            clickX <= pt.x + pt.w + 10 &&
-            clickY >= pt.y - 10 &&
-            clickY <= pt.y + pt.h + 16
-          ) {
-            state.player.targetX = pt.interactX;
-            state.player.targetY = pt.interactY;
-            state.player.pendingAction = () => openQuizModal(pt.qIndex);
-            return;
+        for (const pt of getRoomPaintings(state.seasonIndex)) {
+          if (clickX >= pt.x - 10 && clickX <= pt.x + pt.w + 10 && clickY >= pt.y - 10 && clickY <= pt.y + pt.h + 16) {
+            state.player.targetX = pt.interactX; state.player.targetY = pt.interactY;
+            state.player.pendingAction = () => openQuizModal(pt.qIndex); return;
           }
         }
-
         if (clickX >= 340 && clickX <= 460 && clickY >= 20 && clickY <= 95) {
-          state.player.targetX = 400;
-          state.player.targetY = 92;
-          state.player.pendingAction = null;
-          return;
+          state.player.targetX = 400; state.player.targetY = 92; state.player.pendingAction = null; return;
         }
       } else {
-        const boards = getCorridorBoards(state.seasonIndex);
-        for (const bd of boards) {
-          if (
-            clickX >= bd.x - 10 &&
-            clickX <= bd.x + bd.w + 10 &&
-            clickY >= bd.y - 10 &&
-            clickY <= bd.y + bd.h + 10
-          ) {
-            state.player.targetX = bd.interactX;
-            state.player.targetY = bd.interactY;
-            state.player.pendingAction = () => openCorridorCard(bd.index);
-            return;
+        for (const bd of getCorridorBoards(state.seasonIndex)) {
+          if (clickX >= bd.x - 10 && clickX <= bd.x + bd.w + 10 && clickY >= bd.y - 10 && clickY <= bd.y + bd.h + 10) {
+            state.player.targetX = bd.interactX; state.player.targetY = bd.interactY;
+            state.player.pendingAction = () => openCorridorCard(bd.index); return;
           }
         }
       }
-
-      state.player.targetX = clickX;
-      state.player.targetY = clickY;
-      state.player.pendingAction = null;
+      state.player.targetX = clickX; state.player.targetY = clickY; state.player.pendingAction = null;
     });
 
     window.addEventListener('keydown', (e) => {
       if (state.screen !== 'playing') return;
-
       if (e.key === 'Escape') {
         if (state.activePainting !== null) closeQuizModal();
         if (state.activeCorridorCard !== null) closeCorridorCard();
         document.getElementById('helpModal').classList.add('hidden');
         return;
       }
-
       if (state.activePainting !== null || state.activeCorridorCard !== null) return;
-
       const k = e.key.toLowerCase();
       if (k === 'arrowup' || k === 'w') state.keys.up = true;
       if (k === 'arrowdown' || k === 's') state.keys.down = true;
       if (k === 'arrowleft' || k === 'a') state.keys.left = true;
       if (k === 'arrowright' || k === 'd') state.keys.right = true;
-      if (k === ' ' || k === 'enter') {
-        e.preventDefault();
-        triggerCurrentInteractable();
-      }
+      if (k === ' ' || k === 'enter') { e.preventDefault(); triggerCurrentInteractable(); }
     });
 
     window.addEventListener('keyup', (e) => {
@@ -1551,16 +1225,10 @@
 
     document.querySelectorAll('.dpad-btn').forEach((btn) => {
       const dir = btn.dataset.dir;
-      const setDir = (val) => {
-        state.keys[dir] = val;
-      };
-      btn.addEventListener('pointerdown', (e) => {
-        e.preventDefault();
-        setDir(true);
-      });
-      btn.addEventListener('pointerup', () => setDir(false));
-      btn.addEventListener('pointerleave', () => setDir(false));
-      btn.addEventListener('pointercancel', () => setDir(false));
+      btn.addEventListener('pointerdown', (e) => { e.preventDefault(); state.keys[dir] = true; });
+      btn.addEventListener('pointerup', () => state.keys[dir] = false);
+      btn.addEventListener('pointerleave', () => state.keys[dir] = false);
+      btn.addEventListener('pointercancel', () => state.keys[dir] = false);
     });
 
     document.getElementById('btnInteractFloat').addEventListener('click', triggerCurrentInteractable);
@@ -1568,19 +1236,13 @@
     document.getElementById('btnCloseQuiz').addEventListener('click', closeQuizModal);
     document.getElementById('btnQuizContinue').addEventListener('click', closeQuizModal);
     document.getElementById('btnCloseCorridorCard').addEventListener('click', closeCorridorCard);
-
     document.getElementById('btnAudioToggle').addEventListener('click', () => {
       sfx.enabled = !sfx.enabled;
       document.getElementById('audioIcon').textContent = sfx.enabled ? '🔊' : '🔇';
       if (sfx.enabled) sfx.reroll();
     });
-
-    document.getElementById('btnHelp').addEventListener('click', () => {
-      document.getElementById('helpModal').classList.remove('hidden');
-    });
-    document.getElementById('btnCloseHelp').addEventListener('click', () => {
-      document.getElementById('helpModal').classList.add('hidden');
-    });
+    document.getElementById('btnHelp').addEventListener('click', () => document.getElementById('helpModal').classList.remove('hidden'));
+    document.getElementById('btnCloseHelp').addEventListener('click', () => document.getElementById('helpModal').classList.add('hidden'));
 
     function resetToStart() {
       state.screen = 'start';
@@ -1592,15 +1254,12 @@
       document.getElementById('startScreen').classList.remove('hidden');
       renderStartPreview();
     }
-
     document.getElementById('btnResetGame').addEventListener('click', resetToStart);
     document.getElementById('btnReplayFromEnding').addEventListener('click', resetToStart);
 
     window.addEventListener('load', () => {
       reloadRandomizedSeasons();
-      if (AVATAR_POOL.length > 0) {
-        state.avatar = AVATAR_POOL[Math.floor(Math.random() * AVATAR_POOL.length)];
-      }
+      if (AVATAR_POOL.length > 0) state.avatar = AVATAR_POOL[Math.floor(Math.random() * AVATAR_POOL.length)];
       updateStartAvatarUI();
       renderStartPreview();
       gameLoop();

@@ -11,8 +11,8 @@
     body { margin: 0; overflow: hidden; background: #f5f2eb; color: #f7f2e7; font-family: 'Noto Sans TC', 'Noto Sans KR', sans-serif; }
     #hud { position: fixed; top: 12px; left: 12px; right: 12px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; align-items: center; pointer-events: none; z-index: 20; }
     .hud-card { pointer-events: auto; background: rgba(30,26,41,0.92); border: 2px solid #e7d3a3; border-radius: 8px; padding: 7px 12px; font-size: 13px; }
-    #prompt { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 20; display: flex; gap: 10px; }
-    #storyBanner { position: fixed; top: 76px; left: 50%; transform: translateX(-50%); z-index: 25; }
+    #prompt { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 25; display: flex; flex-wrap: nowrap; gap: 10px; }
+    #storyBanner { position: fixed; top: 76px; left: 50%; transform: translateX(-50%); z-index: 20; max-width: 92vw; }
     canvas { display: block; image-rendering: pixelated; }
   </style>
 </head>
@@ -26,34 +26,39 @@
       <button id="btnMute" class="px-2 py-1 rounded bg-[#6d597a] text-white font-bold text-xs">🔊 音效：開</button>
       <div class="pl-1">
         <div id="uiTitle" class="font-black text-[#f6c959]">STORY CORRIDOR ‧ S01 → S02</div>
-        <div id="uiHint" class="text-[11px] text-[#cbbba0]">點擊地板走動｜點記憶光點讀劇情｜沿紅色箭頭前往第二季</div>
+        <div id="uiHint" class="text-[11px] text-[#cbbba0]">點擊地板走動｜點藍框 3 張畫讀劇情回顧｜沿紅色箭頭到門口</div>
       </div>
     </div>
     <div class="hud-card text-center min-w-[108px]">
-      <div id="uiProgLabel" class="text-[10px] text-[#cbbba0]">走廊記憶</div>
+      <div id="uiProgLabel" class="text-[10px] text-[#cbbba0]">劇情回顧</div>
       <div id="uiProg" class="font-black text-[#f6c959] text-base">0 / 3</div>
     </div>
   </div>
 
   <div id="storyBanner" class="hud-card bg-[#231f2e]/95 border-[#e7d3a3] text-[#f7f2e7] font-bold text-xs sm:text-sm px-4 py-2 shadow-xl">
-    🕯️ 穿過霧面暖木走廊，拾起餘韻後沿著紅色箭頭推開第二季的門。
+    🕯️ 點擊牆上 3 張畫作回顧第一季名場面，再沿著紅色箭頭走到門口進入第二季。
   </div>
 
   <div id="prompt" class="hidden">
-    <button id="btnMemory" class="hidden px-5 py-2.5 rounded-lg bg-[#f6c959] text-[#1a1510] font-black border-2 border-[#1a1510] shadow-lg">📖 閱讀走廊記憶 [Space]</button>
-    <button id="btnEnterS2" class="px-5 py-2.5 rounded-lg bg-[#e63946] text-white font-black border-2 border-[#1a1510] shadow-lg">🚪 進入第二季房間 [Space]</button>
+    <button id="btnMemory" class="hidden px-4 py-2 rounded-lg bg-[#f6c959] text-[#1a1510] font-black border-2 border-[#1a1510] shadow-lg whitespace-nowrap">🖼️ 劇情回顧 [Space]</button>
+    <button id="btnEnterS2" class="hidden px-4 py-2 rounded-lg bg-[#e63946] text-white font-black border-2 border-[#1a1510] shadow-lg whitespace-nowrap">🚪 進入第二季房間 [Space]</button>
   </div>
 
   <div id="memoryModal" class="hidden fixed inset-0 bg-black/75 z-30 flex items-center justify-center p-4">
     <div class="w-full max-w-lg bg-[#fdf8ee] text-[#2c241d] border-4 border-[#4a3b2c] rounded-lg p-5 shadow-2xl">
       <div class="flex justify-between items-center border-b-2 border-[#cbbba0] pb-2 mb-3">
         <div>
-          <div id="mTag" class="text-xs font-black text-[#9e4747]">CORRIDOR 01</div>
-          <h3 id="mTitle" class="text-lg font-black">走廊低語</h3>
+          <div id="mTag" class="text-xs font-black text-[#9e4747]">SCENE 01</div>
+          <h3 id="mTitle" class="text-lg font-black">劇情回顧</h3>
         </div>
         <button id="btnCloseMemory" class="px-3 py-1 bg-[#d9cbb5] rounded font-bold text-xs">✕ 關閉</button>
       </div>
-      <p id="mBody" class="text-sm font-bold bg-[#f3e8d2] border border-[#bfa986] rounded p-4 leading-relaxed"></p>
+      <p id="mBody" class="text-sm font-bold bg-[#f3e8d2] border border-[#bfa986] rounded p-4 leading-relaxed whitespace-pre-line"></p>
+      <div class="flex justify-between items-center mt-4">
+        <button id="btnPrevScene" class="px-3 py-1.5 rounded bg-[#e6dcc8] text-[#2c241d] font-bold text-xs">← 上一幕</button>
+        <div id="mCounter" class="text-xs font-bold text-[#6c584c]">1 / 3</div>
+        <button id="btnNextScene" class="px-3 py-1.5 rounded bg-[#4a3b2c] text-white font-bold text-xs">下一幕 →</button>
+      </div>
     </div>
   </div>
 
@@ -62,7 +67,7 @@
       <div class="text-xs font-black text-[#ff758f] tracking-wider mb-1">NEXT CHAPTER ‧ SEASON 02</div>
       <h3 id="gateTitle" class="text-xl font-black text-[#f6c959] mb-3">推開第二季 3D 房間</h3>
       <p id="gateDesc" class="text-sm leading-relaxed text-[#ece4d5] bg-[#181520] border border-[#4a3f5c] rounded p-4 mb-5">
-        走廊盡頭的光線透進新的空間。確定要帶著第一季的記憶進入第二季房間嗎？
+        你已來到走廊盡頭的門扉前。確定要帶著第一季的記憶進入第二季房間嗎？
       </p>
       <div class="flex justify-end gap-2.5">
         <button id="btnStayCorridor" class="px-4 py-2 rounded bg-[#3a334e] text-white font-bold text-sm">留在走廊</button>
@@ -70,6 +75,8 @@
       </div>
     </div>
   </div>
+
+  <script src="./season1.js"></script>
 
   <script type="importmap">
     { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
@@ -80,7 +87,7 @@
 
     const CORRIDOR_TEXTURE_URL = './img/corridor_s1_s2.jpeg';
     const MAX_CAM_YAW = 0.55;
-    const EXIT_SPOT = { x: 2.35, y: 0.25 };
+    const EXIT_SPOT = { x: 2.35, y: 0.28 }; // 走廊盡頭門口位置（須走到此處才能開門）
 
     const AVATAR_3D_MAP = {
       '0': './img/avatar_wooyeon.png',
@@ -159,34 +166,49 @@
     window.addEventListener('pointerdown', () => ensureAudioContext(), { passive: true });
     window.addEventListener('keydown', () => ensureAudioContext(), { passive: true });
 
+    // 從 season1.js 讀取劇情回顧 scenes（左牆 2 張 + 右牆 1 張）
+    const fallbackScenes = isKo ? [
+      { title: '명장면 I: 과도하게 완벽한 슈퍼팬', body: '새 매니저 최인섭의 철저한 준비가 오히려 이우연의 호기심을 자극한다.' },
+      { title: '명장면 II: 만취 후 예외적인 동행', body: '냉담하던 이우연이 생일날 취한 인섭을 집으로 돌려보내며 과거의 잔상이 겹친다.' },
+      { title: '명장면 III: 호기심이 독점욕으로', body: '위태로운 거리 좁히기 끝에 시즌 2의 진실이 문을 연다.' }
+    ] : [
+      { title: '名場面 I：過度完美的「超級粉絲」', body: '「我什麼都可以為李偶然先生做到。」\n\n帶著溫和微笑、事事周到的新經紀人崔仁涉，本以為只要扮演好狂熱粉絲就能順利完成任務；卻沒想到，越是滴水不漏的偽裝，越讓敏銳的李偶然感到興致盎然。' },
+      { title: '名場面 II：慶生醉酒後的破例收留', body: '向來冷漠挑剔、不讓外人踏入私人空間的李偶然，在仁涉慶生喝醉時，竟破例讓計程車司機背他回自己家。\n\n在意識模糊之間，仁涉彷彿又看見了記憶裡那個耀眼卻遙不可及的少年身影。' },
+      { title: '名場面 III：好奇化為強烈的獨佔慾', body: '一場場看似「未必故意」的肢體接觸與言語試探，讓原本清晰的界線徹底模糊。\n\n當李偶然對仁涉的好奇轉變成強烈的獨佔慾，第二季的真相風暴即將揭開序幕！' }
+    ];
+
+    const rawScenes = Array.isArray(window.SEASON_1_DATA?.corridor?.scenes) && window.SEASON_1_DATA.corridor.scenes.length >= 3
+      ? window.SEASON_1_DATA.corridor.scenes.slice(0, 3)
+      : fallbackScenes;
+
     if (isKo) {
       document.documentElement.lang = 'ko';
       document.getElementById('uiTitle').textContent = `STORY CORRIDOR ‧ S01 → S02 (${playerName})`;
-      document.getElementById('uiHint').textContent = '바닥 클릭 이동 | 기억 노드 읽기 | 빨간 화살표로 시즌 2 이동';
-      document.getElementById('uiProgLabel').textContent = '복도 기억';
-      document.getElementById('storyBanner').textContent = '🕯️ 매트한 원목 복도를 지나 기억을 모으고 빨간 화살표로 이동하세요.';
-      document.getElementById('btnMemory').textContent = '📖 복도 기억 읽기 [Space]';
+      document.getElementById('uiHint').textContent = '바닥 클릭 이동 | 파란 테두리 3점 회고 | 빨간 화살표로 문 앞 이동';
+      document.getElementById('uiProgLabel').textContent = '스토리 회고';
+      document.getElementById('storyBanner').textContent = '🕯️ 벽면 3점의 그림으로 시즌 1을 회고한 뒤, 빨간 화살표를 따라 문 앞으로 가세요.';
+      document.getElementById('btnMemory').textContent = '🖼️ 스토리 회고 [Space]';
       document.getElementById('btnEnterS2').textContent = '🚪 시즌 2 방 입장 [Space]';
       document.getElementById('gateTitle').textContent = '시즌 2 3D 방으로 이동';
-      document.getElementById('gateDesc').textContent = '복도 끝 문 너머로 새로운 공간이 이어집니다. 시즌 2로 이동할까요?';
+      document.getElementById('gateDesc').textContent = '복도 끝 문 앞에 도착했습니다. 시즌 2 방으로 들어갈까요?';
       document.getElementById('btnStayCorridor').textContent = '복도에 머무르기';
       document.getElementById('btnGoSeason2').textContent = '시즌 2 입장 →';
+      document.getElementById('btnPrevScene').textContent = '← 이전 장면';
+      document.getElementById('btnNextScene').textContent = '다음 장면 →';
     } else {
-      document.getElementById('uiTitle').textContent = `劇情走廊 ‧ S01 → S02（${playerName}）`;
+      document.getElementById('uiTitle').textContent = `${window.SEASON_1_DATA?.corridor?.title || '劇情走廊 ‧ S01 → S02'}（${playerName}）`;
     }
     updateMuteButton();
 
-    const MEMORIES = isKo ? [
-      { id: 0, x: -2.4, y: -1.45, tag: 'MEMORY 01', title: '첫 번째 문턱', body: '방문을 닫자마자 옅은 온기가 남는다. 아까 놓쳤던 시선들이 복도 벽면의 프레임 속에서 조용히 숨을 고른다.' },
-      { id: 1, x: -0.25, y: -0.65, tag: 'MEMORY 02', title: '벽등 아래의 잔상', body: '검은 벽등이 떨어뜨리는 따뜻한 빛을 따라 걷다 보면, 아직 꺼내지 못한 마음이 다음 장면의 이름을 부른다.' },
-      { id: 2, x:  1.45, y: -0.05, tag: 'MEMORY 03', title: '유리문 너머', body: '초록 화분 뒤로 번지는 오후의 빛. 준비가 끝났다면 이제 두 번째 방으로 발을 디딜 차례다.' }
-    ] : [
-      { id: 0, x: -2.4, y: -1.45, tag: 'MEMORY 01', title: '第一道門檻', body: '合上第一季的房門後，空氣裡還留著未散的溫度。方才拼齊的線索像畫框裡的剪影，安靜地陪著你走進走廊。' },
-      { id: 1, x: -0.25, y: -0.65, tag: 'MEMORY 02', title: '壁燈下的餘韻', body: '踩著暖色燈帶往前，那些沒說出口的猶豫會在轉角沉澱，替第二季的房間留出位置。' },
-      { id: 2, x:  1.45, y: -0.05, tag: 'MEMORY 03', title: '玻璃門另一側', body: '盆栽與微光在盡頭等候。當你準備好面對新的選擇，就沿著紅色箭頭推開門吧。' }
+    // 對應截圖藍框 3 張畫的位置（左牆 2 張、右牆 1 張）與角色可走到的互動點
+    const PAINTING_SPECS = [
+      { id: 0, x: -3.55, y:  0.48, w: 1.32, h: 1.88, rotY:  0.34, standX: -2.45, standY: -1.15, accent: '#b55239', tone: '#f3d9b1' },
+      { id: 1, x: -2.02, y:  0.22, w: 1.06, h: 1.52, rotY:  0.34, standX: -1.15, standY: -1.45, accent: '#4a5d6e', tone: '#e6dcc8' },
+      { id: 2, x:  3.45, y:  0.55, w: 1.16, h: 1.78, rotY: -0.36, standX:  1.45, standY: -0.45, accent: '#2b2623', tone: '#f2e3c6' }
     ];
 
-    const readMemories = new Set();
+    const readScenes = new Set();
+    let activeSceneIndex = 0;
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -200,11 +222,10 @@
     const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
     scene.add(new THREE.AmbientLight(0xffffff, 1.0));
 
-    // 走廊底圖（自動去外圍白邊）
     const roomGroup = new THREE.Group();
     const loader = new THREE.TextureLoader();
     const roomPlane = new THREE.Mesh(
-      new THREE.PlaneGeometry(13.2, 7.6),
+      new THREE.PlaneGeometry(12.6, 7.1),
       new THREE.MeshBasicMaterial({ color: 0xf5f2eb, transparent: true, alphaTest: 0.05 })
     );
 
@@ -269,11 +290,11 @@
 
     // 隱藏的走廊地板多邊形（不顯示邊界線）
     const CORRIDOR_POLY = [
-      { x: -4.4, y: -1.65 },
-      { x: -1.35, y: -2.95 },
-      { x:  3.75, y: -0.65 },
+      { x: -4.25, y: -1.45 },
+      { x: -1.25, y: -2.55 },
+      { x:  3.65, y: -0.45 },
       { x:  2.75, y:  0.85 },
-      { x: -2.95, y: -0.35 }
+      { x: -2.85, y: -0.25 }
     ];
 
     function pointInPolygon(x, y, poly) {
@@ -305,20 +326,71 @@
       pos.x = best.x; pos.y = best.y;
     }
 
-    // 走廊記憶光點
-    const memoryNodes = MEMORIES.map((m) => {
-      const mesh = new THREE.Mesh(
-        new THREE.CircleGeometry(0.24, 24),
-        new THREE.MeshBasicMaterial({ color: 0xf6c959, transparent: true, opacity: 0.88, depthWrite: false })
-      );
-      mesh.position.set(m.x, m.y, 0.22);
-      mesh.renderOrder = 200;
-      mesh.userData = { memory: m };
+    // 繪製藍框 3 張劇情回顧畫作貼圖（參考原本 2D 構圖與 season1.js 名場面）
+    function makeScenePaintingTexture(spec, sceneObj, isRead) {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 360;
+      const ctx = c.getContext('2d');
+
+      ctx.fillStyle = spec.tone;
+      ctx.fillRect(0, 0, 256, 360);
+
+      // 2D 風格色塊與剪影構圖
+      ctx.fillStyle = spec.accent;
+      ctx.beginPath();
+      ctx.arc(128, 128, 66, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(44, 36, 29, 0.22)';
+      ctx.fillRect(36, 170, 184, 92);
+
+      // 底部劇情回顧標題條
+      ctx.fillStyle = 'rgba(30, 26, 41, 0.88)';
+      ctx.fillRect(14, 266, 228, 78);
+
+      ctx.fillStyle = isRead ? '#80cbc4' : '#f6c959';
+      ctx.font = '900 20px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`SCENE 0${spec.id + 1}${isRead ? ' ✔' : ''}`, 128, 295);
+
+      ctx.fillStyle = '#f7f2e7';
+      ctx.font = '700 16px sans-serif';
+      const shortTitle = (sceneObj?.title || '').replace(/^名場面\s*[I]+\s*[：:]\s*/, '').slice(0, 11);
+      ctx.fillText(shortTitle, 128, 326);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.magFilter = THREE.NearestFilter;
+      tex.minFilter = THREE.NearestFilter;
+      return tex;
+    }
+
+    const paintingMeshes = PAINTING_SPECS.map((spec) => {
+      const mat = new THREE.MeshBasicMaterial({
+        map: makeScenePaintingTexture(spec, rawScenes[spec.id], false),
+        transparent: true,
+        opacity: 0.94,
+        depthWrite: false
+      });
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(spec.w, spec.h), mat);
+      mesh.position.set(spec.x, spec.y, 0.22);
+      mesh.rotation.y = spec.rotY;
+      mesh.renderOrder = 250 + spec.id;
+      mesh.userData = { spec, sceneObj: rawScenes[spec.id] };
       roomGroup.add(mesh);
       return mesh;
     });
 
-    // 紅色出口箭頭（指向第二季房間）
+    function refreshPaintingTexture(specId) {
+      const mesh = paintingMeshes[specId];
+      if (!mesh) return;
+      const spec = PAINTING_SPECS[specId];
+      mesh.material.map = makeScenePaintingTexture(spec, rawScenes[specId], readScenes.has(specId));
+      mesh.material.needsUpdate = true;
+    }
+
+    // 紅色出口箭頭（指向第二季房間門口）
     const arrowShape = new THREE.Shape();
     arrowShape.moveTo(-0.36, -0.15);
     arrowShape.lineTo(0.08, -0.15);
@@ -342,11 +414,11 @@
     arrowHalo.position.z = -0.01;
     corridorArrow.add(arrowHalo, arrowMesh);
     corridorArrow.position.set(EXIT_SPOT.x, EXIT_SPOT.y, 0.45);
-    corridorArrow.rotation.z = 0.28;
+    corridorArrow.rotation.z = 0.24;
     corridorArrow.renderOrder = 900;
     roomGroup.add(corridorArrow);
 
-    // 3D 化身建立（與第一季一致、放大 1.52）
+    // 3D 化身建立
     function createAvatar3DGroup(avatarKey, size = 1.52) {
       const group = new THREE.Group();
       const url = AVATAR_3D_MAP[String(avatarKey)] || AVATAR_3D_MAP['1'];
@@ -388,7 +460,7 @@
     const player = createAvatar3DGroup(avatarIdParam, 1.52);
     const playerAvatarMesh = player.getObjectByName('avatarMesh');
     const playerBaseY = playerAvatarMesh?.userData?.baseY ?? 0.52;
-    player.position.set(-2.95, -1.35, 0.55);
+    player.position.set(-2.35, -1.25, 0.55);
     player.renderOrder = 999;
     roomGroup.add(player);
 
@@ -401,21 +473,29 @@
 
     const keys = {};
     let camYaw = 0, isDragging = false, lastX = 0, clickDown = { x: 0, y: 0 };
-    let moveTarget = null, pendingMemory = null, pendingGate = false;
-    let nearestMemory = null, nearGate = false, walkPhase = 0, pulsePhase = 0;
+    let moveTarget = null, pendingSceneId = null, pendingGate = false;
+    let nearestPainting = null, nearGate = false, walkPhase = 0, pulsePhase = 0;
 
     function anyModalOpen() {
       return !document.getElementById('memoryModal').classList.contains('hidden')
         || !document.getElementById('gateModal').classList.contains('hidden');
     }
 
-    function openMemory(mem) {
+    function renderSceneModal(idx) {
+      activeSceneIndex = (idx + rawScenes.length) % rawScenes.length;
+      const sc = rawScenes[activeSceneIndex];
+      readScenes.add(activeSceneIndex);
+      refreshPaintingTexture(activeSceneIndex);
+      document.getElementById('uiProg').textContent = `${readScenes.size} / ${rawScenes.length}`;
+      document.getElementById('mTag').textContent = `SCENE 0${activeSceneIndex + 1}`;
+      document.getElementById('mTitle').textContent = sc?.title || '劇情回顧';
+      document.getElementById('mBody').textContent = sc?.body || '';
+      document.getElementById('mCounter').textContent = `${activeSceneIndex + 1} / ${rawScenes.length}`;
+    }
+
+    function openSceneModal(idx) {
       sfx.chime();
-      readMemories.add(mem.id);
-      document.getElementById('uiProg').textContent = `${readMemories.size} / ${MEMORIES.length}`;
-      document.getElementById('mTag').textContent = mem.tag;
-      document.getElementById('mTitle').textContent = mem.title;
-      document.getElementById('mBody').textContent = mem.body;
+      renderSceneModal(idx);
       document.getElementById('memoryModal').classList.remove('hidden');
     }
 
@@ -424,28 +504,30 @@
       document.getElementById('gateModal').classList.remove('hidden');
     }
 
+    function walkToGate() {
+      sfx.click();
+      const dest = { x: EXIT_SPOT.x, y: EXIT_SPOT.y };
+      clampToFloor(dest);
+      moveTarget = dest;
+      pendingSceneId = null;
+      pendingGate = true;
+      targetMarker.position.set(dest.x, dest.y, 0.3);
+      targetMarker.visible = true;
+    }
+
     document.getElementById('btnResetView').onclick = () => { sfx.click(); camYaw = 0; };
     document.getElementById('btnCloseMemory').onclick = () => { sfx.click(); document.getElementById('memoryModal').classList.add('hidden'); };
+    document.getElementById('btnPrevScene').onclick = () => { sfx.click(); renderSceneModal(activeSceneIndex - 1); };
+    document.getElementById('btnNextScene').onclick = () => { sfx.click(); renderSceneModal(activeSceneIndex + 1); };
     document.getElementById('btnStayCorridor').onclick = () => { sfx.click(); document.getElementById('gateModal').classList.add('hidden'); };
-    document.getElementById('btnMemory').onclick = () => { if (nearestMemory) openMemory(nearestMemory.userData.memory); };
-    document.getElementById('btnEnterS2').onclick = () => {
-      if (nearGate) {
-        openGate();
-      } else {
-        sfx.click();
-        moveTarget = { x: EXIT_SPOT.x, y: EXIT_SPOT.y };
-        pendingMemory = null;
-        pendingGate = true;
-        targetMarker.position.set(EXIT_SPOT.x, EXIT_SPOT.y, 0.3);
-        targetMarker.visible = true;
-      }
-    };
+    document.getElementById('btnMemory').onclick = () => { if (nearestPainting) openSceneModal(nearestPainting.userData.spec.id); };
+    document.getElementById('btnEnterS2').onclick = () => { if (nearGate) openGate(); };
 
     window.addEventListener('keydown', e => {
       keys[e.key.toLowerCase()] = true;
       if (e.key === ' ' && !anyModalOpen()) {
         e.preventDefault();
-        if (nearestMemory) openMemory(nearestMemory.userData.memory);
+        if (nearestPainting) openSceneModal(nearestPainting.userData.spec.id);
         else if (nearGate) openGate();
       }
     });
@@ -476,23 +558,25 @@
       pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
 
+      // 點擊紅色箭頭 → 走到門口才開門
       const arrowHits = raycaster.intersectObjects([arrowMesh, arrowHalo], false);
       if (arrowHits.length > 0) {
-        sfx.click();
-        moveTarget = { x: EXIT_SPOT.x, y: EXIT_SPOT.y };
-        pendingMemory = null; pendingGate = true;
-        targetMarker.position.set(EXIT_SPOT.x, EXIT_SPOT.y, 0.3); targetMarker.visible = true;
+        walkToGate();
         return;
       }
 
-      const memHits = raycaster.intersectObjects(memoryNodes, false);
-      if (memHits.length > 0) {
+      // 點擊藍框 3 張畫 → 走到該畫作前方並開啟劇情回顧
+      const artHits = raycaster.intersectObjects(paintingMeshes, false);
+      if (artHits.length > 0) {
         sfx.click();
-        const mem = memHits[0].object.userData.memory;
-        const dest = { x: mem.x, y: mem.y };
+        const spec = artHits[0].object.userData.spec;
+        const dest = { x: spec.standX, y: spec.standY };
         clampToFloor(dest);
-        moveTarget = dest; pendingMemory = mem; pendingGate = false;
-        targetMarker.position.set(dest.x, dest.y, 0.3); targetMarker.visible = true;
+        moveTarget = dest;
+        pendingSceneId = spec.id;
+        pendingGate = false;
+        targetMarker.position.set(dest.x, dest.y, 0.3);
+        targetMarker.visible = true;
         return;
       }
 
@@ -500,8 +584,11 @@
         sfx.click();
         const dest = { x: hitPoint.x, y: hitPoint.y };
         clampToFloor(dest);
-        moveTarget = dest; pendingMemory = null; pendingGate = false;
-        targetMarker.position.set(dest.x, dest.y, 0.3); targetMarker.visible = true;
+        moveTarget = dest;
+        pendingSceneId = null;
+        pendingGate = false;
+        targetMarker.position.set(dest.x, dest.y, 0.3);
+        targetMarker.visible = true;
       }
     });
 
@@ -510,11 +597,6 @@
       pulsePhase += 0.08;
 
       corridorArrow.scale.setScalar(1 + Math.sin(pulsePhase) * 0.12);
-      memoryNodes.forEach((node, i) => {
-        const read = readMemories.has(node.userData.memory.id);
-        node.material.color.setHex(read ? 0x80cbc4 : 0xf6c959);
-        node.scale.setScalar(1 + Math.sin(pulsePhase + i) * 0.08);
-      });
 
       if (!anyModalOpen()) {
         let kx = 0, ky = 0;
@@ -527,7 +609,7 @@
         const speed = 0.048;
 
         if (kx || ky) {
-          moveTarget = null; pendingMemory = null; pendingGate = false; targetMarker.visible = false;
+          moveTarget = null; pendingSceneId = null; pendingGate = false; targetMarker.visible = false;
           const len = Math.hypot(kx, ky);
           moveDirX = kx / len;
           player.position.x += moveDirX * speed;
@@ -547,7 +629,7 @@
           } else {
             player.position.x = moveTarget.x; player.position.y = moveTarget.y;
             moveTarget = null; targetMarker.visible = false;
-            if (pendingMemory) { const m = pendingMemory; pendingMemory = null; openMemory(m); }
+            if (pendingSceneId !== null) { const sid = pendingSceneId; pendingSceneId = null; openSceneModal(sid); }
             else if (pendingGate) { pendingGate = false; openGate(); }
           }
         }
@@ -573,21 +655,23 @@
       camera.position.lerp(new THREE.Vector3(Math.sin(camYaw) * dist, 0.35, Math.cos(camYaw) * dist), 0.1);
       camera.lookAt(player.position.x * 0.16, player.position.y * 0.16, 0);
 
-      nearestMemory = null;
-      memoryNodes.forEach((node) => {
-        if (nearestMemory) return;
-        if (Math.hypot(node.position.x - player.position.x, node.position.y - player.position.y) < 0.95) {
-          nearestMemory = node;
+      nearestPainting = null;
+      paintingMeshes.forEach((mesh) => {
+        if (nearestPainting) return;
+        const spec = mesh.userData.spec;
+        if (Math.hypot(spec.standX - player.position.x, spec.standY - player.position.y) < 1.25) {
+          nearestPainting = mesh;
         }
       });
+
       nearGate = Math.hypot(EXIT_SPOT.x - player.position.x, EXIT_SPOT.y - player.position.y) < 1.05;
 
       const prompt = document.getElementById('prompt');
       const btnMem = document.getElementById('btnMemory');
-      btnMem.classList.toggle('hidden', !nearestMemory);
-      prompt.classList.toggle('hidden', anyModalOpen() || (!nearestMemory && !nearGate && !readMemories.size && false));
-      if (!nearestMemory && !nearGate) prompt.classList.add('hidden');
-      else prompt.classList.remove('hidden');
+      const btnEnter = document.getElementById('btnEnterS2');
+      btnMem.classList.toggle('hidden', !nearestPainting);
+      btnEnter.classList.toggle('hidden', !nearGate);
+      prompt.classList.toggle('hidden', anyModalOpen() || (!nearestPainting && !nearGate));
 
       renderer.render(scene, camera);
     }

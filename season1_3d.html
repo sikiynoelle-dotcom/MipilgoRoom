@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>第一季 3D 房間 — 地板點擊走動與散落照片版</title>
+  <title>第一季 3D 房間 — 去白邊、地板散落照片（75%）</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; user-select: none; }
-    body { margin: 0; overflow: hidden; background: #ebe5d8; color: #f7f2e7; font-family: 'Noto Sans TC', 'Noto Sans KR', sans-serif; }
+    body { margin: 0; overflow: hidden; background: #f5f2eb; color: #f7f2e7; font-family: 'Noto Sans TC', 'Noto Sans KR', sans-serif; }
     #hud { position: fixed; top: 12px; left: 12px; right: 12px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; pointer-events: none; z-index: 20; }
     .hud-card { pointer-events: auto; background: rgba(30,26,41,0.92); border: 2px solid #e7d3a3; border-radius: 8px; padding: 8px 14px; font-size: 13px; }
     #prompt { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 20; }
@@ -26,7 +26,7 @@
       <button id="btnResetView" class="px-2.5 py-1 rounded bg-[#496a81] text-white font-bold text-xs">重置視角</button>
       <div>
         <div id="uiTitle" class="font-black text-[#f6c959]">SEASON 01 ‧ 3D 貼圖房間</div>
-        <div id="uiHint" class="text-[11px] text-[#cbbba0]">點擊地板走動｜點擊照片答題｜WASD 微調｜拖曳轉視角</div>
+        <div id="uiHint" class="text-[11px] text-[#cbbba0]">點擊地板走動｜點照片只開最上層｜WASD 微調｜拖曳轉視角</div>
       </div>
     </div>
     <div class="hud-card text-center min-w-[96px]">
@@ -71,6 +71,7 @@
 
     const ROOM_TEXTURE_URL = './img/season1_room.jpeg';
     const MAX_CAM_YAW = 0.55;
+    const PHOTO_SCALE = 0.75; // 縮小成原本的 75%
 
     const params = new URLSearchParams(window.location.search);
     const lang = params.get('lang') || (() => {
@@ -87,7 +88,7 @@
     if (isKo) {
       document.documentElement.lang = 'ko';
       document.getElementById('uiTitle').textContent = `SEASON 01 ‧ 3D 텍스처 방 (${playerName})`;
-      document.getElementById('uiHint').textContent = '바닥 클릭 이동 | 사진 클릭 퀴즈 | WASD 미세조정 | 드래그 시점';
+      document.getElementById('uiHint').textContent = '바닥 클릭 이동 | 겹친 사진은 맨 위만 열림 | WASD 미세조정 | 드래그 시점';
       document.getElementById('uiProgLabel').textContent = '해결한 퀴즈';
       document.getElementById('btnResetView').textContent = '시점 초기화';
       document.getElementById('completeBanner').textContent = '✨ 모두 정답! 바닥 사진이 사라지고 전체 방이 공개되었습니다!';
@@ -105,30 +106,80 @@
     const totalQuestions = questions.length || 10;
     const solved = new Set();
 
-    const renderer = new THREE.WebGLRenderer({ antialias: false });
+    const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     document.body.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#ebe5d8');
+    scene.background = new THREE.Color('#f5f2eb');
 
     const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
     scene.add(new THREE.AmbientLight(0xffffff, 1.0));
 
-    // 房間底圖
+    // 1. 房間底圖（去除外圍白邊）
     const roomGroup = new THREE.Group();
     const loader = new THREE.TextureLoader();
     const roomPlane = new THREE.Mesh(
       new THREE.PlaneGeometry(12, 8),
-      new THREE.MeshBasicMaterial({ color: 0xf4efe4 })
+      new THREE.MeshBasicMaterial({ color: 0xf5f2eb, transparent: true, alphaTest: 0.05 })
     );
-    loader.load(ROOM_TEXTURE_URL, (tex) => {
+
+    function removeOuterWhiteBorder(img) {
+      const c = document.createElement('canvas');
+      c.width = img.naturalWidth || img.width;
+      c.height = img.naturalHeight || img.height;
+      const rctx = c.getContext('2d');
+      rctx.drawImage(img, 0, 0);
+      const imgData = rctx.getImageData(0, 0, c.width, c.height);
+      const d = imgData.data;
+      const w = c.width, h = c.height;
+
+      // Flood-fill 從四邊出發的近白背景，保留內部物體的白色
+      const visited = new Uint8Array(w * h);
+      const queue = new Int32Array(w * h);
+      let head = 0, tail = 0;
+
+      const isNearWhite = (idx) => d[idx] >= 244 && d[idx + 1] >= 242 && d[idx + 2] >= 235;
+      const pushIfEdge = (x, y) => {
+        const p = y * w + x;
+        if (visited[p]) return;
+        const idx = p * 4;
+        if (isNearWhite(idx)) {
+          visited[p] = 1;
+          queue[tail++] = p;
+        }
+      };
+
+      for (let x = 0; x < w; x++) { pushIfEdge(x, 0); pushIfEdge(x, h - 1); }
+      for (let y = 0; y < h; y++) { pushIfEdge(0, y); pushIfEdge(w - 1, y); }
+
+      while (head < tail) {
+        const p = queue[head++];
+        const x = p % w;
+        const y = (p - x) / w;
+        if (x > 0) pushIfEdge(x - 1, y);
+        if (x < w - 1) pushIfEdge(x + 1, y);
+        if (y > 0) pushIfEdge(x, y - 1);
+        if (y < h - 1) pushIfEdge(x, y + 1);
+      }
+
+      for (let p = 0; p < w * h; p++) {
+        if (visited[p]) d[p * 4 + 3] = 0;
+      }
+      rctx.putImageData(imgData, 0, 0);
+
+      const tex = new THREE.CanvasTexture(c);
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.magFilter = THREE.NearestFilter;
       tex.minFilter = THREE.NearestFilter;
-      roomPlane.material.map = tex;
+      return tex;
+    }
+
+    loader.load(ROOM_TEXTURE_URL, (tex) => {
+      const cleanedTex = tex.image ? removeOuterWhiteBorder(tex.image) : tex;
+      roomPlane.material.map = cleanedTex;
       roomPlane.material.color.setHex(0xffffff);
       roomPlane.material.needsUpdate = true;
     });
@@ -141,7 +192,7 @@
     roomGroup.add(backPlate);
     scene.add(roomGroup);
 
-    // 1. 地板可走動多邊形（貼合等角房間木地板輪廓，避免踩出外框或進家具）
+    // 2. 地板可走動多邊形
     const FLOOR_POLYGON = [
       { x: -1.85, y: -2.45 },
       { x: -0.75, y: -1.85 },
@@ -189,7 +240,6 @@
       pos.y = best.y;
     }
 
-    // 可切換顯示的地板邊界線
     const floorPts = [...FLOOR_POLYGON, FLOOR_POLYGON[0]].map(p => new THREE.Vector3(p.x, p.y, 0.06));
     const floorLine = new THREE.Line(
       new THREE.BufferGeometry().setFromPoints(floorPts),
@@ -205,18 +255,18 @@
       floorLine.material.opacity = showFloorBounds ? 0.9 : 0.0;
     };
 
-    // 2. 散落在地板上的 10 張照片題目卡（無空白圖，每張都有相紙邊框＋像素縮圖＋微旋轉）
+    // 3. 散落在地板上的 10 張照片（75% 大小、允許疊圖、明確 z 層級）
     const PHOTO_SPOTS = [
-      { x: -1.35, y: -2.55, rot: -0.14, tint: '#e9d8a6', accent: '#9b2226' },
-      { x: -0.55, y: -2.15, rot:  0.11, tint: '#f4e1d2', accent: '#3d5a80' },
-      { x: -0.10, y: -2.65, rot: -0.08, tint: '#d8f3dc', accent: '#2d6a4f' },
-      { x: -0.45, y: -1.55, rot:  0.16, tint: '#fde2e4', accent: '#b56576' },
-      { x:  0.35, y: -1.45, rot: -0.12, tint: '#fff1d0', accent: '#bc6c25' },
-      { x:  0.85, y: -2.10, rot:  0.09, tint: '#e2ece9', accent: '#2a9d8f' },
-      { x:  1.45, y: -1.05, rot: -0.17, tint: '#fae1dd', accent: '#c9184a' },
-      { x:  1.85, y: -1.85, rot:  0.13, tint: '#edf2fb', accent: '#3a5a40' },
-      { x:  2.45, y: -0.95, rot: -0.07, tint: '#fefae0', accent: '#606c38' },
-      { x:  2.85, y: -1.65, rot:  0.15, tint: '#f0efeb', accent: '#5c4d7d' }
+      { x: -1.25, y: -2.50, rot: -0.14, tint: '#e9d8a6', accent: '#9b2226' },
+      { x: -0.82, y: -2.28, rot:  0.11, tint: '#f4e1d2', accent: '#3d5a80' },
+      { x: -0.22, y: -2.58, rot: -0.08, tint: '#d8f3dc', accent: '#2d6a4f' },
+      { x: -0.35, y: -1.72, rot:  0.16, tint: '#fde2e4', accent: '#b56576' },
+      { x:  0.22, y: -1.58, rot: -0.12, tint: '#fff1d0', accent: '#bc6c25' },
+      { x:  0.72, y: -2.18, rot:  0.09, tint: '#e2ece9', accent: '#2a9d8f' },
+      { x:  1.28, y: -1.25, rot: -0.17, tint: '#fae1dd', accent: '#c9184a' },
+      { x:  1.65, y: -1.92, rot:  0.13, tint: '#edf2fb', accent: '#3a5a40' },
+      { x:  2.28, y: -1.18, rot: -0.07, tint: '#fefae0', accent: '#606c38' },
+      { x:  2.65, y: -1.68, rot:  0.15, tint: '#f0efeb', accent: '#5c4d7d' }
     ];
 
     function makePhotoCardTexture(index, spot, titleText) {
@@ -225,8 +275,7 @@
       c.height = 120;
       const pctx = c.getContext('2d');
 
-      // 投影與相紙底框
-      pctx.fillStyle = 'rgba(0,0,0,0.22)';
+      pctx.fillStyle = 'rgba(0,0,0,0.24)';
       pctx.fillRect(10, 12, 144, 102);
       pctx.fillStyle = '#fffdf8';
       pctx.fillRect(4, 4, 144, 102);
@@ -234,7 +283,6 @@
       pctx.lineWidth = 3;
       pctx.strokeRect(4, 4, 144, 102);
 
-      // 照片內景（像素幾何插畫，絕不留白）
       pctx.fillStyle = spot.tint;
       pctx.fillRect(12, 12, 128, 68);
       pctx.fillStyle = spot.accent;
@@ -246,7 +294,6 @@
       pctx.fillStyle = '#2c241d';
       pctx.fillRect(12, 66, 128, 14);
 
-      // 底部編號條
       pctx.fillStyle = '#2c241d';
       pctx.font = '900 18px sans-serif';
       pctx.textAlign = 'center';
@@ -260,15 +307,24 @@
       return tex;
     }
 
+    const baseCardW = 0.92 * PHOTO_SCALE; // 0.69
+    const baseCardH = 0.69 * PHOTO_SCALE; // 0.5175
+    let topZCounter = 0.10;
+
     const photoCards = [];
     const fadingCards = [];
-    const interactables = PHOTO_SPOTS.map((spot, qIdx) => {
+
+    PHOTO_SPOTS.forEach((spot, qIdx) => {
+      const clampedSpot = { x: spot.x, y: spot.y };
+      clampToFloorPolygon(clampedSpot);
+
       const qData = questions[qIdx];
       const label = qData?.itemName || (isKo ? `기억 ${qIdx + 1}` : `線索 ${qIdx + 1}`);
       const mat = new THREE.MeshBasicMaterial({
         map: makePhotoCardTexture(qIdx, spot, label),
         transparent: true,
-        opacity: 1
+        opacity: 1,
+        depthWrite: false
       });
 
       if (qData?.imageUrl) {
@@ -281,21 +337,28 @@
         });
       }
 
-      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 0.69), mat);
-      mesh.position.set(spot.x, spot.y, 0.09);
+      topZCounter += 0.015;
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(baseCardW, baseCardH), mat);
+      mesh.position.set(clampedSpot.x, clampedSpot.y, topZCounter);
       mesh.rotation.z = spot.rot;
+      mesh.renderOrder = qIdx + 1;
       mesh.userData = { qIdx, label };
       roomGroup.add(mesh);
       photoCards.push(mesh);
-      return mesh;
     });
 
-    // 3. 選定角色建立
+    function bringCardToTop(card) {
+      topZCounter += 0.015;
+      card.position.z = topZCounter;
+      card.renderOrder = Math.round(topZCounter * 1000);
+    }
+
+    // 4. 選定角色建立
     const PALETTE = { '.': null, 'k': '#1a1622', 'w': '#ffffff', 's': '#ffdfc4', 'b': '#2b2638', 'g': '#f6c959', 'r': '#e6485c', 'p': '#f48fb1', 'm': '#7ee0c6', 'c': '#6d4c41', 'u': '#5c9ce6', 'y': '#fef08a', 'a': '#9ca3af' };
     const avatarPool = window.AVATAR_POOL || [];
     const chosenAvatar = avatarPool.find(a => String(a.id) === String(avatarIdParam)) || avatarPool[Number(avatarIdParam)] || avatarPool[0] || null;
 
-    function createSpriteMesh(avatar, size = 0.78) {
+    function createSpriteMesh(avatar, size = 0.72) {
       if (!avatar?.sprite) {
         return new THREE.Mesh(new THREE.CircleGeometry(size * 0.25, 16), new THREE.MeshBasicMaterial({ color: 0xe6485c }));
       }
@@ -314,22 +377,23 @@
       atex.colorSpace = THREE.SRGBColorSpace;
       atex.magFilter = THREE.NearestFilter;
       atex.minFilter = THREE.NearestFilter;
-      return new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshBasicMaterial({ map: atex, transparent: true }));
+      return new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshBasicMaterial({ map: atex, transparent: true, depthWrite: false }));
     }
 
-    const player = createSpriteMesh(chosenAvatar, 0.78);
-    player.position.set(0.35, -2.05, 0.16);
+    const player = createSpriteMesh(chosenAvatar, 0.72);
+    player.position.set(0.35, -2.05, 0.35);
+    player.renderOrder = 999;
     roomGroup.add(player);
 
-    // 點擊目標旗標（僅在 click 後出現，走到就消失）
     const targetMarker = new THREE.Mesh(
-      new THREE.RingGeometry(0.11, 0.18, 16),
-      new THREE.MeshBasicMaterial({ color: 0xf6c959, transparent: true, opacity: 0.85 })
+      new THREE.RingGeometry(0.09, 0.15, 16),
+      new THREE.MeshBasicMaterial({ color: 0xf6c959, transparent: true, opacity: 0.85, depthWrite: false })
     );
     targetMarker.visible = false;
+    targetMarker.renderOrder = 990;
     roomGroup.add(targetMarker);
 
-    // 4. 控制：只有 Click 才移動（不跟隨 hover）
+    // 5. 控制：只有 Click 才移動；重疊照片只開最上面那張
     const keys = {};
     let nearestHotspot = null;
     let camYaw = 0;
@@ -378,27 +442,29 @@
       pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
 
-      // 先檢查是否點到未解題的照片卡
+      // 依 z 層級由大到小排序，只取最上面那張未解題的照片
       const cardHits = raycaster.intersectObjects(photoCards, false)
-        .filter(h => h.object.visible && !solved.has(h.object.userData.qIdx));
+        .filter(h => h.object.visible && !solved.has(h.object.userData.qIdx))
+        .sort((a, b) => b.object.position.z - a.object.position.z);
+
       if (cardHits.length > 0) {
-        const card = cardHits[0].object;
-        const dest = { x: card.position.x, y: card.position.y };
+        const topCard = cardHits[0].object;
+        bringCardToTop(topCard);
+        const dest = { x: topCard.position.x, y: topCard.position.y };
         clampToFloorPolygon(dest);
         moveTarget = dest;
-        pendingQuizIdx = card.userData.qIdx;
-        targetMarker.position.set(dest.x, dest.y, 0.12);
+        pendingQuizIdx = topCard.userData.qIdx;
+        targetMarker.position.set(dest.x, dest.y, topCard.position.z + 0.01);
         targetMarker.visible = true;
         return;
       }
 
-      // 否則投影到地板並限制在地板多邊形內
       if (raycaster.ray.intersectPlane(floorPlane, hitPoint)) {
         const dest = { x: hitPoint.x, y: hitPoint.y };
         clampToFloorPolygon(dest);
         moveTarget = dest;
         pendingQuizIdx = null;
-        targetMarker.position.set(dest.x, dest.y, 0.12);
+        targetMarker.position.set(dest.x, dest.y, 0.25);
         targetMarker.visible = true;
       }
     });
@@ -453,7 +519,6 @@
     function animate() {
       requestAnimationFrame(animate);
 
-      // 答對後平滑淡出照片卡
       for (let i = fadingCards.length - 1; i >= 0; i--) {
         const item = fadingCards[i];
         item.mesh.material.opacity = Math.max(0, item.mesh.material.opacity - 0.06);
@@ -473,7 +538,7 @@
 
         let moving = false;
         let moveDirX = 0;
-        const speed = 0.045; // 穩定的步行速度
+        const speed = 0.045;
 
         if (kx || ky) {
           moveTarget = null;
@@ -511,7 +576,7 @@
 
         if (moving) {
           walkPhase += 0.2;
-          player.position.z = 0.16 + Math.abs(Math.sin(walkPhase)) * 0.03;
+          player.position.z = topZCounter + 0.05 + Math.abs(Math.sin(walkPhase)) * 0.03;
           if (moveDirX < -0.05) player.scale.x = -Math.abs(player.scale.x);
           if (moveDirX >  0.05) player.scale.x =  Math.abs(player.scale.x);
           if (!isDragging) {
@@ -520,7 +585,7 @@
           }
         } else {
           walkPhase = 0;
-          player.position.z = 0.16;
+          player.position.z = topZCounter + 0.05;
         }
       }
 
@@ -529,12 +594,15 @@
       camera.lookAt(player.position.x * 0.18, player.position.y * 0.18, 0);
 
       nearestHotspot = null;
-      let minD = 1.05;
-      photoCards.forEach((card, idx) => {
-        if (!card.visible || solved.has(idx)) return;
-        const d = Math.hypot(card.position.x - player.position.x, card.position.y - player.position.y);
-        if (d < minD) { minD = d; nearestHotspot = card; }
-      });
+      let minD = 0.9;
+      photoCards
+        .filter(card => card.visible && !solved.has(card.userData.qIdx))
+        .sort((a, b) => b.position.z - a.position.z)
+        .forEach(card => {
+          if (nearestHotspot) return;
+          const d = Math.hypot(card.position.x - player.position.x, card.position.y - player.position.y);
+          if (d < minD) nearestHotspot = card;
+        });
 
       const prompt = document.getElementById('prompt');
       prompt.classList.toggle('hidden', !nearestHotspot || modalOpen());

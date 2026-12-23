@@ -73,6 +73,18 @@
     const MAX_CAM_YAW = 0.55;
     const PHOTO_SCALE = 0.75; // 縮小成原本的 75%
 
+    // 四款 3D 化身檔案（依序：李偶然 / 崔仁涉 / 菲利浦 / 小彼得）
+    const AVATAR_3D_MAP = {
+      '0': './img/avatar_wooyeon.png',
+      '1': './img/avatar_inseop.png',
+      '2': './img/avatar_philip.png',
+      '3': './img/avatar_peter.png',
+      wooyeon: './img/avatar_wooyeon.png',
+      inseop: './img/avatar_inseop.png',
+      philip: './img/avatar_philip.png',
+      peter: './img/avatar_peter.png'
+    };
+
     const params = new URLSearchParams(window.location.search);
     const lang = params.get('lang') || (() => {
       try { return localStorage.getItem('pixel_gallery_lang') || 'zh'; } catch (e) { return 'zh'; }
@@ -106,7 +118,7 @@
     const totalQuestions = questions.length || 10;
     const solved = new Set();
 
-    const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true });
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -136,7 +148,6 @@
       const d = imgData.data;
       const w = c.width, h = c.height;
 
-      // Flood-fill 從四邊出發的近白背景，保留內部物體的白色
       const visited = new Uint8Array(w * h);
       const queue = new Int32Array(w * h);
       let head = 0, tail = 0;
@@ -255,7 +266,7 @@
       floorLine.material.opacity = showFloorBounds ? 0.9 : 0.0;
     };
 
-    // 3. 散落在地板上的 10 張照片（75% 大小、允許疊圖、明確 z 層級）
+    // 3. 散落在地板上的 10 張照片
     const PHOTO_SPOTS = [
       { x: -1.25, y: -2.50, rot: -0.14, tint: '#e9d8a6', accent: '#9b2226' },
       { x: -0.82, y: -2.28, rot:  0.11, tint: '#f4e1d2', accent: '#3d5a80' },
@@ -307,8 +318,8 @@
       return tex;
     }
 
-    const baseCardW = 0.92 * PHOTO_SCALE; // 0.69
-    const baseCardH = 0.69 * PHOTO_SCALE; // 0.5175
+    const baseCardW = 0.92 * PHOTO_SCALE;
+    const baseCardH = 0.69 * PHOTO_SCALE;
     let topZCounter = 0.10;
 
     const photoCards = [];
@@ -353,34 +364,59 @@
       card.renderOrder = Math.round(topZCounter * 1000);
     }
 
-    // 4. 選定角色建立
-    const PALETTE = { '.': null, 'k': '#1a1622', 'w': '#ffffff', 's': '#ffdfc4', 'b': '#2b2638', 'g': '#f6c959', 'r': '#e6485c', 'p': '#f48fb1', 'm': '#7ee0c6', 'c': '#6d4c41', 'u': '#5c9ce6', 'y': '#fef08a', 'a': '#9ca3af' };
-    const avatarPool = window.AVATAR_POOL || [];
-    const chosenAvatar = avatarPool.find(a => String(a.id) === String(avatarIdParam)) || avatarPool[Number(avatarIdParam)] || avatarPool[0] || null;
+    // 4. 選定角色建立（改用 3D 化身 PNG + 地板接觸陰影）
+    function createAvatar3DGroup(avatarKey, size = 0.86) {
+      const group = new THREE.Group();
+      const url = AVATAR_3D_MAP[String(avatarKey)] || AVATAR_3D_MAP['1'];
 
-    function createSpriteMesh(avatar, size = 0.72) {
-      if (!avatar?.sprite) {
-        return new THREE.Mesh(new THREE.CircleGeometry(size * 0.25, 16), new THREE.MeshBasicMaterial({ color: 0xe6485c }));
-      }
-      const rows = avatar.sprite.length;
-      const cols = avatar.sprite[0].length;
-      const ac = document.createElement('canvas');
-      ac.width = cols; ac.height = rows;
-      const actx = ac.getContext('2d');
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          const color = PALETTE[avatar.sprite[r][c]];
-          if (color) { actx.fillStyle = color; actx.fillRect(c, r, 1, 1); }
-        }
-      }
-      const atex = new THREE.CanvasTexture(ac);
-      atex.colorSpace = THREE.SRGBColorSpace;
-      atex.magFilter = THREE.NearestFilter;
-      atex.minFilter = THREE.NearestFilter;
-      return new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshBasicMaterial({ map: atex, transparent: true, depthWrite: false }));
+      const tex = loader.load(url);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.minFilter = THREE.LinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+
+      const avatarMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(size, size),
+        new THREE.MeshBasicMaterial({
+          map: tex,
+          transparent: true,
+          alphaTest: 0.08,
+          depthWrite: false
+        })
+      );
+      avatarMesh.position.set(0, size * 0.36, 0.04);
+      avatarMesh.name = 'avatarMesh';
+      group.add(avatarMesh);
+
+      // 地板柔和陰影，強化 3D 融入感
+      const shadowCanvas = document.createElement('canvas');
+      shadowCanvas.width = 64;
+      shadowCanvas.height = 64;
+      const sctx = shadowCanvas.getContext('2d');
+      const grad = sctx.createRadialGradient(32, 32, 4, 32, 32, 28);
+      grad.addColorStop(0, 'rgba(24, 18, 14, 0.42)');
+      grad.addColorStop(1, 'rgba(24, 18, 14, 0)');
+      sctx.fillStyle = grad;
+      sctx.fillRect(0, 0, 64, 64);
+      const shadowTex = new THREE.CanvasTexture(shadowCanvas);
+      shadowTex.colorSpace = THREE.SRGBColorSpace;
+
+      const shadowMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(size * 0.62, size * 0.24),
+        new THREE.MeshBasicMaterial({
+          map: shadowTex,
+          transparent: true,
+          depthWrite: false
+        })
+      );
+      shadowMesh.position.set(0, -size * 0.14, 0.01);
+      shadowMesh.name = 'shadowMesh';
+      group.add(shadowMesh);
+
+      return group;
     }
 
-    const player = createSpriteMesh(chosenAvatar, 0.72);
+    const player = createAvatar3DGroup(avatarIdParam, 0.86);
+    const playerAvatarMesh = player.getObjectByName('avatarMesh');
     player.position.set(0.35, -2.05, 0.35);
     player.renderOrder = 999;
     roomGroup.add(player);
@@ -442,7 +478,6 @@
       pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
 
-      // 依 z 層級由大到小排序，只取最上面那張未解題的照片
       const cardHits = raycaster.intersectObjects(photoCards, false)
         .filter(h => h.object.visible && !solved.has(h.object.userData.qIdx))
         .sort((a, b) => b.object.position.z - a.object.position.z);
@@ -576,9 +611,13 @@
 
         if (moving) {
           walkPhase += 0.2;
-          player.position.z = topZCounter + 0.05 + Math.abs(Math.sin(walkPhase)) * 0.03;
-          if (moveDirX < -0.05) player.scale.x = -Math.abs(player.scale.x);
-          if (moveDirX >  0.05) player.scale.x =  Math.abs(player.scale.x);
+          const hop = Math.abs(Math.sin(walkPhase)) * 0.045;
+          player.position.z = topZCounter + 0.05;
+          if (playerAvatarMesh) {
+            playerAvatarMesh.position.y = 0.31 + hop;
+            if (moveDirX < -0.05) playerAvatarMesh.scale.x = -Math.abs(playerAvatarMesh.scale.x);
+            if (moveDirX >  0.05) playerAvatarMesh.scale.x =  Math.abs(playerAvatarMesh.scale.x);
+          }
           if (!isDragging) {
             const targetYaw = Math.max(-MAX_CAM_YAW, Math.min(MAX_CAM_YAW, moveDirX * 0.35));
             camYaw += (targetYaw - camYaw) * 0.04;
@@ -586,6 +625,7 @@
         } else {
           walkPhase = 0;
           player.position.z = topZCounter + 0.05;
+          if (playerAvatarMesh) playerAvatarMesh.position.y = 0.31;
         }
       }
 

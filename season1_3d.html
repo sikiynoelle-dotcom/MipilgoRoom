@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>第一季 3D 房間 — 消圖解鎖與滑鼠跟隨版</title>
+  <title>第一季 3D 房間 — 地板點擊走動與散落照片版</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
   <style>
@@ -22,12 +22,11 @@
     <div class="hud-card flex flex-wrap items-center gap-2.5">
       <a id="btnLobby" href="./index.html" class="px-2.5 py-1 rounded bg-[#52796f] text-white font-bold text-xs">🏠 大廳</a>
       <a id="btn2d" href="./LoveHistoryCausedbyWillful%20Negligence.html" class="px-2.5 py-1 rounded bg-[#3a334e] text-white font-bold text-xs">2D 展間</a>
-      <button id="btnToggleHitboxes" class="px-2.5 py-1 rounded bg-[#8c6d46] text-white font-bold text-xs">熱區框：關</button>
-      <button id="btnToggleFollow" class="px-2.5 py-1 rounded bg-[#6d597a] text-white font-bold text-xs">滑鼠跟隨：開</button>
+      <button id="btnToggleHitboxes" class="px-2.5 py-1 rounded bg-[#8c6d46] text-white font-bold text-xs">地板邊界：關</button>
       <button id="btnResetView" class="px-2.5 py-1 rounded bg-[#496a81] text-white font-bold text-xs">重置視角</button>
       <div>
         <div id="uiTitle" class="font-black text-[#f6c959]">SEASON 01 ‧ 3D 貼圖房間</div>
-        <div id="uiHint" class="text-[11px] text-[#cbbba0]">滑鼠移動帶角色走動｜WASD 微調｜右鍵或拖曳轉視角｜點擊家具答題</div>
+        <div id="uiHint" class="text-[11px] text-[#cbbba0]">點擊地板走動｜點擊照片答題｜WASD 微調｜拖曳轉視角</div>
       </div>
     </div>
     <div class="hud-card text-center min-w-[96px]">
@@ -37,7 +36,7 @@
   </div>
 
   <div id="completeBanner" class="hidden hud-card bg-[#1b4332]/95 border-[#80cbc4] text-[#d8f3dc] font-black text-sm px-5 py-2 shadow-xl">
-    ✨ 全部答對！題圖已全數清除，現在可欣賞完整房間！
+    ✨ 全部答對！地板照片已全數清除，現在可欣賞完整房間！
   </div>
 
   <div id="prompt" class="hidden">
@@ -71,7 +70,7 @@
     import * as THREE from 'three';
 
     const ROOM_TEXTURE_URL = './img/season1_room.jpeg';
-    const MAX_CAM_YAW = 0.65;
+    const MAX_CAM_YAW = 0.55;
 
     const params = new URLSearchParams(window.location.search);
     const lang = params.get('lang') || (() => {
@@ -88,10 +87,10 @@
     if (isKo) {
       document.documentElement.lang = 'ko';
       document.getElementById('uiTitle').textContent = `SEASON 01 ‧ 3D 텍스처 방 (${playerName})`;
-      document.getElementById('uiHint').textContent = '마우스를 따라 캐릭터 이동 | WASD 미세조정 | 드래그 시점 | 가구 클릭';
+      document.getElementById('uiHint').textContent = '바닥 클릭 이동 | 사진 클릭 퀴즈 | WASD 미세조정 | 드래그 시점';
       document.getElementById('uiProgLabel').textContent = '해결한 퀴즈';
       document.getElementById('btnResetView').textContent = '시점 초기화';
-      document.getElementById('completeBanner').textContent = '✨ 모두 정답! 퀴즈 카드가 사라지고 전체 방이 공개되었습니다!';
+      document.getElementById('completeBanner').textContent = '✨ 모두 정답! 바닥 사진이 사라지고 전체 방이 공개되었습니다!';
     } else {
       document.getElementById('uiTitle').textContent = `SEASON 01 ‧ 3D 貼圖房間（${playerName}）`;
     }
@@ -142,35 +141,118 @@
     roomGroup.add(backPlate);
     scene.add(roomGroup);
 
-    // 10 個熱區與「可消失的題目圖片/徽章」
-    const HOTSPOT_DEFS = [
-      { x: -3.20, y: -1.45, w: 1.9, h: 1.2, label: '格紋床鋪' },
-      { x: -3.75, y: -0.55, w: 1.2, h: 0.8, label: '枕頭區' },
-      { x: -1.95, y: -2.55, w: 0.8, h: 0.8, label: '床邊小盆栽' },
-      { x: -1.80, y: -0.30, w: 1.7, h: 1.2, label: '書桌與螢幕' },
-      { x: -2.25, y:  1.15, w: 1.8, h: 1.1, label: '軟木照片板' },
-      { x: -1.05, y:  1.75, w: 0.9, h: 0.9, label: '牆面圓鐘' },
-      { x: -0.45, y:  0.15, w: 1.4, h: 1.9, label: '冰箱與微波爐' },
-      { x:  1.05, y:  0.20, w: 1.3, h: 1.3, label: '淺木色矮櫃' },
-      { x:  1.50, y:  1.85, w: 1.0, h: 0.9, label: '藍蓮花框畫' },
-      { x:  2.35, y: -0.30, w: 1.6, h: 1.4, label: '流理台與瀝水架' }
+    // 1. 地板可走動多邊形（貼合等角房間木地板輪廓，避免踩出外框或進家具）
+    const FLOOR_POLYGON = [
+      { x: -1.85, y: -2.45 },
+      { x: -0.75, y: -1.85 },
+      { x:  0.10, y: -1.10 },
+      { x:  1.95, y: -0.15 },
+      { x:  3.55, y: -1.15 },
+      { x:  2.75, y: -2.10 },
+      { x:  1.35, y: -2.75 },
+      { x:  0.65, y: -2.45 },
+      { x:  0.15, y: -2.85 },
+      { x: -0.95, y: -3.25 }
     ];
 
-    function makeCardTexture(text) {
+    function pointInPolygon(x, y, poly) {
+      let inside = false;
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const xi = poly[i].x, yi = poly[i].y;
+        const xj = poly[j].x, yj = poly[j].y;
+        const intersect = ((yi > y) !== (yj > y)) &&
+          (x < ((xj - xi) * (y - yi)) / ((yj - yi) || 1e-6) + xi);
+        if (intersect) inside = !inside;
+      }
+      return inside;
+    }
+
+    function closestPointOnSegment(px, py, ax, ay, bx, by) {
+      const abx = bx - ax, aby = by - ay;
+      const lenSq = abx * abx + aby * aby || 1e-6;
+      const t = Math.max(0, Math.min(1, ((px - ax) * abx + (py - ay) * aby) / lenSq));
+      return { x: ax + abx * t, y: ay + aby * t };
+    }
+
+    function clampToFloorPolygon(pos) {
+      if (pointInPolygon(pos.x, pos.y, FLOOR_POLYGON)) return;
+      let best = FLOOR_POLYGON[0];
+      let bestDist = Infinity;
+      for (let i = 0; i < FLOOR_POLYGON.length; i++) {
+        const a = FLOOR_POLYGON[i];
+        const b = FLOOR_POLYGON[(i + 1) % FLOOR_POLYGON.length];
+        const cp = closestPointOnSegment(pos.x, pos.y, a.x, a.y, b.x, b.y);
+        const d = Math.hypot(pos.x - cp.x, pos.y - cp.y);
+        if (d < bestDist) { bestDist = d; best = cp; }
+      }
+      pos.x = best.x;
+      pos.y = best.y;
+    }
+
+    // 可切換顯示的地板邊界線
+    const floorPts = [...FLOOR_POLYGON, FLOOR_POLYGON[0]].map(p => new THREE.Vector3(p.x, p.y, 0.06));
+    const floorLine = new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(floorPts),
+      new THREE.LineBasicMaterial({ color: 0xe6485c, transparent: true, opacity: 0.0 })
+    );
+    roomGroup.add(floorLine);
+
+    let showFloorBounds = false;
+    const btnHit = document.getElementById('btnToggleHitboxes');
+    btnHit.onclick = () => {
+      showFloorBounds = !showFloorBounds;
+      btnHit.textContent = showFloorBounds ? (isKo ? '바닥 경계: 켜짐' : '地板邊界：開') : (isKo ? '바닥 경계: 꺼짐' : '地板邊界：關');
+      floorLine.material.opacity = showFloorBounds ? 0.9 : 0.0;
+    };
+
+    // 2. 散落在地板上的 10 張照片題目卡（無空白圖，每張都有相紙邊框＋像素縮圖＋微旋轉）
+    const PHOTO_SPOTS = [
+      { x: -1.35, y: -2.55, rot: -0.14, tint: '#e9d8a6', accent: '#9b2226' },
+      { x: -0.55, y: -2.15, rot:  0.11, tint: '#f4e1d2', accent: '#3d5a80' },
+      { x: -0.10, y: -2.65, rot: -0.08, tint: '#d8f3dc', accent: '#2d6a4f' },
+      { x: -0.45, y: -1.55, rot:  0.16, tint: '#fde2e4', accent: '#b56576' },
+      { x:  0.35, y: -1.45, rot: -0.12, tint: '#fff1d0', accent: '#bc6c25' },
+      { x:  0.85, y: -2.10, rot:  0.09, tint: '#e2ece9', accent: '#2a9d8f' },
+      { x:  1.45, y: -1.05, rot: -0.17, tint: '#fae1dd', accent: '#c9184a' },
+      { x:  1.85, y: -1.85, rot:  0.13, tint: '#edf2fb', accent: '#3a5a40' },
+      { x:  2.45, y: -0.95, rot: -0.07, tint: '#fefae0', accent: '#606c38' },
+      { x:  2.85, y: -1.65, rot:  0.15, tint: '#f0efeb', accent: '#5c4d7d' }
+    ];
+
+    function makePhotoCardTexture(index, spot, titleText) {
       const c = document.createElement('canvas');
       c.width = 160;
-      c.height = 104;
-      const bctx = c.getContext('2d');
-      bctx.fillStyle = '#fdf8ee';
-      bctx.fillRect(0, 0, 160, 104);
-      bctx.strokeStyle = '#a47148';
-      bctx.lineWidth = 8;
-      bctx.strokeRect(4, 4, 152, 96);
-      bctx.fillStyle = '#2c241d';
-      bctx.font = '900 38px sans-serif';
-      bctx.textAlign = 'center';
-      bctx.textBaseline = 'middle';
-      bctx.fillText(text, 80, 54);
+      c.height = 120;
+      const pctx = c.getContext('2d');
+
+      // 投影與相紙底框
+      pctx.fillStyle = 'rgba(0,0,0,0.22)';
+      pctx.fillRect(10, 12, 144, 102);
+      pctx.fillStyle = '#fffdf8';
+      pctx.fillRect(4, 4, 144, 102);
+      pctx.strokeStyle = '#6c584c';
+      pctx.lineWidth = 3;
+      pctx.strokeRect(4, 4, 144, 102);
+
+      // 照片內景（像素幾何插畫，絕不留白）
+      pctx.fillStyle = spot.tint;
+      pctx.fillRect(12, 12, 128, 68);
+      pctx.fillStyle = spot.accent;
+      pctx.fillRect(22, 24, 36, 36);
+      pctx.fillStyle = '#f6c959';
+      pctx.beginPath();
+      pctx.arc(108, 40, 16, 0, Math.PI * 2);
+      pctx.fill();
+      pctx.fillStyle = '#2c241d';
+      pctx.fillRect(12, 66, 128, 14);
+
+      // 底部編號條
+      pctx.fillStyle = '#2c241d';
+      pctx.font = '900 18px sans-serif';
+      pctx.textAlign = 'center';
+      pctx.textBaseline = 'middle';
+      pctx.fillText(`Q${index + 1} · ${titleText.slice(0, 5)}`, 76, 93);
+
       const tex = new THREE.CanvasTexture(c);
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.magFilter = THREE.NearestFilter;
@@ -178,62 +260,49 @@
       return tex;
     }
 
-    const cardOverlays = [];
+    const photoCards = [];
     const fadingCards = [];
-    const interactables = HOTSPOT_DEFS.map((h, qIdx) => {
-      const hitMesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(h.w, h.h),
-        new THREE.MeshBasicMaterial({ color: 0xf6c959, transparent: true, opacity: 0.0, wireframe: true })
-      );
-      hitMesh.position.set(h.x, h.y, 0.08);
-      hitMesh.userData = { qIdx, label: h.label };
-      roomGroup.add(hitMesh);
-
+    const interactables = PHOTO_SPOTS.map((spot, qIdx) => {
       const qData = questions[qIdx];
-      const cardMat = new THREE.MeshBasicMaterial({
-        map: makeCardTexture(`Q${qIdx + 1}`),
+      const label = qData?.itemName || (isKo ? `기억 ${qIdx + 1}` : `線索 ${qIdx + 1}`);
+      const mat = new THREE.MeshBasicMaterial({
+        map: makePhotoCardTexture(qIdx, spot, label),
         transparent: true,
         opacity: 1
       });
+
       if (qData?.imageUrl) {
         loader.load(qData.imageUrl, (tex) => {
           tex.colorSpace = THREE.SRGBColorSpace;
-          cardMat.map = tex;
-          cardMat.needsUpdate = true;
+          tex.magFilter = THREE.NearestFilter;
+          tex.minFilter = THREE.NearestFilter;
+          mat.map = tex;
+          mat.needsUpdate = true;
         });
       }
 
-      const cardMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.65), cardMat);
-      cardMesh.position.set(h.x, h.y + h.h * 0.25, 0.12);
-      cardMesh.userData = { qIdx, label: h.label };
-      roomGroup.add(cardMesh);
-      cardOverlays.push(cardMesh);
-
-      return hitMesh;
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 0.69), mat);
+      mesh.position.set(spot.x, spot.y, 0.09);
+      mesh.rotation.z = spot.rot;
+      mesh.userData = { qIdx, label };
+      roomGroup.add(mesh);
+      photoCards.push(mesh);
+      return mesh;
     });
 
-    let showHitboxes = false;
-    const btnHit = document.getElementById('btnToggleHitboxes');
-    btnHit.onclick = () => {
-      showHitboxes = !showHitboxes;
-      btnHit.textContent = showHitboxes ? (isKo ? '히트박스: 켜짐' : '熱區框：開') : (isKo ? '히트박스: 꺼짐' : '熱區框：關');
-      interactables.forEach(m => { m.material.opacity = showHitboxes ? 0.85 : 0.0; });
-    };
-
-    // 選定角色建立（支援字串或數字 avatarId）
+    // 3. 選定角色建立
     const PALETTE = { '.': null, 'k': '#1a1622', 'w': '#ffffff', 's': '#ffdfc4', 'b': '#2b2638', 'g': '#f6c959', 'r': '#e6485c', 'p': '#f48fb1', 'm': '#7ee0c6', 'c': '#6d4c41', 'u': '#5c9ce6', 'y': '#fef08a', 'a': '#9ca3af' };
     const avatarPool = window.AVATAR_POOL || [];
     const chosenAvatar = avatarPool.find(a => String(a.id) === String(avatarIdParam)) || avatarPool[Number(avatarIdParam)] || avatarPool[0] || null;
 
-    function createSpriteMesh(avatar, size = 0.85, fallbackColor = 0xe6485c) {
+    function createSpriteMesh(avatar, size = 0.78) {
       if (!avatar?.sprite) {
-        return new THREE.Mesh(new THREE.CircleGeometry(size * 0.28, 16), new THREE.MeshBasicMaterial({ color: fallbackColor }));
+        return new THREE.Mesh(new THREE.CircleGeometry(size * 0.25, 16), new THREE.MeshBasicMaterial({ color: 0xe6485c }));
       }
       const rows = avatar.sprite.length;
       const cols = avatar.sprite[0].length;
       const ac = document.createElement('canvas');
-      ac.width = cols;
-      ac.height = rows;
+      ac.width = cols; ac.height = rows;
       const actx = ac.getContext('2d');
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
@@ -248,32 +317,25 @@
       return new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshBasicMaterial({ map: atex, transparent: true }));
     }
 
-    const player = createSpriteMesh(chosenAvatar, 0.85, 0xe6485c);
-    player.position.set(0.5, -1.2, 0.14);
+    const player = createSpriteMesh(chosenAvatar, 0.78);
+    player.position.set(0.35, -2.05, 0.16);
     roomGroup.add(player);
 
-    // 滑鼠跟隨開關與目標點
-    let cursorFollow = true;
-    const btnFollow = document.getElementById('btnToggleFollow');
-    btnFollow.onclick = () => {
-      cursorFollow = !cursorFollow;
-      btnFollow.textContent = cursorFollow ? (isKo ? '마우스 따라가기: 켜짐' : '滑鼠跟隨：開') : (isKo ? '마우스 따라가기: 꺼짐' : '滑鼠跟隨：關');
-    };
+    // 點擊目標旗標（僅在 click 後出現，走到就消失）
+    const targetMarker = new THREE.Mesh(
+      new THREE.RingGeometry(0.11, 0.18, 16),
+      new THREE.MeshBasicMaterial({ color: 0xf6c959, transparent: true, opacity: 0.85 })
+    );
+    targetMarker.visible = false;
+    roomGroup.add(targetMarker);
 
-    const followPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -0.14);
-    const followTarget = new THREE.Vector3(player.position.x, player.position.y, 0.14);
-    let hasCursorTarget = false;
-
-    function clampFloor(pos, radius = 0.25) {
-      pos.x = Math.max(-4.5 + radius, Math.min(4.2 - radius, pos.x));
-      pos.y = Math.max(-2.7 + radius, Math.min(1.6 - radius, pos.y));
-    }
-
-    // 控制與點擊
+    // 4. 控制：只有 Click 才移動（不跟隨 hover）
     const keys = {};
     let nearestHotspot = null;
     let camYaw = 0;
     let isDragging = false, lastX = 0, clickDown = { x: 0, y: 0 };
+    let moveTarget = null;
+    let pendingQuizIdx = null;
     let walkPhase = 0;
 
     function modalOpen() { return !document.getElementById('quizModal').classList.contains('hidden'); }
@@ -287,31 +349,23 @@
 
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
+    const floorPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -0.09);
     const hitPoint = new THREE.Vector3();
-    const clickTargets = [...interactables, ...cardOverlays];
 
     renderer.domElement.addEventListener('pointerdown', e => {
+      if (e.button !== 0 || modalOpen()) return;
       isDragging = true;
       lastX = e.clientX;
       clickDown = { x: e.clientX, y: e.clientY };
     });
 
     window.addEventListener('pointermove', e => {
-      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
-      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
-
-      if (cursorFollow && !modalOpen()) {
-        raycaster.setFromCamera(pointer, camera);
-        if (raycaster.ray.intersectPlane(followPlane, hitPoint)) {
-          followTarget.copy(hitPoint);
-          clampFloor(followTarget);
-          hasCursorTarget = true;
-        }
-      }
-
       if (!isDragging || modalOpen()) return;
-      camYaw = Math.max(-MAX_CAM_YAW, Math.min(MAX_CAM_YAW, camYaw - (e.clientX - lastX) * 0.0035));
+      const dx = e.clientX - lastX;
       lastX = e.clientX;
+      if (Math.hypot(e.clientX - clickDown.x, e.clientY - clickDown.y) > 6) {
+        camYaw = Math.max(-MAX_CAM_YAW, Math.min(MAX_CAM_YAW, camYaw - dx * 0.0035));
+      }
     });
 
     window.addEventListener('pointerup', e => {
@@ -319,11 +373,34 @@
       isDragging = false;
       if (!wasDragging || modalOpen()) return;
       if (Math.hypot(e.clientX - clickDown.x, e.clientY - clickDown.y) > 6) return;
+
       pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
       pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
-      const hits = raycaster.intersectObjects(clickTargets, false).filter(h => h.object.visible && !solved.has(h.object.userData.qIdx));
-      if (hits.length > 0) openQuiz(hits[0].object.userData.qIdx);
+
+      // 先檢查是否點到未解題的照片卡
+      const cardHits = raycaster.intersectObjects(photoCards, false)
+        .filter(h => h.object.visible && !solved.has(h.object.userData.qIdx));
+      if (cardHits.length > 0) {
+        const card = cardHits[0].object;
+        const dest = { x: card.position.x, y: card.position.y };
+        clampToFloorPolygon(dest);
+        moveTarget = dest;
+        pendingQuizIdx = card.userData.qIdx;
+        targetMarker.position.set(dest.x, dest.y, 0.12);
+        targetMarker.visible = true;
+        return;
+      }
+
+      // 否則投影到地板並限制在地板多邊形內
+      if (raycaster.ray.intersectPlane(floorPlane, hitPoint)) {
+        const dest = { x: hitPoint.x, y: hitPoint.y };
+        clampToFloorPolygon(dest);
+        moveTarget = dest;
+        pendingQuizIdx = null;
+        targetMarker.position.set(dest.x, dest.y, 0.12);
+        targetMarker.visible = true;
+      }
     });
 
     function checkAllSolved() {
@@ -334,12 +411,12 @@
 
     function openQuiz(qIdx) {
       const q = questions[qIdx] || {
-        itemName: HOTSPOT_DEFS[qIdx].label,
+        itemName: isKo ? `기억 ${qIdx + 1}` : `線索 ${qIdx + 1}`,
         question: isKo ? '퀴즈 데이터를 찾을 수 없습니다.' : '尚未載入此題目資料。',
         options: ['A', 'B', 'C', 'D'], answer: 0, explanation: ''
       };
       document.getElementById('qTag').textContent = `Q${qIdx + 1}` + (solved.has(qIdx) ? ' ✔' : '');
-      document.getElementById('qItem').textContent = q.itemName || HOTSPOT_DEFS[qIdx].label;
+      document.getElementById('qItem').textContent = q.itemName;
       document.getElementById('qText').textContent = q.question;
       const opts = document.getElementById('qOpts');
       opts.innerHTML = '';
@@ -354,8 +431,8 @@
           if (idx === q.answer) {
             solved.add(qIdx);
             document.getElementById('uiProg').textContent = `${solved.size} / ${totalQuestions}`;
-            const card = cardOverlays[qIdx];
-            if (card && !fadingCards.some(f => f.mesh === card)) fadingCards.push({ mesh: card, qIdx });
+            const card = photoCards[qIdx];
+            if (card && !fadingCards.some(f => f.mesh === card)) fadingCards.push({ mesh: card });
             fb.className = 'mt-3 p-3 rounded border-2 bg-[#d8f3dc] border-[#2d6a4f] text-[#1b4332] text-sm font-bold';
             fb.textContent = (isKo ? '정답입니다! ' : '答對了！') + (q.explanation || '');
             checkAllSolved();
@@ -376,7 +453,7 @@
     function animate() {
       requestAnimationFrame(animate);
 
-      // 答對後平滑淡出並移除該題圖片
+      // 答對後平滑淡出照片卡
       for (let i = fadingCards.length - 1; i >= 0; i--) {
         const item = fadingCards[i];
         item.mesh.material.opacity = Math.max(0, item.mesh.material.opacity - 0.06);
@@ -388,63 +465,75 @@
       }
 
       if (!modalOpen()) {
-        let vx = 0, vy = 0;
-        if (keys['d'] || keys['arrowright']) vx += 1;
-        if (keys['a'] || keys['arrowleft'])  vx -= 1;
-        if (keys['w'] || keys['arrowup'])    vy += 1;
-        if (keys['s'] || keys['arrowdown'])  vy -= 1;
+        let kx = 0, ky = 0;
+        if (keys['d'] || keys['arrowright']) kx += 1;
+        if (keys['a'] || keys['arrowleft'])  kx -= 1;
+        if (keys['w'] || keys['arrowup'])    ky += 1;
+        if (keys['s'] || keys['arrowdown'])  ky -= 1;
 
         let moving = false;
         let moveDirX = 0;
+        const speed = 0.045; // 穩定的步行速度
 
-        if (vx || vy) {
-          const len = Math.hypot(vx, vy);
-          moveDirX = vx / len;
-          player.position.x += moveDirX * 0.065;
-          player.position.y += (vy / len) * 0.065;
-          clampFloor(player.position);
-          followTarget.set(player.position.x, player.position.y, 0.14);
+        if (kx || ky) {
+          moveTarget = null;
+          pendingQuizIdx = null;
+          targetMarker.visible = false;
+          const len = Math.hypot(kx, ky);
+          moveDirX = kx / len;
+          player.position.x += moveDirX * speed;
+          player.position.y += (ky / len) * speed;
+          clampToFloorPolygon(player.position);
           moving = true;
-        } else if (cursorFollow && hasCursorTarget) {
-          const dx = followTarget.x - player.position.x;
-          const dy = followTarget.y - player.position.y;
+        } else if (moveTarget) {
+          const dx = moveTarget.x - player.position.x;
+          const dy = moveTarget.y - player.position.y;
           const dist = Math.hypot(dx, dy);
-          if (dist > 0.14) {
-            const step = Math.min(0.06, dist * 0.12);
+          if (dist > 0.08) {
+            const step = Math.min(speed, dist);
             moveDirX = dx / dist;
-            player.position.x += moveDirX * step;
+            player.position.x += (dx / dist) * step;
             player.position.y += (dy / dist) * step;
-            clampFloor(player.position);
+            clampToFloorPolygon(player.position);
             moving = true;
+          } else {
+            player.position.x = moveTarget.x;
+            player.position.y = moveTarget.y;
+            moveTarget = null;
+            targetMarker.visible = false;
+            if (pendingQuizIdx !== null && !solved.has(pendingQuizIdx)) {
+              const qIdx = pendingQuizIdx;
+              pendingQuizIdx = null;
+              openQuiz(qIdx);
+            }
           }
         }
 
         if (moving) {
-          walkPhase += 0.25;
-          player.position.y += Math.sin(walkPhase) * 0.035;
+          walkPhase += 0.2;
+          player.position.z = 0.16 + Math.abs(Math.sin(walkPhase)) * 0.03;
           if (moveDirX < -0.05) player.scale.x = -Math.abs(player.scale.x);
           if (moveDirX >  0.05) player.scale.x =  Math.abs(player.scale.x);
           if (!isDragging) {
-            const targetYaw = Math.max(-MAX_CAM_YAW, Math.min(MAX_CAM_YAW, moveDirX * 0.45));
-            camYaw += (targetYaw - camYaw) * 0.05;
+            const targetYaw = Math.max(-MAX_CAM_YAW, Math.min(MAX_CAM_YAW, moveDirX * 0.35));
+            camYaw += (targetYaw - camYaw) * 0.04;
           }
         } else {
           walkPhase = 0;
+          player.position.z = 0.16;
         }
       }
 
       const dist = 10.6;
       camera.position.lerp(new THREE.Vector3(Math.sin(camYaw) * dist, 0.3, Math.cos(camYaw) * dist), 0.1);
-      camera.lookAt(player.position.x * 0.25, player.position.y * 0.25, 0);
-
-      cardOverlays.forEach(card => { card.rotation.y = -camYaw * 0.45; });
+      camera.lookAt(player.position.x * 0.18, player.position.y * 0.18, 0);
 
       nearestHotspot = null;
-      let minD = 1.65;
-      interactables.forEach((m, idx) => {
-        if (solved.has(idx)) return;
-        const d = Math.hypot(m.position.x - player.position.x, m.position.y - player.position.y);
-        if (d < minD) { minD = d; nearestHotspot = m; }
+      let minD = 1.05;
+      photoCards.forEach((card, idx) => {
+        if (!card.visible || solved.has(idx)) return;
+        const d = Math.hypot(card.position.x - player.position.x, card.position.y - player.position.y);
+        if (d < minD) { minD = d; nearestHotspot = card; }
       });
 
       const prompt = document.getElementById('prompt');

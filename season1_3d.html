@@ -11,7 +11,7 @@
     body { margin: 0; overflow: hidden; background: #f5f2eb; color: #f7f2e7; font-family: 'Noto Sans TC', 'Noto Sans KR', sans-serif; }
     #hud { position: fixed; top: 12px; left: 12px; right: 12px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; align-items: center; pointer-events: none; z-index: 20; }
     .hud-card { pointer-events: auto; background: rgba(30,26,41,0.92); border: 2px solid #e7d3a3; border-radius: 8px; padding: 7px 12px; font-size: 13px; }
-    #prompt { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 20; }
+    #prompt { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 20; display: flex; gap: 10px; }
     #completeBanner { position: fixed; top: 76px; left: 50%; transform: translateX(-50%); z-index: 25; }
     canvas { display: block; image-rendering: pixelated; }
   </style>
@@ -22,7 +22,6 @@
     <div class="hud-card flex flex-wrap items-center gap-1.5">
       <a id="btnLobby" href="./index.html" class="px-2 py-1 rounded bg-[#52796f] text-white font-bold text-xs">🏠 大廳</a>
       <a id="btn2d" href="./LoveHistoryCausedbyWillful%20Negligence.html" class="px-2 py-1 rounded bg-[#3a334e] text-white font-bold text-xs">2D 展間</a>
-      <button id="btnToggleHitboxes" class="px-2 py-1 rounded bg-[#8c6d46] text-white font-bold text-xs">地板邊界：關</button>
       <button id="btnResetView" class="px-2 py-1 rounded bg-[#496a81] text-white font-bold text-xs">重置視角</button>
       <button id="btnMute" class="px-2 py-1 rounded bg-[#6d597a] text-white font-bold text-xs">🔊 音效：開</button>
       <div class="pl-1">
@@ -37,11 +36,12 @@
   </div>
 
   <div id="completeBanner" class="hidden hud-card bg-[#1b4332]/95 border-[#80cbc4] text-[#d8f3dc] font-black text-sm px-5 py-2 shadow-xl">
-    ✨ 全部答對！地板照片已全數清除，現在可欣賞完整房間！
+    ✨ 全部答對！請沿著紅色箭頭前往劇情走廊，再進入下一間房間！
   </div>
 
   <div id="prompt" class="hidden">
     <button id="btnInteract" class="px-5 py-2.5 rounded-lg bg-[#f6c959] text-[#1a1510] font-black border-2 border-[#1a1510] shadow-lg">🔍 調查 [Space]</button>
+    <button id="btnCorridor" class="hidden px-5 py-2.5 rounded-lg bg-[#e63946] text-white font-black border-2 border-[#1a1510] shadow-lg">➡️ 前往劇情走廊 [Space]</button>
   </div>
 
   <div id="quizModal" class="hidden fixed inset-0 bg-black/75 z-30 flex items-center justify-center p-4">
@@ -59,6 +59,20 @@
     </div>
   </div>
 
+  <div id="corridorModal" class="hidden fixed inset-0 bg-black/80 z-30 flex items-center justify-center p-4">
+    <div class="w-full max-w-lg bg-[#231f2e] text-[#f7f2e7] border-4 border-[#e63946] rounded-lg p-6 shadow-2xl">
+      <div id="corridorTag" class="text-xs font-black text-[#ff758f] tracking-wider mb-1">STORY CORRIDOR ‧ S01 → S02</div>
+      <h3 id="corridorTitle" class="text-xl font-black text-[#f6c959] mb-3">劇情走廊：未完的餘韻</h3>
+      <p id="corridorText" class="text-sm leading-relaxed text-[#ece4d5] bg-[#181520] border border-[#4a3f5c] rounded p-4 mb-5">
+        房間裡的散落照片逐一拼齊了第一季的記憶。穿過這道走廊，光影正指向下一間房間的門扉——準備好迎接第二季的線索了嗎？
+      </p>
+      <div class="flex justify-end gap-2.5">
+        <button id="btnStayRoom" class="px-4 py-2 rounded bg-[#3a334e] text-white font-bold text-sm">留在房間</button>
+        <a id="btnNextRoom" href="./season2_3d.html" class="px-5 py-2 rounded bg-[#e63946] hover:bg-[#ff4d5a] text-white font-black text-sm">進入下一間房間 →</a>
+      </div>
+    </div>
+  </div>
+
   <script src="./avatars.js"></script>
   <script src="./season1.js"></script>
   <script src="./season1_ko.js"></script>
@@ -73,6 +87,7 @@
     const ROOM_TEXTURE_URL = './img/season1_room.jpeg';
     const MAX_CAM_YAW = 0.55;
     const PHOTO_SCALE = 0.75; // 縮小成原本的 75%
+    const CORRIDOR_EXIT = { x: 0.92, y: -1.18 }; // 走廊出口／紅色箭頭位置
 
     // 四款 3D 化身檔案（依序：李偶然 / 崔仁涉 / 菲利浦 / 小彼得）
     const AVATAR_3D_MAP = {
@@ -95,8 +110,10 @@
     const avatarIdParam = params.get('avatarId') ?? '0';
 
     const backQuery = new URLSearchParams({ lang, name: playerName, avatarId: avatarIdParam }).toString();
+    const nextRoomQuery = new URLSearchParams({ lang, name: playerName, avatarId: avatarIdParam, from: 'season1' }).toString();
     document.getElementById('btnLobby').href = `./index.html?lang=${encodeURIComponent(lang)}`;
     document.getElementById('btn2d').href = `./LoveHistoryCausedbyWillful%20Negligence.html?${backQuery}`;
+    document.getElementById('btnNextRoom').href = `./season2_3d.html?${nextRoomQuery}`;
 
     // Web Audio API 內建合成音效（免額外音檔，跟隨使用者點擊解鎖）
     let audioCtx = null;
@@ -172,7 +189,12 @@
       document.getElementById('uiHint').textContent = '바닥 클릭 이동 | 겹친 사진은 맨 위만 열림 | WASD 미세조정 | 드래그 시점';
       document.getElementById('uiProgLabel').textContent = '해결한 퀴즈';
       document.getElementById('btnResetView').textContent = '시점 초기화';
-      document.getElementById('completeBanner').textContent = '✨ 모두 정답! 바닥 사진이 사라지고 전체 방이 공개되었습니다!';
+      document.getElementById('completeBanner').textContent = '✨ 모두 정답! 빨간 화살표를 따라 스토리 복도로 이동해 다음 방으로 가세요!';
+      document.getElementById('btnCorridor').textContent = '➡️ 스토리 복도로 이동 [Space]';
+      document.getElementById('corridorTitle').textContent = '스토리 복도: 이어지는 기억';
+      document.getElementById('corridorText').textContent = '시즌 1의 흩어진 사진들이 모두 제자리를 찾았습니다. 복도를 지나 다음 방으로 넘어가세요.';
+      document.getElementById('btnStayRoom').textContent = '방에 머무르기';
+      document.getElementById('btnNextRoom').textContent = '다음 방으로 이동 →';
     } else {
       document.getElementById('uiTitle').textContent = `SEASON 01 ‧ 3D 貼圖房間（${playerName}）`;
     }
@@ -188,6 +210,7 @@
     const totalQuestions = questions.length || 10;
     const solved = new Set();
     let completedAnnounced = false;
+    let corridorUnlocked = false;
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -274,7 +297,7 @@
     roomGroup.add(backPlate);
     scene.add(roomGroup);
 
-    // 2. 地板可走動多邊形
+    // 2. 地板可走動多邊形（隱藏邊界線，僅做內部碰撞限制）
     const FLOOR_POLYGON = [
       { x: -1.85, y: -2.45 },
       { x: -0.75, y: -1.85 },
@@ -321,22 +344,6 @@
       pos.x = best.x;
       pos.y = best.y;
     }
-
-    const floorPts = [...FLOOR_POLYGON, FLOOR_POLYGON[0]].map(p => new THREE.Vector3(p.x, p.y, 0.06));
-    const floorLine = new THREE.Line(
-      new THREE.BufferGeometry().setFromPoints(floorPts),
-      new THREE.LineBasicMaterial({ color: 0xe6485c, transparent: true, opacity: 0.0 })
-    );
-    roomGroup.add(floorLine);
-
-    let showFloorBounds = false;
-    const btnHit = document.getElementById('btnToggleHitboxes');
-    btnHit.onclick = () => {
-      sfx.click();
-      showFloorBounds = !showFloorBounds;
-      btnHit.textContent = showFloorBounds ? (isKo ? '바닥 경계: 켜짐' : '地板邊界：開') : (isKo ? '바닥 경계: 꺼짐' : '地板邊界：關');
-      floorLine.material.opacity = showFloorBounds ? 0.9 : 0.0;
-    };
 
     // 3. 散落在地板上的 10 張照片
     const PHOTO_SPOTS = [
@@ -436,6 +443,36 @@
       card.renderOrder = Math.round(topZCounter * 1000);
     }
 
+    // 3B. 全部答對後顯示的紅色走廊箭頭
+    const corridorArrowGroup = new THREE.Group();
+    const arrowShape = new THREE.Shape();
+    arrowShape.moveTo(-0.34, -0.14);
+    arrowShape.lineTo(0.08, -0.14);
+    arrowShape.lineTo(0.08, -0.32);
+    arrowShape.lineTo(0.46, 0.0);
+    arrowShape.lineTo(0.08, 0.32);
+    arrowShape.lineTo(0.08, 0.14);
+    arrowShape.lineTo(-0.34, 0.14);
+    arrowShape.closePath();
+
+    const arrowMesh = new THREE.Mesh(
+      new THREE.ShapeGeometry(arrowShape),
+      new THREE.MeshBasicMaterial({ color: 0xe63946, transparent: true, opacity: 0.95, depthWrite: false })
+    );
+    const arrowOutline = new THREE.Mesh(
+      new THREE.ShapeGeometry(arrowShape),
+      new THREE.MeshBasicMaterial({ color: 0xfff3b0, transparent: true, opacity: 0.45, depthWrite: false })
+    );
+    arrowOutline.scale.setScalar(1.18);
+    arrowOutline.position.z = -0.01;
+
+    corridorArrowGroup.add(arrowOutline, arrowMesh);
+    corridorArrowGroup.position.set(CORRIDOR_EXIT.x, CORRIDOR_EXIT.y, 0.55);
+    corridorArrowGroup.rotation.z = Math.PI * 0.42; // 朝向走廊方向
+    corridorArrowGroup.renderOrder = 950;
+    corridorArrowGroup.visible = false;
+    roomGroup.add(corridorArrowGroup);
+
     // 4. 選定角色建立（3D 化身 PNG + 放大比例尺 + 同步陰影與腳底對齊）
     function createAvatar3DGroup(avatarKey, size = 1.52) {
       const group = new THREE.Group();
@@ -503,24 +540,60 @@
     targetMarker.renderOrder = 990;
     roomGroup.add(targetMarker);
 
-    // 5. 控制：只有 Click 才移動；重疊照片只開最上面那張
+    // 5. 控制：只有 Click 才移動；重疊照片只開最上面那張；全對後可點紅色箭頭進走廊
     const keys = {};
     let nearestHotspot = null;
+    let nearCorridor = false;
     let camYaw = 0;
     let isDragging = false, lastX = 0, clickDown = { x: 0, y: 0 };
     let moveTarget = null;
     let pendingQuizIdx = null;
+    let pendingCorridor = false;
     let walkPhase = 0;
+    let arrowPulse = 0;
 
-    function modalOpen() { return !document.getElementById('quizModal').classList.contains('hidden'); }
+    function anyModalOpen() {
+      return !document.getElementById('quizModal').classList.contains('hidden')
+        || !document.getElementById('corridorModal').classList.contains('hidden');
+    }
+
+    function openCorridorModal() {
+      sfx.click();
+      moveTarget = null;
+      pendingCorridor = false;
+      targetMarker.visible = false;
+      document.getElementById('corridorModal').classList.remove('hidden');
+    }
+
     document.getElementById('btnResetView').onclick = () => { sfx.click(); camYaw = 0; };
+    document.getElementById('btnStayRoom').onclick = () => { sfx.click(); document.getElementById('corridorModal').classList.add('hidden'); };
+    document.getElementById('btnCorridor').onclick = () => {
+      if (!corridorUnlocked) return;
+      if (nearCorridor) {
+        openCorridorModal();
+      } else {
+        sfx.click();
+        const dest = { x: CORRIDOR_EXIT.x, y: CORRIDOR_EXIT.y };
+        clampToFloorPolygon(dest);
+        moveTarget = dest;
+        pendingQuizIdx = null;
+        pendingCorridor = true;
+        targetMarker.position.set(dest.x, dest.y, 0.45);
+        targetMarker.visible = true;
+      }
+    };
 
     window.addEventListener('keydown', e => {
       keys[e.key.toLowerCase()] = true;
-      if (e.key === ' ' && nearestHotspot && !modalOpen()) {
-        e.preventDefault();
-        sfx.click();
-        openQuiz(nearestHotspot.userData.qIdx);
+      if (e.key === ' ' && !anyModalOpen()) {
+        if (nearestHotspot) {
+          e.preventDefault();
+          sfx.click();
+          openQuiz(nearestHotspot.userData.qIdx);
+        } else if (corridorUnlocked && nearCorridor) {
+          e.preventDefault();
+          openCorridorModal();
+        }
       }
     });
     window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
@@ -531,14 +604,14 @@
     const hitPoint = new THREE.Vector3();
 
     renderer.domElement.addEventListener('pointerdown', e => {
-      if (e.button !== 0 || modalOpen()) return;
+      if (e.button !== 0 || anyModalOpen()) return;
       isDragging = true;
       lastX = e.clientX;
       clickDown = { x: e.clientX, y: e.clientY };
     });
 
     window.addEventListener('pointermove', e => {
-      if (!isDragging || modalOpen()) return;
+      if (!isDragging || anyModalOpen()) return;
       const dx = e.clientX - lastX;
       lastX = e.clientX;
       if (Math.hypot(e.clientX - clickDown.x, e.clientY - clickDown.y) > 6) {
@@ -549,12 +622,27 @@
     window.addEventListener('pointerup', e => {
       const wasDragging = isDragging;
       isDragging = false;
-      if (!wasDragging || modalOpen()) return;
+      if (!wasDragging || anyModalOpen()) return;
       if (Math.hypot(e.clientX - clickDown.x, e.clientY - clickDown.y) > 6) return;
 
       pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
       pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
+
+      if (corridorUnlocked) {
+        const arrowHits = raycaster.intersectObjects([arrowMesh, arrowOutline], false);
+        if (arrowHits.length > 0) {
+          sfx.click();
+          const dest = { x: CORRIDOR_EXIT.x, y: CORRIDOR_EXIT.y };
+          clampToFloorPolygon(dest);
+          moveTarget = dest;
+          pendingQuizIdx = null;
+          pendingCorridor = true;
+          targetMarker.position.set(dest.x, dest.y, 0.45);
+          targetMarker.visible = true;
+          return;
+        }
+      }
 
       const cardHits = raycaster.intersectObjects(photoCards, false)
         .filter(h => h.object.visible && !solved.has(h.object.userData.qIdx))
@@ -568,6 +656,7 @@
         clampToFloorPolygon(dest);
         moveTarget = dest;
         pendingQuizIdx = topCard.userData.qIdx;
+        pendingCorridor = false;
         targetMarker.position.set(dest.x, dest.y, topCard.position.z + 0.01);
         targetMarker.visible = true;
         return;
@@ -579,6 +668,7 @@
         clampToFloorPolygon(dest);
         moveTarget = dest;
         pendingQuizIdx = null;
+        pendingCorridor = false;
         targetMarker.position.set(dest.x, dest.y, 0.25);
         targetMarker.visible = true;
       }
@@ -586,6 +676,8 @@
 
     function checkAllSolved() {
       if (solved.size >= totalQuestions) {
+        corridorUnlocked = true;
+        corridorArrowGroup.visible = true;
         document.getElementById('completeBanner').classList.remove('hidden');
         if (!completedAnnounced) {
           completedAnnounced = true;
@@ -650,7 +742,14 @@
         }
       }
 
-      if (!modalOpen()) {
+      if (corridorArrowGroup.visible) {
+        arrowPulse += 0.08;
+        const pulseScale = 1 + Math.sin(arrowPulse) * 0.12;
+        corridorArrowGroup.scale.setScalar(pulseScale);
+        corridorArrowGroup.position.z = topZCounter + 0.12 + Math.sin(arrowPulse) * 0.04;
+      }
+
+      if (!anyModalOpen()) {
         let kx = 0, ky = 0;
         if (keys['d'] || keys['arrowright']) kx += 1;
         if (keys['a'] || keys['arrowleft'])  kx -= 1;
@@ -664,6 +763,7 @@
         if (kx || ky) {
           moveTarget = null;
           pendingQuizIdx = null;
+          pendingCorridor = false;
           targetMarker.visible = false;
           const len = Math.hypot(kx, ky);
           moveDirX = kx / len;
@@ -691,6 +791,8 @@
               const qIdx = pendingQuizIdx;
               pendingQuizIdx = null;
               openQuiz(qIdx);
+            } else if (pendingCorridor && corridorUnlocked) {
+              openCorridorModal();
             }
           }
         }
@@ -730,11 +832,20 @@
           if (d < minD) nearestHotspot = card;
         });
 
+      nearCorridor = corridorUnlocked
+        && Math.hypot(CORRIDOR_EXIT.x - player.position.x, CORRIDOR_EXIT.y - player.position.y) < 0.95;
+
       const prompt = document.getElementById('prompt');
-      prompt.classList.toggle('hidden', !nearestHotspot || modalOpen());
+      const btnInteract = document.getElementById('btnInteract');
+      const btnCorridor = document.getElementById('btnCorridor');
+
+      btnInteract.classList.toggle('hidden', !nearestHotspot);
       if (nearestHotspot) {
-        document.getElementById('btnInteract').textContent = `🔍 ${nearestHotspot.userData.label} (Q${nearestHotspot.userData.qIdx + 1}) [Space]`;
+        btnInteract.textContent = `🔍 ${nearestHotspot.userData.label} (Q${nearestHotspot.userData.qIdx + 1}) [Space]`;
       }
+
+      btnCorridor.classList.toggle('hidden', !corridorUnlocked);
+      prompt.classList.toggle('hidden', anyModalOpen() || (!nearestHotspot && !corridorUnlocked));
 
       renderer.render(scene, camera);
     }

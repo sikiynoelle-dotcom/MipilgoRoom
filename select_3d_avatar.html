@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title id="pageTitle">3D 展間選角 — 像素記憶展間</title>
+  <title>3D 展間選角 — 像素記憶展間</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
   <style>
@@ -64,12 +64,6 @@
     .sprite-img {
       image-rendering: pixelated;
     }
-    .card-label {
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
     @keyframes standBob {
       0%, 100% { transform: translateY(0px); }
       50% { transform: translateY(-6px); }
@@ -87,8 +81,8 @@
       ← 返回大廳
     </a>
     <div class="flex gap-2">
-      <button id="btnLangZh" type="button" class="pixel-btn bg-[#f6c959] text-[#1a1510] px-3 py-1.5 text-xs">繁體中文</button>
-      <button id="btnLangKo" type="button" class="pixel-btn bg-[#352d47] text-[#f7f2e7] px-3 py-1.5 text-xs">한국어</button>
+      <button id="btnLangZh" class="pixel-btn bg-[#f6c959] text-[#1a1510] px-3 py-1.5 text-xs">繁體中文</button>
+      <button id="btnLangKo" class="pixel-btn bg-[#352d47] text-[#f7f2e7] px-3 py-1.5 text-xs">한국어</button>
     </div>
   </div>
 
@@ -190,6 +184,7 @@
     </button>
   </div>
 
+  <!-- 若專案未先載入 avatars_3d.js，提供內建 4 人備援確保單檔也能獨立測試 -->
   <script src="./avatars_3d.js" onerror="window.__AVATAR_3D_LOAD_FAILED__ = true;"></script>
   <script>
     (function () {
@@ -197,6 +192,7 @@
       const NICKNAME_KEY = 'pixel_gallery_3d_nickname';
       const AVATAR_KEY = 'pixel_gallery_3d_avatar_id';
 
+      // 各季開場動畫對照表：僅完成 S1 (opening.mp4)，其餘季別先設 null
       const SEASON_OPENING_VIDEOS = {
         'season1_3d.html': './video/opening.mp4',
         'season2_3d.html': null,
@@ -305,10 +301,6 @@
         return pool.find(p => p.avatarId === selectedAvatarId) || pool[0];
       }
 
-      function getAvatarImage(item) {
-        return item?.directions?.front || item?.imageUrl || './img/avatar_wooyeon.png';
-      }
-
       function renderGrid() {
         const grid = document.getElementById('avatarGrid');
         grid.innerHTML = '';
@@ -317,13 +309,12 @@
           const card = document.createElement('button');
           card.type = 'button';
           card.className = `avatar-card p-2.5 flex flex-col items-center text-center ${isSelected ? 'is-selected' : ''}`;
-          const label = currentLang === 'ko' ? (item.nameKo || item.nameZh) : (item.nameZh || item.nameKo);
-          const imgSrc = getAvatarImage(item);
+          const label = currentLang === 'ko' ? item.nameKo : item.nameZh;
           card.innerHTML = `
             <div class="w-full h-20 flex items-center justify-center mb-1.5">
-              <img src="${imgSrc}" alt="${label}" class="sprite-img max-h-20 w-auto object-contain" />
+              <img src="${item.imageUrl}" alt="${label}" class="sprite-img max-h-20 w-auto object-contain" />
             </div>
-            <div class="card-label text-xs font-black text-[#fdf6e7] leading-tight">${label}</div>
+            <div class="text-xs font-black text-[#fdf6e7] leading-tight line-clamp-2">${label}</div>
           `;
           card.addEventListener('click', () => {
             selectedAvatarId = item.avatarId;
@@ -339,21 +330,18 @@
         const item = getSelectedAvatar();
         const isKo = currentLang === 'ko';
         const imgEl = document.getElementById('previewAvatarImg');
-        imgEl.src = getAvatarImage(item);
-        imgEl.alt = isKo ? (item.nameKo || item.nameZh) : (item.nameZh || item.nameKo);
+        imgEl.src = item.imageUrl;
+        imgEl.alt = isKo ? item.nameKo : item.nameZh;
 
-        document.getElementById('uiRolePill').textContent = isKo ? (item.roleKo || item.roleZh) : (item.roleZh || item.roleKo);
-        document.getElementById('previewName').textContent = isKo ? (item.nameKo || item.nameZh) : (item.nameZh || item.nameKo);
-        document.getElementById('previewDesc').textContent = isKo ? (item.descKo || item.descZh) : (item.descZh || item.descKo);
-        document.getElementById('uiMetaId').innerHTML = `${isKo ? '아바타 파라미터' : '化身參數'}：<span id="metaIdText" class="text-[#f6c959] font-bold">avatarId=${item.avatarId} (${item.id})</span>`;
+        document.getElementById('uiRolePill').textContent = isKo ? item.roleKo : item.roleZh;
+        document.getElementById('previewName').textContent = isKo ? item.nameKo : item.nameZh;
+        document.getElementById('previewDesc').textContent = isKo ? item.descKo : item.descZh;
+        document.getElementById('metaIdText').textContent = `avatarId=${item.avatarId} (${item.id})`;
       }
 
       function applyLanguage() {
         const isKo = currentLang === 'ko';
         document.documentElement.lang = isKo ? 'ko' : 'zh-Hant';
-        document.getElementById('pageTitle').textContent = isKo
-          ? '3D 방 캐릭터 선택 — 픽셀 기억 전시관'
-          : '3D 展間選角 — 像素記憶展間';
 
         const lobbyHref = `./index.html?lang=${encodeURIComponent(currentLang)}`;
         document.getElementById('btnTopBack').href = lobbyHref;
@@ -364,15 +352,14 @@
         document.getElementById('uiBadge').textContent = isKo ? '3D AVATAR SELECT ‧ 3D 캐릭터 선택' : '3D AVATAR SELECT ‧ 3D 房間選角';
         document.getElementById('uiTitle').textContent = isKo ? '3D 방에 입장할 캐릭터 선택' : '選擇你的 3D 展間化身';
         document.getElementById('uiSubtitle').textContent = isKo
-          ? '캐릭터를 고른 뒤 3D 기억 전시관으로 입장하세요. (360° 시점 추적 및 챕터 연동 지원)'
+          ? '캐릭터를 고른 뒤 3D 기억 전시관으로 입장하세요.'
           : '挑一位角色進入 3D 記憶展間（支援 360° 視角跟隨與後續章節傳遞）';
         document.getElementById('uiPickLabel').textContent = isKo ? '1. 4명 중 한 명을 선택하세요:' : '1. 選擇 4 位 3D 角色之一：';
         document.getElementById('uiNameLabel').textContent = isKo ? '2. 방문객 닉네임 입력:' : '2. 輸入訪客暱稱：';
         nicknameInput.placeholder = isKo ? '예: 우연의 수호자' : '例如：偶然的守護者';
         document.getElementById('btnRandom').textContent = isKo ? '🎲 랜덤 선택' : '🎲 隨機挑選角色';
         document.getElementById('btnConfirm').textContent = isKo ? '🚪 캐릭터 확정, 3D 방 입장!' : '🚪 確認化身，進入 3D 房間！';
-        document.getElementById('uiMetaNext').innerHTML = `${isKo ? '대상 방' : '目標房間'}：<span id="metaNextText" class="text-[#fdf6e7] font-bold">${nextPage}</span>`;
-        document.getElementById('btnSkipOpening').textContent = isKo ? '건너뛰기 →' : '略過動畫 →';
+        document.getElementById('uiMetaNext').innerHTML = `${isKo ? '이동 페이지' : '目標房間'}：<span id="metaNextText" class="text-[#fdf6e7] font-bold">${nextPage}</span>`;
 
         const activeCls = 'pixel-btn bg-[#f6c959] text-[#1a1510] px-3 py-1.5 text-xs';
         const idleCls = 'pixel-btn bg-[#352d47] text-[#f7f2e7] px-3 py-1.5 text-xs';

@@ -101,7 +101,7 @@ window.SEASON_1_DATA = {
       icon: 'plant',
       question: '崔仁涉口中的凱特是？',
       options: ['玫瑰', '薰衣草', '含羞草', '向日葵'],
-      answer: 2,
+      answer: 1,
       explanation: '植物凱特(Kate)是仁涉到韓國買來當傾訴對象的含羞草盆栽。'
     },
     {
@@ -109,7 +109,7 @@ window.SEASON_1_DATA = {
       icon: 'skyscraper',
       question: '第一季李偶然拍攝後為什麼帶崔仁涉搭乘摩天輪？',
       options: ['李偶然看出仁涉想搭', '他們在躲避認出李偶然的粉絲', '因為導演拍攝需要臨演協助', '剛好在做情侶活動'],
-      answer: 2,
+      answer: 1,
       explanation: '李偶然被粉絲認出後，為了避免引起騷動抓仁涉去搭摩天輪躲避。'
     },
     {
@@ -125,7 +125,7 @@ window.SEASON_1_DATA = {
       icon: 'tool',
       question: '在前往東海釣魚的路上，李偶然對挑釁的汽車做什麼？',
       options: ['拿板手丟向對方汽車擋風玻璃', '開車撞挑釁車輛', '引導對方開進警局讓警察處理', '加速甩掉對方'],
-      answer: 1,
+      answer: 0,
       explanation: '李偶然拿出放在車上的板手直接砸破對方擋風玻璃。'
     },
     {
@@ -133,7 +133,7 @@ window.SEASON_1_DATA = {
       icon: 'stone',
       question: '李偶然在遊樂園拍戲前讓仁涉保管什麼？',
       options: ['貴重物品', '外套', '幸運石', '手錶'],
-      answer: 3,
+      answer: 2,
       explanation: "在遊樂園拍戲前李偶然擔心'珍貴的'幸運石會用丟，請仁涉代為保管。"
     },
     {
@@ -141,7 +141,7 @@ window.SEASON_1_DATA = {
       icon: 'dog',
       question: '在位於金代表東海的別墅時，崔仁涉在歸還小狗前為什麼抱著小狗哭？',
       options: ['捨不得歸還小狗', '想起在韓國的種種挫折', '想起在美國的威爾，想念美國的家人和生活', '不小心被絆倒後內心脆弱'],
-      answer: 3,
+      answer: 2,
       explanation: '仁涉想起養在美國的小狗威爾，進而想起在美國的家人，忍不住因思念而痛哭。'
     },
     {
@@ -149,7 +149,7 @@ window.SEASON_1_DATA = {
       icon: 'script',
       question: '李偶然和姜英模合拍的戲劇叫什麼？',
       options: ['屍速列車', '山有花', '陰屍路', '霧津紀行'],
-      answer: 2,
+      answer: 1,
       explanation: '李偶然和姜英模合拍的古裝劇叫山有花，也因為拍這部戲引發後續許多事件。'
     },
     {
@@ -157,7 +157,7 @@ window.SEASON_1_DATA = {
       icon: 'bandage',
       question: '李偶然在拍攝過程從哪裡摔下來？',
       options: ['馬背上', '搭設的階梯舞台', '汽車車頂', '拍戲用到的繩索'],
-      answer: 1,
+      answer: 0,
       explanation: '李偶然從馬背上摔下來，進而導致仁涉為了救他而受傷。'
     },
     {
@@ -165,7 +165,7 @@ window.SEASON_1_DATA = {
       icon: 'book',
       question: '李偶然以照顧經紀人為由強拉仁涉回自己家，但仁涉停在門口不踏入是為什麼？',
       options: ['想到自己只想當一個不起眼的經紀人', '因為襪子太髒無法脫鞋進入', '怕打擾李偶然', '剛好接到公司電話有急事'],
-      answer: 2,
+      answer: 1,
       explanation: '崔仁涉在書上看到韓國介紹書籍寫到"襪子太髒去到別人家是不禮貌的行為"而猶豫無法踏入。'
     }
   ],

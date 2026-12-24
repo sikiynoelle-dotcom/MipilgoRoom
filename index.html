@@ -68,9 +68,10 @@
         🚪 進入章節 01：《未必故意的戀愛史》（S1～S3 記憶展間）
       </a>
 
-      <a id="uiCh1_3dBtn" href="./season1_3d.html?lang=zh"
+      <!-- 改為導向 3D 選角頁，再由選角頁帶參數進入 season1_3d.html -->
+      <a id="uiCh1_3dBtn" href="./select_3d_avatar.html?lang=zh&next=season1_3d.html"
          class="pixel-btn bg-[#52796f] text-white px-6 py-3.5 text-sm sm:text-base w-full">
-        🧭 進入 S1 3D 房間（360° 跟隨視角體驗版）
+        🧭 進入 S1 3D 房間（先選角 · 360° 跟隨視角體驗版）
       </a>
 
       <button id="uiCh2Btn" disabled
@@ -80,7 +81,7 @@
     </div>
 
     <div id="uiArchNote" class="mt-8 text-xs text-[#8e829e]">
-      架構說明：index.html（總入口）➔ 2D 主展間 / S1 3D 房間 ➔ 動態載入各季 JS 題庫
+      架構說明：index.html（總入口）➔ 2D 選角 / 3D 選角 ➔ 動態載入各季 JS 題庫
     </div>
   </div>
 
@@ -129,18 +130,18 @@
       );
       document.getElementById('uiCh1_3dBtn').textContent =
         lang === 'ko'
-          ? '🧭 시즌 1 3D 방 입장 (360° 시점 회전 체험판)'
-          : '🧭 進入 S1 3D 房間（360° 跟隨視角體驗版）';
+          ? '🧭 시즌 1 3D 방 입장 (캐릭터 선택 · 360° 시점 체험판)'
+          : '🧭 進入 S1 3D 房間（先選角 · 360° 跟隨視角體驗版）';
       document.getElementById('uiCh2Btn').textContent = tr('ch2Btn', '🔒 章節 02（擴充預留中...）', '🔒 챕터 02 (준비 중...)');
       document.getElementById('uiArchNote').textContent = tr(
         'archNote',
-        '架構說明：index.html（總入口）➔ 2D 主展間 / S1 3D 房間 ➔ 動態載入各季 JS 題庫',
-        '구조: index.html (로비) ➔ 2D 전시관 / S1 3D 방 ➔ 시즌별 JS 퀴즈 로드'
+        '架構說明：index.html（總入口）➔ 2D 選角 / 3D 選角 ➔ 動態載入各季 JS 題庫',
+        '구조: index.html (로비) ➔ 2D/3D 캐릭터 선택 ➔ 시즌별 JS 퀴즈 로드'
       );
 
       const encodedLang = encodeURIComponent(lang);
       document.getElementById('uiCh1Btn').href = `./LoveHistoryCausedbyWillful%20Negligence.html?lang=${encodedLang}`;
-      document.getElementById('uiCh1_3dBtn').href = `./season1_3d.html?lang=${encodedLang}`;
+      document.getElementById('uiCh1_3dBtn').href = `./select_3d_avatar.html?lang=${encodedLang}&next=season1_3d.html`;
 
       const btnZh = document.getElementById('btnLangZh');
       const btnKo = document.getElementById('btnLangKo');

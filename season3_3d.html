@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
   <title>第三季 3D 房間 — 落地窗進出與地板散落照片</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
@@ -181,7 +182,10 @@
 
     const roomGroup = new THREE.Group();
     const loader = new THREE.TextureLoader();
-    const roomPlane = new THREE.Mesh(new THREE.PlaneGeometry(13.2, 7.6), new THREE.MeshBasicMaterial({ color: 0xebe5d8, transparent: true, alphaTest: 0.05 }));
+    const roomPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(13.2, 7.6),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, alphaTest: 0.05 })
+    );
 
     function removeOuterWhiteBorder(img) {
       const c = document.createElement('canvas');
@@ -223,8 +227,38 @@
       return tex;
     }
 
-    loader.load(ROOM_TEXTURE_URL, (tex) => {
-      roomPlane.material.map = tex.image ? removeOuterWhiteBorder(tex.image) : tex;
+    function loadImageTexture(url, { stripWhiteBorder = false } = {}, onDone, onFail) {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        let tex;
+        if (stripWhiteBorder) {
+          try {
+            tex = removeOuterWhiteBorder(img);
+          } catch (e) {
+            console.warn('去白邊失敗，改用原圖:', url, e);
+            tex = new THREE.Texture(img);
+            tex.colorSpace = THREE.SRGBColorSpace;
+            tex.needsUpdate = true;
+          }
+        } else {
+          tex = new THREE.Texture(img);
+          tex.colorSpace = THREE.SRGBColorSpace;
+          tex.magFilter = THREE.LinearFilter;
+          tex.minFilter = THREE.LinearMipmapLinearFilter;
+          tex.needsUpdate = true;
+        }
+        onDone(tex);
+      };
+      img.onerror = (err) => {
+        console.error('圖片載入失敗:', url, err);
+        onFail?.(err);
+      };
+      img.src = url;
+    }
+
+    loadImageTexture(ROOM_TEXTURE_URL, { stripWhiteBorder: true }, (tex) => {
+      roomPlane.material.map = tex;
       roomPlane.material.color.setHex(0xffffff);
       roomPlane.material.needsUpdate = true;
     });
@@ -241,15 +275,18 @@
     fgOverlayPlane.renderOrder = 980;
     roomGroup.add(fgOverlayPlane);
 
-    loader.load(OVERLAY_TEXTURE_URL, (tex) => {
-      tex.colorSpace = THREE.SRGBColorSpace;
-      tex.magFilter = THREE.LinearFilter;
-      tex.minFilter = THREE.LinearMipmapLinearFilter;
-      fgOverlayMat.map = tex;
-      fgOverlayMat.needsUpdate = true;
-    }, undefined, () => {
-      fgOverlayPlane.visible = false;
-    });
+    loadImageTexture(
+      OVERLAY_TEXTURE_URL,
+      { stripWhiteBorder: false },
+      (tex) => {
+        fgOverlayMat.map = tex;
+        fgOverlayMat.needsUpdate = true;
+        fgOverlayPlane.visible = true;
+      },
+      () => {
+        fgOverlayPlane.visible = false;
+      }
+    );
 
     const INDOOR_FLOOR = [
       { x: -5.10, y: -0.35 }, { x: -3.65, y:  0.85 }, { x: -1.75, y: -0.15 },

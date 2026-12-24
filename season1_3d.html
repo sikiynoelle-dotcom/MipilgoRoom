@@ -73,6 +73,7 @@
     </div>
   </div>
 
+  <script src="./avatars_3d.js"></script>
   <script src="./avatars.js"></script>
   <script src="./season1.js"></script>
   <script src="./season1_ko.js"></script>
@@ -89,30 +90,46 @@
     const PHOTO_SCALE = 0.75; // 縮小成原本的 75%
     const CORRIDOR_EXIT = { x: 0.92, y: -1.18 }; // 走廊出口／紅色箭頭位置
 
-    // 四款 3D 化身檔案（依序：李偶然 / 崔仁涉 / 菲利浦 / 小彼得）
-    const AVATAR_3D_MAP = {
-      '0': './img/avatar_wooyeon.png',
-      '1': './img/avatar_inseop.png',
-      '2': './img/avatar_philip.png',
-      '3': './img/avatar_peter.png',
-      wooyeon: './img/avatar_wooyeon.png',
-      inseop: './img/avatar_inseop.png',
-      philip: './img/avatar_philip.png',
-      peter: './img/avatar_peter.png'
-    };
-
     const params = new URLSearchParams(window.location.search);
     const lang = params.get('lang') || (() => {
       try { return localStorage.getItem('pixel_gallery_lang') || 'zh'; } catch (e) { return 'zh'; }
     })();
     const isKo = lang === 'ko';
-    const playerName = params.get('name') || (isKo ? '방문객' : '訪客');
+    const playerName = (params.get('name') || '').trim() || (isKo ? '방문객' : '訪客');
     const avatarIdParam = params.get('avatarId') ?? '0';
 
-    const backQuery = new URLSearchParams({ lang, name: playerName, avatarId: avatarIdParam }).toString();
-    const corridorQuery = new URLSearchParams({ lang, name: playerName, avatarId: avatarIdParam, from: 'season1' }).toString();
+    const selectedAvatar = window.getAvatar3DByKey
+      ? window.getAvatar3DByKey(avatarIdParam)
+      : {
+          avatarId: '0',
+          id: 'wooyeon',
+          imageUrl: './img/avatar_wooyeon.png',
+          nameZh: '大明星李偶然',
+          nameKo: '이우연',
+          rig3d: {
+            spriteSize: 1.52,
+            baseYRatio: 0.34,
+            shadowWidthRatio: 0.58,
+            shadowHeightRatio: 0.22,
+            walkHopAmp: 0.06,
+            walkSpeed: 0.045
+          }
+        };
+
+    const queryStr = new URLSearchParams({
+      lang,
+      name: playerName,
+      avatarId: selectedAvatar.avatarId
+    }).toString();
+    const corridorQuery = new URLSearchParams({
+      lang,
+      name: playerName,
+      avatarId: selectedAvatar.avatarId,
+      from: 'season1'
+    }).toString();
+
     document.getElementById('btnLobby').href = `./index.html?lang=${encodeURIComponent(lang)}`;
-    document.getElementById('btn2d').href = `./LoveHistoryCausedbyWillful%20Negligence.html?${backQuery}`;
+    document.getElementById('btn2d').href = `./LoveHistoryCausedbyWillful%20Negligence.html?${queryStr}`;
     document.getElementById('btnNextRoom').href = `./corridor_s1_s2.html?${corridorQuery}`;
 
     // Web Audio API 內建合成音效（免額外音檔，跟隨使用者點擊解鎖）
@@ -183,9 +200,10 @@
     window.addEventListener('pointerdown', () => { ensureAudioContext(); }, { passive: true });
     window.addEventListener('keydown', () => { ensureAudioContext(); }, { passive: true });
 
+    const charLabel = isKo ? selectedAvatar.nameKo : selectedAvatar.nameZh;
     if (isKo) {
       document.documentElement.lang = 'ko';
-      document.getElementById('uiTitle').textContent = `SEASON 01 ‧ 3D 텍스처 방 (${playerName})`;
+      document.getElementById('uiTitle').textContent = `SEASON 01 ‧ 3D 텍스처 방 (${playerName} · ${charLabel})`;
       document.getElementById('uiHint').textContent = '바닥 클릭 이동 | 겹친 사진은 맨 위만 열림 | WASD 미세조정 | 드래그 시점';
       document.getElementById('uiProgLabel').textContent = '해결한 퀴즈';
       document.getElementById('btnResetView').textContent = '시점 초기화';
@@ -196,7 +214,7 @@
       document.getElementById('btnStayRoom').textContent = '방에 머무르기';
       document.getElementById('btnNextRoom').textContent = '스토리 복도로 이동 →';
     } else {
-      document.getElementById('uiTitle').textContent = `SEASON 01 ‧ 3D 貼圖房間（${playerName}）`;
+      document.getElementById('uiTitle').textContent = `SEASON 01 ‧ 3D 貼圖房間（${playerName} · ${charLabel}）`;
     }
     updateMuteButton();
 
@@ -468,17 +486,18 @@
 
     corridorArrowGroup.add(arrowOutline, arrowMesh);
     corridorArrowGroup.position.set(CORRIDOR_EXIT.x, CORRIDOR_EXIT.y, 0.55);
-    corridorArrowGroup.rotation.z = Math.PI * 0.42; // 朝向走廊方向
+    corridorArrowGroup.rotation.z = Math.PI * 0.42;
     corridorArrowGroup.renderOrder = 950;
     corridorArrowGroup.visible = false;
     roomGroup.add(corridorArrowGroup);
 
-    // 4. 選定角色建立（3D 化身 PNG + 放大比例尺 + 同步陰影與腳底對齊）
-    function createAvatar3DGroup(avatarKey, size = 1.52) {
+    // 4. 選定角色建立（使用 avatars_3d.js 的 3D 化身貼圖與 rig3d 參數）
+    function createAvatar3DGroup(avatarMeta) {
+      const rig = avatarMeta.rig3d || {};
+      const size = rig.spriteSize ?? 1.52;
       const group = new THREE.Group();
-      const url = AVATAR_3D_MAP[String(avatarKey)] || AVATAR_3D_MAP['1'];
 
-      const tex = loader.load(url);
+      const tex = loader.load(avatarMeta.imageUrl);
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.minFilter = THREE.LinearFilter;
       tex.magFilter = THREE.LinearFilter;
@@ -492,7 +511,7 @@
           depthWrite: false
         })
       );
-      const baseY = size * 0.34;
+      const baseY = size * (rig.baseYRatio ?? 0.34);
       avatarMesh.position.set(0, baseY, 0.04);
       avatarMesh.userData.baseY = baseY;
       avatarMesh.name = 'avatarMesh';
@@ -511,7 +530,7 @@
       shadowTex.colorSpace = THREE.SRGBColorSpace;
 
       const shadowMesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(size * 0.58, size * 0.22),
+        new THREE.PlaneGeometry(size * (rig.shadowWidthRatio ?? 0.58), size * (rig.shadowHeightRatio ?? 0.22)),
         new THREE.MeshBasicMaterial({
           map: shadowTex,
           transparent: true,
@@ -525,9 +544,12 @@
       return group;
     }
 
-    const player = createAvatar3DGroup(avatarIdParam, 1.52);
+    const player = createAvatar3DGroup(selectedAvatar);
     const playerAvatarMesh = player.getObjectByName('avatarMesh');
     const playerBaseY = playerAvatarMesh?.userData?.baseY ?? 0.52;
+    const walkHopAmp = selectedAvatar.rig3d?.walkHopAmp ?? 0.06;
+    const moveSpeed = selectedAvatar.rig3d?.walkSpeed ?? 0.045;
+
     player.position.set(0.35, -2.05, 0.35);
     player.renderOrder = 999;
     roomGroup.add(player);
@@ -758,7 +780,6 @@
 
         let moving = false;
         let moveDirX = 0;
-        const speed = 0.045;
 
         if (kx || ky) {
           moveTarget = null;
@@ -767,8 +788,8 @@
           targetMarker.visible = false;
           const len = Math.hypot(kx, ky);
           moveDirX = kx / len;
-          player.position.x += moveDirX * speed;
-          player.position.y += (ky / len) * speed;
+          player.position.x += moveDirX * moveSpeed;
+          player.position.y += (ky / len) * moveSpeed;
           clampToFloorPolygon(player.position);
           moving = true;
         } else if (moveTarget) {
@@ -776,7 +797,7 @@
           const dy = moveTarget.y - player.position.y;
           const dist = Math.hypot(dx, dy);
           if (dist > 0.08) {
-            const step = Math.min(speed, dist);
+            const step = Math.min(moveSpeed, dist);
             moveDirX = dx / dist;
             player.position.x += (dx / dist) * step;
             player.position.y += (dy / dist) * step;
@@ -799,7 +820,7 @@
 
         if (moving) {
           walkPhase += 0.2;
-          const hop = Math.abs(Math.sin(walkPhase)) * 0.06;
+          const hop = Math.abs(Math.sin(walkPhase)) * walkHopAmp;
           player.position.z = topZCounter + 0.05;
           if (playerAvatarMesh) {
             playerAvatarMesh.position.y = playerBaseY + hop;

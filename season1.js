@@ -101,7 +101,7 @@ window.SEASON_1_DATA = {
       icon: 'plant',
       question: '崔仁涉口中的凱特是？',
       options: ['玫瑰', '薰衣草', '含羞草', '向日葵'],
-      answer: 3,
+      answer: 2,
       explanation: '植物凱特(Kate)是仁涉到韓國買來當傾訴對象的含羞草盆栽。'
     },
     {
@@ -113,11 +113,11 @@ window.SEASON_1_DATA = {
       explanation: '李偶然被粉絲認出後，為了避免引起騷動抓仁涉去搭摩天輪躲避。'
     },
     {
-      itemName: '???',
-      icon: '???',
+      itemName: '代表武器',
+      icon: 'tool',
       question: '李偶然的代表武器是什麼？',
       options: ['板手', '赤手空拳', '劇本', '磚頭'],
-      answer: 4,
+      answer: 3,
       explanation: '李偶然的代表武器是磚頭，這也成為咖啡廳的周邊之一。'
     },
     {
@@ -130,15 +130,15 @@ window.SEASON_1_DATA = {
     },
     {
       itemName: '幸運物品',
-      icon: 'Stone',
+      icon: 'stone',
       question: '李偶然在遊樂園拍戲前讓仁涉保管什麼？',
       options: ['貴重物品', '外套', '幸運石', '手錶'],
       answer: 3,
-      explanation: '在遊樂園拍戲前李偶然擔心'珍貴的'幸運石會用丟，請仁涉代為保管。'
+      explanation: "在遊樂園拍戲前李偶然擔心'珍貴的'幸運石會用丟，請仁涉代為保管。"
     },
     {
       itemName: '狗狗',
-      icon: 'Dog',
+      icon: 'dog',
       question: '在位於金代表東海的別墅時，崔仁涉在歸還小狗前為什麼抱著小狗哭？',
       options: ['捨不得歸還小狗', '想起在韓國的種種挫折', '想起在美國的威爾，想念美國的家人和生活', '不小心被絆倒後內心脆弱'],
       answer: 3,
@@ -146,7 +146,7 @@ window.SEASON_1_DATA = {
     },
     {
       itemName: '劇本',
-      icon: 'Script',
+      icon: 'script',
       question: '李偶然和姜英模合拍的戲劇叫什麼？',
       options: ['屍速列車', '山有花', '陰屍路', '霧津紀行'],
       answer: 2,
@@ -162,7 +162,7 @@ window.SEASON_1_DATA = {
     },
     {
       itemName: '書',
-      icon: 'Book',
+      icon: 'book',
       question: '李偶然以照顧經紀人為由強拉仁涉回自己家，但仁涉停在門口不踏入是為什麼？',
       options: ['想到自己只想當一個不起眼的經紀人', '因為襪子太髒無法脫鞋進入', '怕打擾李偶然', '剛好接到公司電話有急事'],
       answer: 2,

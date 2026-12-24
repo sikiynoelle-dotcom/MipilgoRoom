@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3D 展間選角 — 像素記憶展間</title>
+  <title id="pageTitle">3D 展間選角 — 像素記憶展間</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
   <style>
@@ -81,8 +81,8 @@
       ← 返回大廳
     </a>
     <div class="flex gap-2">
-      <button id="btnLangZh" class="pixel-btn bg-[#f6c959] text-[#1a1510] px-3 py-1.5 text-xs">繁體中文</button>
-      <button id="btnLangKo" class="pixel-btn bg-[#352d47] text-[#f7f2e7] px-3 py-1.5 text-xs">한국어</button>
+      <button id="btnLangZh" type="button" class="pixel-btn bg-[#f6c959] text-[#1a1510] px-3 py-1.5 text-xs">繁體中文</button>
+      <button id="btnLangKo" type="button" class="pixel-btn bg-[#352d47] text-[#f7f2e7] px-3 py-1.5 text-xs">한국어</button>
     </div>
   </div>
 
@@ -336,12 +336,15 @@
         document.getElementById('uiRolePill').textContent = isKo ? item.roleKo : item.roleZh;
         document.getElementById('previewName').textContent = isKo ? item.nameKo : item.nameZh;
         document.getElementById('previewDesc').textContent = isKo ? item.descKo : item.descZh;
-        document.getElementById('metaIdText').textContent = `avatarId=${item.avatarId} (${item.id})`;
+        document.getElementById('uiMetaId').innerHTML = `${isKo ? '아바타 파라미터' : '化身參數'}：<span id="metaIdText" class="text-[#f6c959] font-bold">avatarId=${item.avatarId} (${item.id})</span>`;
       }
 
       function applyLanguage() {
         const isKo = currentLang === 'ko';
         document.documentElement.lang = isKo ? 'ko' : 'zh-Hant';
+        document.getElementById('pageTitle').textContent = isKo
+          ? '3D 방 캐릭터 선택 — 픽셀 기억 전시관'
+          : '3D 展間選角 — 像素記憶展間';
 
         const lobbyHref = `./index.html?lang=${encodeURIComponent(currentLang)}`;
         document.getElementById('btnTopBack').href = lobbyHref;
@@ -352,14 +355,15 @@
         document.getElementById('uiBadge').textContent = isKo ? '3D AVATAR SELECT ‧ 3D 캐릭터 선택' : '3D AVATAR SELECT ‧ 3D 房間選角';
         document.getElementById('uiTitle').textContent = isKo ? '3D 방에 입장할 캐릭터 선택' : '選擇你的 3D 展間化身';
         document.getElementById('uiSubtitle').textContent = isKo
-          ? '캐릭터를 고른 뒤 3D 기억 전시관으로 입장하세요.'
+          ? '캐릭터를 고른 뒤 3D 기억 전시관으로 입장하세요. (360° 시점 추적 및 챕터 연동 지원)'
           : '挑一位角色進入 3D 記憶展間（支援 360° 視角跟隨與後續章節傳遞）';
         document.getElementById('uiPickLabel').textContent = isKo ? '1. 4명 중 한 명을 선택하세요:' : '1. 選擇 4 位 3D 角色之一：';
         document.getElementById('uiNameLabel').textContent = isKo ? '2. 방문객 닉네임 입력:' : '2. 輸入訪客暱稱：';
         nicknameInput.placeholder = isKo ? '예: 우연의 수호자' : '例如：偶然的守護者';
         document.getElementById('btnRandom').textContent = isKo ? '🎲 랜덤 선택' : '🎲 隨機挑選角色';
         document.getElementById('btnConfirm').textContent = isKo ? '🚪 캐릭터 확정, 3D 방 입장!' : '🚪 確認化身，進入 3D 房間！';
-        document.getElementById('uiMetaNext').innerHTML = `${isKo ? '이동 페이지' : '目標房間'}：<span id="metaNextText" class="text-[#fdf6e7] font-bold">${nextPage}</span>`;
+        document.getElementById('uiMetaNext').innerHTML = `${isKo ? '대상 방' : '目標房間'}：<span id="metaNextText" class="text-[#fdf6e7] font-bold">${nextPage}</span>`;
+        document.getElementById('btnSkipOpening').textContent = isKo ? '건너뛰기 →' : '略過動畫 →';
 
         const activeCls = 'pixel-btn bg-[#f6c959] text-[#1a1510] px-3 py-1.5 text-xs';
         const idleCls = 'pixel-btn bg-[#352d47] text-[#f7f2e7] px-3 py-1.5 text-xs';

@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D 展間選角 — 像素記憶展間</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: #15131c;
+      color: #f7f2e7;
+      font-family: 'Noto Sans TC', 'Noto Sans KR', sans-serif;
+    }
+    .pixel-box {
+      background: #242030;
+      border: 4px solid #e7d3a3;
+      box-shadow: inset 0 0 0 4px #171420, 0 6px 0 #0d0b12;
+      border-radius: 6px;
+    }
+    .pixel-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      border: 3px solid #1b1712;
+      border-radius: 6px;
+      box-shadow: inset 0 3px 0 rgba(255,255,255,0.32), 0 4px 0 #141118;
+      transition: transform 0.08s ease, filter 0.12s ease;
+      cursor: pointer;
+    }
+    .pixel-btn:hover {
+      filter: brightness(1.08);
+      transform: translateY(-2px);
+    }
+    .pixel-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #141118;
+    }
+    .avatar-card {
+      background: #1b1724;
+      border: 3px solid #483f5e;
+      border-radius: 8px;
+      transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+      cursor: pointer;
+    }
+    .avatar-card:hover {
+      transform: translateY(-3px);
+      border-color: #cbbba0;
+    }
+    .avatar-card.is-selected {
+      border-color: #f6c959;
+      background: #2c253b;
+      box-shadow: 0 0 0 2px rgba(246, 201, 89, 0.35), 0 6px 0 #0d0b12;
+    }
+    .preview-stage {
+      background: radial-gradient(circle at 50% 35%, #37304a 0%, #1b1724 72%, #13101a 100%);
+      border: 3px solid #e7d3a3;
+      border-radius: 8px;
+    }
+    .sprite-img {
+      image-rendering: pixelated;
+    }
+    @keyframes standBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .stand-bob {
+      animation: standBob 2.2s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-center p-4 sm:p-6">
+
+  <!-- 頂部語系切換 -->
+  <div class="w-full max-w-4xl flex justify-between items-center gap-2 mb-3">
+    <a id="btnTopBack" href="./index.html" class="pixel-btn bg-[#352d47] text-[#f7f2e7] px-3 py-1.5 text-xs">
+      ← 返回大廳
+    </a>
+    <div class="flex gap-2">
+      <button id="btnLangZh" class="pixel-btn bg-[#f6c959] text-[#1a1510] px-3 py-1.5 text-xs">繁體中文</button>
+      <button id="btnLangKo" class="pixel-btn bg-[#352d47] text-[#f7f2e7] px-3 py-1.5 text-xs">한국어</button>
+    </div>
+  </div>
+
+  <!-- 主選角框 -->
+  <main class="w-full max-w-4xl pixel-box p-5 sm:p-8">
+    <div class="text-center mb-6">
+      <div id="uiBadge" class="inline-block bg-[#352d47] border-2 border-[#f6c959] text-[#f6c959] text-xs font-bold px-3 py-1 rounded-full mb-2">
+        3D AVATAR SELECT ‧ 3D 房間選角
+      </div>
+      <h1 id="uiTitle" class="text-2xl sm:text-4xl font-black text-[#fdf6e7]">
+        選擇你的 3D 展間化身
+      </h1>
+      <p id="uiSubtitle" class="text-xs sm:text-sm text-[#cbbba0] mt-1">
+        挑一位角色進入 3D 記憶展間（支援 360° 視角跟隨與後續章節傳遞）
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- 左側：3D 立牌預覽區 -->
+      <section class="lg:col-span-5 preview-stage p-5 flex flex-col items-center text-center">
+        <div id="uiRolePill" class="text-[11px] font-black tracking-wider uppercase px-3 py-0.5 rounded-full bg-[#f6c959] text-[#1a1510] mb-3">
+          頂級演員
+        </div>
+
+        <div class="relative w-44 h-48 flex items-end justify-center mb-3">
+          <img
+            id="previewAvatarImg"
+            src="./img/avatar_wooyeon.png"
+            alt="化身預覽"
+            class="sprite-img stand-bob max-h-44 w-auto object-contain relative z-10 drop-shadow-[0_10px_14px_rgba(0,0,0,0.55)]"
+          />
+          <div class="absolute bottom-2 w-28 h-6 rounded-full bg-black/50 blur-[3px]"></div>
+        </div>
+
+        <h2 id="previewName" class="text-xl font-black text-[#fdf6e7]">大明星李偶然</h2>
+        <p id="previewDesc" class="text-xs sm:text-sm text-[#d8cbb8] leading-relaxed mt-2 min-h-[4.5rem]">
+          深咖啡色頭髮、白 T 恤外搭敞開的黑色西裝外套與黑長褲，表面從容紳士，私下卻極具佔有慾。
+        </p>
+
+        <button id="btnRandom" type="button" class="pixel-btn bg-[#52796f] text-white px-4 py-2 text-xs sm:text-sm mt-4 w-full">
+          🎲 隨機挑選角色
+        </button>
+      </section>
+
+      <!-- 右側：4 人卡片 + 暱稱輸入 + 確認入場 -->
+      <section class="lg:col-span-7 flex flex-col gap-5">
+        <div>
+          <div id="uiPickLabel" class="text-sm font-black text-[#f6c959] mb-2.5">
+            1. 選擇 4 位 3D 角色之一：
+          </div>
+          <div id="avatarGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+        </div>
+
+        <div>
+          <label for="nicknameInput" id="uiNameLabel" class="block text-sm font-black text-[#f6c959] mb-2">
+            2. 輸入訪客暱稱：
+          </label>
+          <input
+            id="nicknameInput"
+            type="text"
+            maxlength="20"
+            placeholder="例如：偶然的守護者"
+            class="w-full px-4 py-2.5 rounded-md bg-[#171420] border-2 border-[#6b5d85] focus:border-[#f6c959] focus:outline-none text-sm font-bold text-[#fdf6e7]"
+          />
+        </div>
+
+        <div class="bg-[#191522] border border-[#483f5e] rounded-md p-3.5 text-xs text-[#cbbba0] space-y-1">
+          <div id="uiMetaNext">目標房間：<span id="metaNextText" class="text-[#fdf6e7] font-bold">season1_3d.html</span></div>
+          <div id="uiMetaId">化身參數：<span id="metaIdText" class="text-[#f6c959] font-bold">avatarId=0 (wooyeon)</span></div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3 pt-1">
+          <a id="btnBackBottom" href="./index.html" class="pixel-btn bg-[#352d47] text-[#f7f2e7] px-5 py-3 text-sm sm:w-40">
+            ← 返回大廳
+          </a>
+          <button id="btnConfirm" type="button" class="pixel-btn bg-[#e09f3e] text-[#1a1510] px-6 py-3.5 text-base flex-1">
+            🚪 確認化身，進入 3D 房間！
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- 若專案未先載入 avatars_3d.js，提供內建 4 人備援確保單檔也能獨立測試 -->
+  <script src="./avatars_3d.js" onerror="window.__AVATAR_3D_LOAD_FAILED__ = true;"></script>
+  <script>
+    (function () {
+      const STORAGE_KEY = 'pixel_gallery_lang';
+      const NICKNAME_KEY = 'pixel_gallery_3d_nickname';
+      const AVATAR_KEY = 'pixel_gallery_3d_avatar_id';
+
+      const FALLBACK_POOL = [
+        {
+          avatarId: '0',
+          id: 'wooyeon',
+          imageUrl: './img/avatar_wooyeon.png',
+          nameZh: '大明星李偶然',
+          nameKo: '이우연',
+          roleZh: '頂級演員',
+          roleKo: '톱스타 배우',
+          descZh: '深咖啡色頭髮、白 T 恤外搭敞開的黑色西裝外套與黑長褲，表面從容紳士，私下卻極具佔有慾。',
+          descKo: '여유로운 젠틀맨 같지만 내면에는 강한 집착과 소유욕을 품은 톱스타.'
+        },
+        {
+          avatarId: '1',
+          id: 'inseop',
+          imageUrl: './img/avatar_inseop.png',
+          nameZh: '經紀人崔仁涉',
+          nameKo: '최인섭',
+          roleZh: '隨行經紀人',
+          roleKo: '매니저',
+          descZh: '褐色頭髮且個性拘謹，目標成為沒存在感、期滿被開除的經紀人，完美掌握偶然所有喜好。',
+          descKo: '신중하고 절제된 성격으로 우연의 취향과 동선을 완벽히 파악하는 매니저.'
+        },
+        {
+          avatarId: '2',
+          id: 'philip',
+          imageUrl: './img/avatar_philip.png',
+          nameZh: '菲利浦 (Philip)',
+          nameKo: '필립',
+          roleZh: '白馬王子',
+          roleKo: '프린스',
+          descZh: '眾人眼中的白馬王子，每天都有不同女生想成為他法拉利的副駕。',
+          descKo: '화려한 존재감과 여유를 지닌 인기남.'
+        },
+        {
+          avatarId: '3',
+          id: 'peter',
+          imageUrl: './img/avatar_peter.png',
+          nameZh: '小彼得 (Peter)',
+          nameKo: '피터',
+          roleZh: '純真追夢者',
+          roleKo: '피터',
+          descZh: '大眼單純的小彼得，脆弱又擁有許多夢想。',
+          descKo: '맑은 눈과 여린 마음, 많은 꿈을 품은 인물.'
+        }
+      ];
+
+      const pool = (Array.isArray(window.AVATAR_3D_POOL) && window.AVATAR_3D_POOL.length >= 4)
+        ? window.AVATAR_3D_POOL.slice(0, 4)
+        : FALLBACK_POOL;
+
+      const params = new URLSearchParams(window.location.search);
+      const ALLOWED_NEXT = new Set([
+        'season1_3d.html',
+        'season2_3d.html',
+        'season3_3d.html',
+        'corridor_s1_s2.html',
+        'corridor_s2_s3.html'
+      ]);
+      const rawNext = (params.get('next') || 'season1_3d.html').replace(/^\.\//, '');
+      const nextPage = ALLOWED_NEXT.has(rawNext) ? rawNext : 'season1_3d.html';
+
+      function readLang() {
+        const q = params.get('lang');
+        if (q === 'ko' || q === 'zh') return q;
+        try { return localStorage.getItem(STORAGE_KEY) || 'zh'; } catch (e) { return 'zh'; }
+      }
+
+      function writeLang(lang) {
+        try { localStorage.setItem(STORAGE_KEY, lang); } catch (e) {}
+      }
+
+      function readSavedAvatarId() {
+        const q = params.get('avatarId');
+        if (q && pool.some(p => p.avatarId === q || p.id === q)) {
+          const found = pool.find(p => p.avatarId === q || p.id === q);
+          return found.avatarId;
+        }
+        try {
+          const saved = localStorage.getItem(AVATAR_KEY);
+          if (saved && pool.some(p => p.avatarId === saved || p.id === saved)) {
+            return pool.find(p => p.avatarId === saved || p.id === saved).avatarId;
+          }
+        } catch (e) {}
+        return pool[0].avatarId;
+      }
+
+      function readSavedNickname() {
+        const q = params.get('name');
+        if (q && q.trim()) return q.trim();
+        try { return localStorage.getItem(NICKNAME_KEY) || ''; } catch (e) { return ''; }
+      }
+
+      let currentLang = readLang();
+      let selectedAvatarId = readSavedAvatarId();
+
+      const nicknameInput = document.getElementById('nicknameInput');
+      nicknameInput.value = readSavedNickname();
+
+      function getSelectedAvatar() {
+        return pool.find(p => p.avatarId === selectedAvatarId) || pool[0];
+      }
+
+      function renderGrid() {
+        const grid = document.getElementById('avatarGrid');
+        grid.innerHTML = '';
+        pool.forEach((item) => {
+          const isSelected = item.avatarId === selectedAvatarId;
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = `avatar-card p-2.5 flex flex-col items-center text-center ${isSelected ? 'is-selected' : ''}`;
+          const label = currentLang === 'ko' ? item.nameKo : item.nameZh;
+          card.innerHTML = `
+            <div class="w-full h-20 flex items-center justify-center mb-1.5">
+              <img src="${item.imageUrl}" alt="${label}" class="sprite-img max-h-20 w-auto object-contain" />
+            </div>
+            <div class="text-xs font-black text-[#fdf6e7] leading-tight line-clamp-2">${label}</div>
+          `;
+          card.addEventListener('click', () => {
+            selectedAvatarId = item.avatarId;
+            try { localStorage.setItem(AVATAR_KEY, selectedAvatarId); } catch (e) {}
+            renderGrid();
+            renderPreview();
+          });
+          grid.appendChild(card);
+        });
+      }
+
+      function renderPreview() {
+        const item = getSelectedAvatar();
+        const isKo = currentLang === 'ko';
+        const imgEl = document.getElementById('previewAvatarImg');
+        imgEl.src = item.imageUrl;
+        imgEl.alt = isKo ? item.nameKo : item.nameZh;
+
+        document.getElementById('uiRolePill').textContent = isKo ? item.roleKo : item.roleZh;
+        document.getElementById('previewName').textContent = isKo ? item.nameKo : item.nameZh;
+        document.getElementById('previewDesc').textContent = isKo ? item.descKo : item.descZh;
+        document.getElementById('metaIdText').textContent = `avatarId=${item.avatarId} (${item.id})`;
+      }
+
+      function applyLanguage() {
+        const isKo = currentLang === 'ko';
+        document.documentElement.lang = isKo ? 'ko' : 'zh-Hant';
+
+        const lobbyHref = `./index.html?lang=${encodeURIComponent(currentLang)}`;
+        document.getElementById('btnTopBack').href = lobbyHref;
+        document.getElementById('btnBackBottom').href = lobbyHref;
+
+        document.getElementById('btnTopBack').textContent = isKo ? '← 로비로' : '← 返回大廳';
+        document.getElementById('btnBackBottom').textContent = isKo ? '← 로비로' : '← 返回大廳';
+        document.getElementById('uiBadge').textContent = isKo ? '3D AVATAR SELECT ‧ 3D 캐릭터 선택' : '3D AVATAR SELECT ‧ 3D 房間選角';
+        document.getElementById('uiTitle').textContent = isKo ? '3D 방에 입장할 캐릭터 선택' : '選擇你的 3D 展間化身';
+        document.getElementById('uiSubtitle').textContent = isKo
+          ? '캐릭터를 고른 뒤 3D 기억 전시관으로 입장하세요.'
+          : '挑一位角色進入 3D 記憶展間（支援 360° 視角跟隨與後續章節傳遞）';
+        document.getElementById('uiPickLabel').textContent = isKo ? '1. 4명 중 한 명을 선택하세요:' : '1. 選擇 4 位 3D 角色之一：';
+        document.getElementById('uiNameLabel').textContent = isKo ? '2. 방문객 닉네임 입력:' : '2. 輸入訪客暱稱：';
+        nicknameInput.placeholder = isKo ? '예: 우연의 수호자' : '例如：偶然的守護者';
+        document.getElementById('btnRandom').textContent = isKo ? '🎲 랜덤 선택' : '🎲 隨機挑選角色';
+        document.getElementById('btnConfirm').textContent = isKo ? '🚪 캐릭터 확정, 3D 방 입장!' : '🚪 確認化身，進入 3D 房間！';
+        document.getElementById('uiMetaNext').innerHTML = `${isKo ? '이동 페이지' : '目標房間'}：<span id="metaNextText" class="text-[#fdf6e7] font-bold">${nextPage}</span>`;
+
+        const activeCls = 'pixel-btn bg-[#f6c959] text-[#1a1510] px-3 py-1.5 text-xs';
+        const idleCls = 'pixel-btn bg-[#352d47] text-[#f7f2e7] px-3 py-1.5 text-xs';
+        document.getElementById('btnLangZh').className = !isKo ? activeCls : idleCls;
+        document.getElementById('btnLangKo').className = isKo ? activeCls : idleCls;
+
+        renderGrid();
+        renderPreview();
+      }
+
+      document.getElementById('btnLangZh').addEventListener('click', () => {
+        currentLang = 'zh';
+        writeLang('zh');
+        applyLanguage();
+      });
+      document.getElementById('btnLangKo').addEventListener('click', () => {
+        currentLang = 'ko';
+        writeLang('ko');
+        applyLanguage();
+      });
+
+      document.getElementById('btnRandom').addEventListener('click', () => {
+        const candidates = pool.filter(p => p.avatarId !== selectedAvatarId);
+        const picked = candidates[Math.floor(Math.random() * candidates.length)] || pool[0];
+        selectedAvatarId = picked.avatarId;
+        try { localStorage.setItem(AVATAR_KEY, selectedAvatarId); } catch (e) {}
+        renderGrid();
+        renderPreview();
+      });
+
+      document.getElementById('btnConfirm').addEventListener('click', () => {
+        const item = getSelectedAvatar();
+        const rawName = nicknameInput.value.trim();
+        const finalName = rawName || (currentLang === 'ko' ? '방문객' : '訪客');
+        try {
+          localStorage.setItem(NICKNAME_KEY, finalName);
+          localStorage.setItem(AVATAR_KEY, item.avatarId);
+          writeLang(currentLang);
+        } catch (e) {}
+
+        const qs = new URLSearchParams({
+          lang: currentLang,
+          name: finalName,
+          avatarId: item.avatarId
+        });
+        window.location.href = `./${nextPage}?${qs.toString()}`;
+      });
+
+      applyLanguage();
+    })();
+  </script>
+</body>
+</html>

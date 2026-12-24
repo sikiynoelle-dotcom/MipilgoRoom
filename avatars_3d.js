@@ -1,17 +1,20 @@
 /* ============================================================================
    《未必故意的戀愛史》3D 展間專用化身設定檔 (avatars_3d.js)
-   對應圖片：
-   - ./img/avatar_wooyeon.png (李偶然)
-   - ./img/avatar_inseop.png  (崔仁涉)
-   - ./img/avatar_philip.png  (菲利浦)
-   - ./img/avatar_peter.png   (小彼得)
+   4 向貼圖（./img/ 已上傳完整）：
+   - front / left / right / back
    ============================================================================ */
 
 window.AVATAR_3D_POOL = [
   {
     avatarId: '0',
     id: 'wooyeon',
-    imageUrl: './img/avatar_wooyeon.png',
+    imageUrl: './img/avatar_wooyeon_front.png',
+    directions: {
+      front: './img/avatar_wooyeon_front.png',
+      left: './img/avatar_wooyeon_left.png',
+      right: './img/avatar_wooyeon_right.png',
+      back: './img/avatar_wooyeon_back.png'
+    },
     nameZh: '大明星李偶然',
     nameKo: '이우연',
     roleZh: '頂級演員',
@@ -30,7 +33,13 @@ window.AVATAR_3D_POOL = [
   {
     avatarId: '1',
     id: 'inseop',
-    imageUrl: './img/avatar_inseop.png',
+    imageUrl: './img/avatar_inseop_front.png',
+    directions: {
+      front: './img/avatar_inseop_front.png',
+      left: './img/avatar_inseop_left.png',
+      right: './img/avatar_inseop_right.png',
+      back: './img/avatar_inseop_back.png'
+    },
     nameZh: '經紀人崔仁涉',
     nameKo: '최인섭',
     roleZh: '隨行經紀人',
@@ -49,7 +58,13 @@ window.AVATAR_3D_POOL = [
   {
     avatarId: '2',
     id: 'philip',
-    imageUrl: './img/avatar_philip.png',
+    imageUrl: './img/avatar_philip_front.png',
+    directions: {
+      front: './img/avatar_philip_front.png',
+      left: './img/avatar_philip_left.png',
+      right: './img/avatar_philip_right.png',
+      back: './img/avatar_philip_back.png'
+    },
     nameZh: '菲利浦 (Philip)',
     nameKo: '필립',
     roleZh: '白馬王子',
@@ -68,7 +83,13 @@ window.AVATAR_3D_POOL = [
   {
     avatarId: '3',
     id: 'peter',
-    imageUrl: './img/avatar_peter.png',
+    imageUrl: './img/avatar_peter_front.png',
+    directions: {
+      front: './img/avatar_peter_front.png',
+      left: './img/avatar_peter_left.png',
+      right: './img/avatar_peter_right.png',
+      back: './img/avatar_peter_back.png'
+    },
     nameZh: '小彼得 (Peter)',
     nameKo: '피터',
     roleZh: '純真追夢者',
@@ -76,10 +97,10 @@ window.AVATAR_3D_POOL = [
     descZh: '大眼單純的小彼得，脆弱又擁有許多夢想。',
     descKo: '맑은 눈과 여린 마음, 많은 꿈을 품은 인물.',
     rig3d: {
-      spriteSize: 1.48,
+      spriteSize: 1.52,
       baseYRatio: 0.34,
-      shadowWidthRatio: 0.56,
-      shadowHeightRatio: 0.21,
+      shadowWidthRatio: 0.58,
+      shadowHeightRatio: 0.22,
       walkHopAmp: 0.068,
       walkSpeed: 0.046
     }
@@ -87,9 +108,15 @@ window.AVATAR_3D_POOL = [
 ];
 
 window.getAvatar3DByKey = function getAvatar3DByKey(key) {
-  const k = String(key ?? '0');
+  const k = String(key ?? '0').trim();
   return (
     window.AVATAR_3D_POOL.find((item) => item.avatarId === k || item.id === k) ||
     window.AVATAR_3D_POOL[0]
   );
+};
+
+window.getAvatar3DSpriteUrl = function getAvatar3DSpriteUrl(key, dir = 'front') {
+  const item = window.getAvatar3DByKey(key);
+  const dirs = item.directions || {};
+  return dirs[dir] || dirs.front || item.imageUrl;
 };

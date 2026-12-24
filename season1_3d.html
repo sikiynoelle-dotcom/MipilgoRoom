@@ -8,7 +8,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; user-select: none; }
-    body { margin: 0; overflow: hidden; background: #f5f2eb; color: #f7f2e7; font-family: 'Noto Sans TC', 'Noto Sans KR', sans-serif; }
+    body { margin: 0; overflow: hidden; background: #ebe5d8; color: #f7f2e7; font-family: 'Noto Sans TC', 'Noto Sans KR', sans-serif; }
     #hud { position: fixed; top: 12px; left: 12px; right: 12px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; align-items: center; pointer-events: none; z-index: 20; }
     .hud-card { pointer-events: auto; background: rgba(30,26,41,0.92); border: 2px solid #e7d3a3; border-radius: 8px; padding: 7px 12px; font-size: 13px; }
     #prompt { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 20; display: flex; gap: 10px; }
@@ -87,8 +87,8 @@
 
     const ROOM_TEXTURE_URL = './img/season1_room.jpeg';
     const MAX_CAM_YAW = 0.55;
-    const PHOTO_SCALE = 0.75; // 縮小成原本的 75%
-    const CORRIDOR_EXIT = { x: 0.92, y: -1.18 }; // 走廊出口／紅色箭頭位置
+    const PHOTO_SCALE = 0.75;
+    const CORRIDOR_EXIT = { x: 0.92, y: -1.18 };
 
     const params = new URLSearchParams(window.location.search);
     const lang = params.get('lang') || (() => {
@@ -106,33 +106,16 @@
           imageUrl: './img/avatar_wooyeon.png',
           nameZh: '大明星李偶然',
           nameKo: '이우연',
-          rig3d: {
-            spriteSize: 1.52,
-            baseYRatio: 0.34,
-            shadowWidthRatio: 0.58,
-            shadowHeightRatio: 0.22,
-            walkHopAmp: 0.06,
-            walkSpeed: 0.045
-          }
+          rig3d: { spriteSize: 1.52, baseYRatio: 0.34, shadowWidthRatio: 0.58, shadowHeightRatio: 0.22, walkHopAmp: 0.06, walkSpeed: 0.045 }
         };
 
-    const queryStr = new URLSearchParams({
-      lang,
-      name: playerName,
-      avatarId: selectedAvatar.avatarId
-    }).toString();
-    const corridorQuery = new URLSearchParams({
-      lang,
-      name: playerName,
-      avatarId: selectedAvatar.avatarId,
-      from: 'season1'
-    }).toString();
+    const queryStr = new URLSearchParams({ lang, name: playerName, avatarId: selectedAvatar.avatarId }).toString();
+    const corridorQuery = new URLSearchParams({ lang, name: playerName, avatarId: selectedAvatar.avatarId, from: 'season1' }).toString();
 
     document.getElementById('btnLobby').href = `./index.html?lang=${encodeURIComponent(lang)}`;
     document.getElementById('btn2d').href = `./LoveHistoryCausedbyWillful%20Negligence.html?${queryStr}`;
     document.getElementById('btnNextRoom').href = `./corridor_s1_s2.html?${corridorQuery}`;
 
-    // Web Audio API 內建合成音效（免額外音檔，跟隨使用者點擊解鎖）
     let audioCtx = null;
     let soundMuted = false;
     const btnMute = document.getElementById('btnMute');
@@ -148,9 +131,7 @@
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
       if (!AudioContextClass) return null;
       if (!audioCtx) audioCtx = new AudioContextClass();
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume().catch(() => {});
-      }
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
       return audioCtx;
     }
 
@@ -173,32 +154,19 @@
 
     const sfx = {
       click: () => playTone(620, 0.06, 'triangle', 0, 0.08),
-      correct: () => {
-        playTone(587.33, 0.11, 'sine', 0, 0.12);
-        playTone(880, 0.18, 'triangle', 0.09, 0.13);
-      },
-      wrong: () => {
-        playTone(230, 0.14, 'sawtooth', 0, 0.08);
-        playTone(175, 0.18, 'sine', 0.1, 0.09);
-      },
-      complete: () => {
-        playTone(523.25, 0.14, 'triangle', 0, 0.12);
-        playTone(659.25, 0.14, 'triangle', 0.12, 0.12);
-        playTone(783.99, 0.28, 'sine', 0.24, 0.14);
-      }
+      correct: () => { playTone(587.33, 0.11, 'sine', 0, 0.12); playTone(880, 0.18, 'triangle', 0.09, 0.13); },
+      wrong: () => { playTone(230, 0.14, 'sawtooth', 0, 0.08); playTone(175, 0.18, 'sine', 0.1, 0.09); },
+      complete: () => { playTone(523.25, 0.14, 'triangle', 0, 0.12); playTone(659.25, 0.14, 'triangle', 0.12, 0.12); playTone(783.99, 0.28, 'sine', 0.24, 0.14); }
     };
 
     btnMute.onclick = () => {
       soundMuted = !soundMuted;
       updateMuteButton();
-      if (!soundMuted) {
-        ensureAudioContext();
-        sfx.click();
-      }
+      if (!soundMuted) { ensureAudioContext(); sfx.click(); }
     };
 
-    window.addEventListener('pointerdown', () => { ensureAudioContext(); }, { passive: true });
-    window.addEventListener('keydown', () => { ensureAudioContext(); }, { passive: true });
+    window.addEventListener('pointerdown', () => ensureAudioContext(), { passive: true });
+    window.addEventListener('keydown', () => ensureAudioContext(), { passive: true });
 
     const charLabel = isKo ? selectedAvatar.nameKo : selectedAvatar.nameZh;
     if (isKo) {
@@ -237,17 +205,16 @@
     document.body.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#f5f2eb');
+    scene.background = new THREE.Color('#ebe5d8');
 
     const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
     scene.add(new THREE.AmbientLight(0xffffff, 1.0));
 
-    // 1. 房間底圖（去除外圍白邊）
     const roomGroup = new THREE.Group();
     const loader = new THREE.TextureLoader();
     const roomPlane = new THREE.Mesh(
       new THREE.PlaneGeometry(12, 8),
-      new THREE.MeshBasicMaterial({ color: 0xf5f2eb, transparent: true, alphaTest: 0.05 })
+      new THREE.MeshBasicMaterial({ color: 0xebe5d8, transparent: true, alphaTest: 0.05 })
     );
 
     function removeOuterWhiteBorder(img) {
@@ -256,16 +223,28 @@
       c.height = img.naturalHeight || img.height;
       const rctx = c.getContext('2d');
       rctx.drawImage(img, 0, 0);
+
       const imgData = rctx.getImageData(0, 0, c.width, c.height);
       const d = imgData.data;
-      const w = c.width, h = c.height;
+      const w = c.width;
+      const h = c.height;
 
       const visited = new Uint8Array(w * h);
       const queue = new Int32Array(w * h);
-      let head = 0, tail = 0;
+      let head = 0;
+      let tail = 0;
 
-      const isNearWhite = (idx) => d[idx] >= 244 && d[idx + 1] >= 242 && d[idx + 2] >= 235;
-      const pushIfEdge = (x, y) => {
+      const isNearWhite = (idx) => {
+        const r = d[idx];
+        const g = d[idx + 1];
+        const b = d[idx + 2];
+        const minCh = Math.min(r, g, b);
+        const maxDiff = Math.max(r, g, b) - minCh;
+        return minCh >= 218 && maxDiff <= 26;
+      };
+
+      const pushSeed = (x, y) => {
+        if (x < 0 || x >= w || y < 0 || y >= h) return;
         const p = y * w + x;
         if (visited[p]) return;
         const idx = p * 4;
@@ -275,28 +254,39 @@
         }
       };
 
-      for (let x = 0; x < w; x++) { pushIfEdge(x, 0); pushIfEdge(x, h - 1); }
-      for (let y = 0; y < h; y++) { pushIfEdge(0, y); pushIfEdge(w - 1, y); }
+      const borderPad = Math.min(3, Math.floor(Math.min(w, h) / 2));
+      for (let pad = 0; pad < borderPad; pad++) {
+        for (let x = 0; x < w; x++) {
+          pushSeed(x, pad);
+          pushSeed(x, h - 1 - pad);
+        }
+        for (let y = 0; y < h; y++) {
+          pushSeed(pad, y);
+          pushSeed(w - 1 - pad, y);
+        }
+      }
 
       while (head < tail) {
         const p = queue[head++];
         const x = p % w;
         const y = (p - x) / w;
-        if (x > 0) pushIfEdge(x - 1, y);
-        if (x < w - 1) pushIfEdge(x + 1, y);
-        if (y > 0) pushIfEdge(x, y - 1);
-        if (y < h - 1) pushIfEdge(x, y + 1);
+        if (x > 0) pushSeed(x - 1, y);
+        if (x < w - 1) pushSeed(x + 1, y);
+        if (y > 0) pushSeed(x, y - 1);
+        if (y < h - 1) pushSeed(x, y + 1);
       }
 
       for (let p = 0; p < w * h; p++) {
         if (visited[p]) d[p * 4 + 3] = 0;
       }
+
       rctx.putImageData(imgData, 0, 0);
 
       const tex = new THREE.CanvasTexture(c);
       tex.colorSpace = THREE.SRGBColorSpace;
-      tex.magFilter = THREE.NearestFilter;
-      tex.minFilter = THREE.NearestFilter;
+      tex.magFilter = THREE.LinearFilter;
+      tex.minFilter = THREE.LinearMipmapLinearFilter;
+      tex.generateMipmaps = true;
       return tex;
     }
 
@@ -315,27 +305,18 @@
     roomGroup.add(backPlate);
     scene.add(roomGroup);
 
-    // 2. 地板可走動多邊形（隱藏邊界線，僅做內部碰撞限制）
     const FLOOR_POLYGON = [
-      { x: -1.85, y: -2.45 },
-      { x: -0.75, y: -1.85 },
-      { x:  0.10, y: -1.10 },
-      { x:  1.95, y: -0.15 },
-      { x:  3.55, y: -1.15 },
-      { x:  2.75, y: -2.10 },
-      { x:  1.35, y: -2.75 },
-      { x:  0.65, y: -2.45 },
-      { x:  0.15, y: -2.85 },
+      { x: -1.85, y: -2.45 }, { x: -0.75, y: -1.85 }, { x: 0.10, y: -1.10 },
+      { x: 1.95, y: -0.15 },  { x: 3.55, y: -1.15 },  { x: 2.75, y: -2.10 },
+      { x: 1.35, y: -2.75 },  { x: 0.65, y: -2.45 },  { x: 0.15, y: -2.85 },
       { x: -0.95, y: -3.25 }
     ];
 
     function pointInPolygon(x, y, poly) {
       let inside = false;
       for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-        const xi = poly[i].x, yi = poly[i].y;
-        const xj = poly[j].x, yj = poly[j].y;
-        const intersect = ((yi > y) !== (yj > y)) &&
-          (x < ((xj - xi) * (y - yi)) / ((yj - yi) || 1e-6) + xi);
+        const xi = poly[i].x, yi = poly[i].y, xj = poly[j].x, yj = poly[j].y;
+        const intersect = ((yi > y) !== (yj > y)) && (x < ((xj - xi) * (y - yi)) / ((yj - yi) || 1e-6) + xi);
         if (intersect) inside = !inside;
       }
       return inside;
@@ -350,11 +331,9 @@
 
     function clampToFloorPolygon(pos) {
       if (pointInPolygon(pos.x, pos.y, FLOOR_POLYGON)) return;
-      let best = FLOOR_POLYGON[0];
-      let bestDist = Infinity;
+      let best = FLOOR_POLYGON[0], bestDist = Infinity;
       for (let i = 0; i < FLOOR_POLYGON.length; i++) {
-        const a = FLOOR_POLYGON[i];
-        const b = FLOOR_POLYGON[(i + 1) % FLOOR_POLYGON.length];
+        const a = FLOOR_POLYGON[i], b = FLOOR_POLYGON[(i + 1) % FLOOR_POLYGON.length];
         const cp = closestPointOnSegment(pos.x, pos.y, a.x, a.y, b.x, b.y);
         const d = Math.hypot(pos.x - cp.x, pos.y - cp.y);
         if (d < bestDist) { bestDist = d; best = cp; }
@@ -363,7 +342,6 @@
       pos.y = best.y;
     }
 
-    // 3. 散落在地板上的 10 張照片
     const PHOTO_SPOTS = [
       { x: -1.25, y: -2.50, rot: -0.14, tint: '#e9d8a6', accent: '#9b2226' },
       { x: -0.82, y: -2.28, rot:  0.11, tint: '#f4e1d2', accent: '#3d5a80' },
@@ -382,7 +360,6 @@
       c.width = 160;
       c.height = 120;
       const pctx = c.getContext('2d');
-
       pctx.fillStyle = 'rgba(0,0,0,0.24)';
       pctx.fillRect(10, 12, 144, 102);
       pctx.fillStyle = '#fffdf8';
@@ -390,7 +367,6 @@
       pctx.strokeStyle = '#6c584c';
       pctx.lineWidth = 3;
       pctx.strokeRect(4, 4, 144, 102);
-
       pctx.fillStyle = spot.tint;
       pctx.fillRect(12, 12, 128, 68);
       pctx.fillStyle = spot.accent;
@@ -401,13 +377,11 @@
       pctx.fill();
       pctx.fillStyle = '#2c241d';
       pctx.fillRect(12, 66, 128, 14);
-
       pctx.fillStyle = '#2c241d';
-      pctx.font = '900 18px sans-serif';
+      pctx.font = '900 16px sans-serif';
       pctx.textAlign = 'center';
       pctx.textBaseline = 'middle';
       pctx.fillText(`Q${index + 1} · ${titleText.slice(0, 5)}`, 76, 93);
-
       const tex = new THREE.CanvasTexture(c);
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.magFilter = THREE.NearestFilter;
@@ -418,33 +392,15 @@
     const baseCardW = 0.92 * PHOTO_SCALE;
     const baseCardH = 0.69 * PHOTO_SCALE;
     let topZCounter = 0.10;
-
     const photoCards = [];
     const fadingCards = [];
 
     PHOTO_SPOTS.forEach((spot, qIdx) => {
       const clampedSpot = { x: spot.x, y: spot.y };
       clampToFloorPolygon(clampedSpot);
-
       const qData = questions[qIdx];
       const label = qData?.itemName || (isKo ? `기억 ${qIdx + 1}` : `線索 ${qIdx + 1}`);
-      const mat = new THREE.MeshBasicMaterial({
-        map: makePhotoCardTexture(qIdx, spot, label),
-        transparent: true,
-        opacity: 1,
-        depthWrite: false
-      });
-
-      if (qData?.imageUrl) {
-        loader.load(qData.imageUrl, (tex) => {
-          tex.colorSpace = THREE.SRGBColorSpace;
-          tex.magFilter = THREE.NearestFilter;
-          tex.minFilter = THREE.NearestFilter;
-          mat.map = tex;
-          mat.needsUpdate = true;
-        });
-      }
-
+      const mat = new THREE.MeshBasicMaterial({ map: makePhotoCardTexture(qIdx, spot, label), transparent: true, opacity: 1, depthWrite: false });
       topZCounter += 0.015;
       const mesh = new THREE.Mesh(new THREE.PlaneGeometry(baseCardW, baseCardH), mat);
       mesh.position.set(clampedSpot.x, clampedSpot.y, topZCounter);
@@ -461,29 +417,15 @@
       card.renderOrder = Math.round(topZCounter * 1000);
     }
 
-    // 3B. 全部答對後顯示的紅色走廊箭頭
     const corridorArrowGroup = new THREE.Group();
     const arrowShape = new THREE.Shape();
-    arrowShape.moveTo(-0.34, -0.14);
-    arrowShape.lineTo(0.08, -0.14);
-    arrowShape.lineTo(0.08, -0.32);
-    arrowShape.lineTo(0.46, 0.0);
-    arrowShape.lineTo(0.08, 0.32);
-    arrowShape.lineTo(0.08, 0.14);
-    arrowShape.lineTo(-0.34, 0.14);
-    arrowShape.closePath();
-
-    const arrowMesh = new THREE.Mesh(
-      new THREE.ShapeGeometry(arrowShape),
-      new THREE.MeshBasicMaterial({ color: 0xe63946, transparent: true, opacity: 0.95, depthWrite: false })
-    );
-    const arrowOutline = new THREE.Mesh(
-      new THREE.ShapeGeometry(arrowShape),
-      new THREE.MeshBasicMaterial({ color: 0xfff3b0, transparent: true, opacity: 0.45, depthWrite: false })
-    );
+    arrowShape.moveTo(-0.34, -0.14); arrowShape.lineTo(0.08, -0.14); arrowShape.lineTo(0.08, -0.32);
+    arrowShape.lineTo(0.46, 0.0); arrowShape.lineTo(0.08, 0.32); arrowShape.lineTo(0.08, 0.14);
+    arrowShape.lineTo(-0.34, 0.14); arrowShape.closePath();
+    const arrowMesh = new THREE.Mesh(new THREE.ShapeGeometry(arrowShape), new THREE.MeshBasicMaterial({ color: 0xe63946, transparent: true, opacity: 0.95, depthWrite: false }));
+    const arrowOutline = new THREE.Mesh(new THREE.ShapeGeometry(arrowShape), new THREE.MeshBasicMaterial({ color: 0xfff3b0, transparent: true, opacity: 0.45, depthWrite: false }));
     arrowOutline.scale.setScalar(1.18);
     arrowOutline.position.z = -0.01;
-
     corridorArrowGroup.add(arrowOutline, arrowMesh);
     corridorArrowGroup.position.set(CORRIDOR_EXIT.x, CORRIDOR_EXIT.y, 0.55);
     corridorArrowGroup.rotation.z = Math.PI * 0.42;
@@ -491,26 +433,15 @@
     corridorArrowGroup.visible = false;
     roomGroup.add(corridorArrowGroup);
 
-    // 4. 選定角色建立（使用 avatars_3d.js 的 3D 化身貼圖與 rig3d 參數）
     function createAvatar3DGroup(avatarMeta) {
       const rig = avatarMeta.rig3d || {};
       const size = rig.spriteSize ?? 1.52;
       const group = new THREE.Group();
-
       const tex = loader.load(avatarMeta.imageUrl);
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.minFilter = THREE.LinearFilter;
       tex.magFilter = THREE.LinearFilter;
-
-      const avatarMesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(size, size),
-        new THREE.MeshBasicMaterial({
-          map: tex,
-          transparent: true,
-          alphaTest: 0.08,
-          depthWrite: false
-        })
-      );
+      const avatarMesh = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.08, depthWrite: false }));
       const baseY = size * (rig.baseYRatio ?? 0.34);
       avatarMesh.position.set(0, baseY, 0.04);
       avatarMesh.userData.baseY = baseY;
@@ -518,29 +449,17 @@
       group.add(avatarMesh);
 
       const shadowCanvas = document.createElement('canvas');
-      shadowCanvas.width = 64;
-      shadowCanvas.height = 64;
+      shadowCanvas.width = 64; shadowCanvas.height = 64;
       const sctx = shadowCanvas.getContext('2d');
       const grad = sctx.createRadialGradient(32, 32, 4, 32, 32, 28);
-      grad.addColorStop(0, 'rgba(24, 18, 14, 0.42)');
-      grad.addColorStop(1, 'rgba(24, 18, 14, 0)');
-      sctx.fillStyle = grad;
-      sctx.fillRect(0, 0, 64, 64);
+      grad.addColorStop(0, 'rgba(24, 18, 14, 0.42)'); grad.addColorStop(1, 'rgba(24, 18, 14, 0)');
+      sctx.fillStyle = grad; sctx.fillRect(0, 0, 64, 64);
       const shadowTex = new THREE.CanvasTexture(shadowCanvas);
       shadowTex.colorSpace = THREE.SRGBColorSpace;
-
-      const shadowMesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(size * (rig.shadowWidthRatio ?? 0.58), size * (rig.shadowHeightRatio ?? 0.22)),
-        new THREE.MeshBasicMaterial({
-          map: shadowTex,
-          transparent: true,
-          depthWrite: false
-        })
-      );
+      const shadowMesh = new THREE.Mesh(new THREE.PlaneGeometry(size * (rig.shadowWidthRatio ?? 0.58), size * (rig.shadowHeightRatio ?? 0.22)), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }));
       shadowMesh.position.set(0, -size * 0.14, 0.01);
       shadowMesh.name = 'shadowMesh';
       group.add(shadowMesh);
-
       return group;
     }
 
@@ -549,41 +468,25 @@
     const playerBaseY = playerAvatarMesh?.userData?.baseY ?? 0.52;
     const walkHopAmp = selectedAvatar.rig3d?.walkHopAmp ?? 0.06;
     const moveSpeed = selectedAvatar.rig3d?.walkSpeed ?? 0.045;
-
     player.position.set(0.35, -2.05, 0.35);
     player.renderOrder = 999;
     roomGroup.add(player);
 
-    const targetMarker = new THREE.Mesh(
-      new THREE.RingGeometry(0.09, 0.15, 16),
-      new THREE.MeshBasicMaterial({ color: 0xf6c959, transparent: true, opacity: 0.85, depthWrite: false })
-    );
+    const targetMarker = new THREE.Mesh(new THREE.RingGeometry(0.09, 0.15, 16), new THREE.MeshBasicMaterial({ color: 0xf6c959, transparent: true, opacity: 0.85, depthWrite: false }));
     targetMarker.visible = false;
     targetMarker.renderOrder = 990;
     roomGroup.add(targetMarker);
 
-    // 5. 控制：只有 Click 才移動；重疊照片只開最上面那張；全對後可點紅色箭頭開走廊 Modal
     const keys = {};
-    let nearestHotspot = null;
-    let nearCorridor = false;
-    let camYaw = 0;
-    let isDragging = false, lastX = 0, clickDown = { x: 0, y: 0 };
-    let moveTarget = null;
-    let pendingQuizIdx = null;
-    let pendingCorridor = false;
-    let walkPhase = 0;
-    let arrowPulse = 0;
+    let nearestHotspot = null, nearCorridor = false, camYaw = 0, isDragging = false, lastX = 0, clickDown = { x: 0, y: 0 };
+    let moveTarget = null, pendingQuizIdx = null, pendingCorridor = false, walkPhase = 0, arrowPulse = 0;
 
     function anyModalOpen() {
-      return !document.getElementById('quizModal').classList.contains('hidden')
-        || !document.getElementById('corridorModal').classList.contains('hidden');
+      return !document.getElementById('quizModal').classList.contains('hidden') || !document.getElementById('corridorModal').classList.contains('hidden');
     }
 
     function openCorridorModal() {
-      sfx.click();
-      moveTarget = null;
-      pendingCorridor = false;
-      targetMarker.visible = false;
+      sfx.click(); moveTarget = null; pendingCorridor = false; targetMarker.visible = false;
       document.getElementById('corridorModal').classList.remove('hidden');
     }
 
@@ -591,31 +494,21 @@
     document.getElementById('btnStayRoom').onclick = () => { sfx.click(); document.getElementById('corridorModal').classList.add('hidden'); };
     document.getElementById('btnCorridor').onclick = () => {
       if (!corridorUnlocked) return;
-      if (nearCorridor) {
-        openCorridorModal();
-      } else {
+      if (nearCorridor) openCorridorModal();
+      else {
         sfx.click();
         const dest = { x: CORRIDOR_EXIT.x, y: CORRIDOR_EXIT.y };
         clampToFloorPolygon(dest);
-        moveTarget = dest;
-        pendingQuizIdx = null;
-        pendingCorridor = true;
-        targetMarker.position.set(dest.x, dest.y, 0.45);
-        targetMarker.visible = true;
+        moveTarget = dest; pendingQuizIdx = null; pendingCorridor = true;
+        targetMarker.position.set(dest.x, dest.y, 0.45); targetMarker.visible = true;
       }
     };
 
     window.addEventListener('keydown', e => {
       keys[e.key.toLowerCase()] = true;
       if (e.key === ' ' && !anyModalOpen()) {
-        if (nearestHotspot) {
-          e.preventDefault();
-          sfx.click();
-          openQuiz(nearestHotspot.userData.qIdx);
-        } else if (corridorUnlocked && nearCorridor) {
-          e.preventDefault();
-          openCorridorModal();
-        }
+        if (nearestHotspot) { e.preventDefault(); sfx.click(); openQuiz(nearestHotspot.userData.qIdx); }
+        else if (corridorUnlocked && nearCorridor) { e.preventDefault(); openCorridorModal(); }
       }
     });
     window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
@@ -627,43 +520,31 @@
 
     renderer.domElement.addEventListener('pointerdown', e => {
       if (e.button !== 0 || anyModalOpen()) return;
-      isDragging = true;
-      lastX = e.clientX;
-      clickDown = { x: e.clientX, y: e.clientY };
+      isDragging = true; lastX = e.clientX; clickDown = { x: e.clientX, y: e.clientY };
     });
 
     window.addEventListener('pointermove', e => {
       if (!isDragging || anyModalOpen()) return;
-      const dx = e.clientX - lastX;
-      lastX = e.clientX;
+      const dx = e.clientX - lastX; lastX = e.clientX;
       if (Math.hypot(e.clientX - clickDown.x, e.clientY - clickDown.y) > 6) {
         camYaw = Math.max(-MAX_CAM_YAW, Math.min(MAX_CAM_YAW, camYaw - dx * 0.0035));
       }
     });
 
     window.addEventListener('pointerup', e => {
-      const wasDragging = isDragging;
-      isDragging = false;
-      if (!wasDragging || anyModalOpen()) return;
-      if (Math.hypot(e.clientX - clickDown.x, e.clientY - clickDown.y) > 6) return;
-
+      const wasDragging = isDragging; isDragging = false;
+      if (!wasDragging || anyModalOpen() || Math.hypot(e.clientX - clickDown.x, e.clientY - clickDown.y) > 6) return;
       pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
       pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
 
-      if (corridorUnlocked) {
-        const arrowHits = raycaster.intersectObjects([arrowMesh, arrowOutline], false);
-        if (arrowHits.length > 0) {
-          sfx.click();
-          const dest = { x: CORRIDOR_EXIT.x, y: CORRIDOR_EXIT.y };
-          clampToFloorPolygon(dest);
-          moveTarget = dest;
-          pendingQuizIdx = null;
-          pendingCorridor = true;
-          targetMarker.position.set(dest.x, dest.y, 0.45);
-          targetMarker.visible = true;
-          return;
-        }
+      if (corridorUnlocked && raycaster.intersectObjects([arrowMesh, arrowOutline], false).length > 0) {
+        sfx.click();
+        const dest = { x: CORRIDOR_EXIT.x, y: CORRIDOR_EXIT.y };
+        clampToFloorPolygon(dest);
+        moveTarget = dest; pendingQuizIdx = null; pendingCorridor = true;
+        targetMarker.position.set(dest.x, dest.y, 0.45); targetMarker.visible = true;
+        return;
       }
 
       const cardHits = raycaster.intersectObjects(photoCards, false)
@@ -676,11 +557,8 @@
         bringCardToTop(topCard);
         const dest = { x: topCard.position.x, y: topCard.position.y };
         clampToFloorPolygon(dest);
-        moveTarget = dest;
-        pendingQuizIdx = topCard.userData.qIdx;
-        pendingCorridor = false;
-        targetMarker.position.set(dest.x, dest.y, topCard.position.z + 0.01);
-        targetMarker.visible = true;
+        moveTarget = dest; pendingQuizIdx = topCard.userData.qIdx; pendingCorridor = false;
+        targetMarker.position.set(dest.x, dest.y, topCard.position.z + 0.01); targetMarker.visible = true;
         return;
       }
 
@@ -688,48 +566,33 @@
         sfx.click();
         const dest = { x: hitPoint.x, y: hitPoint.y };
         clampToFloorPolygon(dest);
-        moveTarget = dest;
-        pendingQuizIdx = null;
-        pendingCorridor = false;
-        targetMarker.position.set(dest.x, dest.y, 0.25);
-        targetMarker.visible = true;
+        moveTarget = dest; pendingQuizIdx = null; pendingCorridor = false;
+        targetMarker.position.set(dest.x, dest.y, 0.25); targetMarker.visible = true;
       }
     });
 
     function checkAllSolved() {
       if (solved.size >= totalQuestions) {
-        corridorUnlocked = true;
-        corridorArrowGroup.visible = true;
+        corridorUnlocked = true; corridorArrowGroup.visible = true;
         document.getElementById('completeBanner').classList.remove('hidden');
-        if (!completedAnnounced) {
-          completedAnnounced = true;
-          sfx.complete();
-        }
+        if (!completedAnnounced) { completedAnnounced = true; sfx.complete(); }
       }
     }
 
     function openQuiz(qIdx) {
-      const q = questions[qIdx] || {
-        itemName: isKo ? `기억 ${qIdx + 1}` : `線索 ${qIdx + 1}`,
-        question: isKo ? '퀴즈 데이터를 찾을 수 없습니다.' : '尚未載入此題目資料。',
-        options: ['A', 'B', 'C', 'D'], answer: 0, explanation: ''
-      };
+      const q = questions[qIdx] || { itemName: isKo ? `기억 ${qIdx + 1}` : `線索 ${qIdx + 1}`, question: '', options: ['A', 'B', 'C', 'D'], answer: 0, explanation: '' };
       document.getElementById('qTag').textContent = `Q${qIdx + 1}` + (solved.has(qIdx) ? ' ✔' : '');
       document.getElementById('qItem').textContent = q.itemName;
       document.getElementById('qText').textContent = q.question;
-      const opts = document.getElementById('qOpts');
-      opts.innerHTML = '';
-      const fb = document.getElementById('qFeedback');
-      fb.classList.add('hidden');
-
+      const opts = document.getElementById('qOpts'); opts.innerHTML = '';
+      const fb = document.getElementById('qFeedback'); fb.classList.add('hidden');
       q.options.forEach((txt, idx) => {
         const b = document.createElement('button');
         b.className = 'w-full text-left p-2.5 rounded border-2 border-[#9e8c6c] bg-white hover:bg-[#fff3d6] font-bold text-sm';
         b.textContent = `${['A', 'B', 'C', 'D'][idx]}. ${txt}`;
         b.onclick = () => {
           if (idx === q.answer) {
-            sfx.correct();
-            solved.add(qIdx);
+            sfx.correct(); solved.add(qIdx);
             document.getElementById('uiProg').textContent = `${solved.size} / ${totalQuestions}`;
             const card = photoCards[qIdx];
             if (card && !fadingCards.some(f => f.mesh === card)) fadingCards.push({ mesh: card });
@@ -753,71 +616,41 @@
 
     function animate() {
       requestAnimationFrame(animate);
-
       for (let i = fadingCards.length - 1; i >= 0; i--) {
         const item = fadingCards[i];
         item.mesh.material.opacity = Math.max(0, item.mesh.material.opacity - 0.06);
         item.mesh.scale.setScalar(0.85 + item.mesh.material.opacity * 0.15);
-        if (item.mesh.material.opacity <= 0.01) {
-          item.mesh.visible = false;
-          fadingCards.splice(i, 1);
-        }
+        if (item.mesh.material.opacity <= 0.01) { item.mesh.visible = false; fadingCards.splice(i, 1); }
       }
-
       if (corridorArrowGroup.visible) {
         arrowPulse += 0.08;
-        const pulseScale = 1 + Math.sin(arrowPulse) * 0.12;
-        corridorArrowGroup.scale.setScalar(pulseScale);
+        corridorArrowGroup.scale.setScalar(1 + Math.sin(arrowPulse) * 0.12);
         corridorArrowGroup.position.z = topZCounter + 0.12 + Math.sin(arrowPulse) * 0.04;
       }
-
       if (!anyModalOpen()) {
         let kx = 0, ky = 0;
         if (keys['d'] || keys['arrowright']) kx += 1;
         if (keys['a'] || keys['arrowleft'])  kx -= 1;
         if (keys['w'] || keys['arrowup'])    ky += 1;
         if (keys['s'] || keys['arrowdown'])  ky -= 1;
-
-        let moving = false;
-        let moveDirX = 0;
-
+        let moving = false, moveDirX = 0;
         if (kx || ky) {
-          moveTarget = null;
-          pendingQuizIdx = null;
-          pendingCorridor = false;
-          targetMarker.visible = false;
-          const len = Math.hypot(kx, ky);
-          moveDirX = kx / len;
-          player.position.x += moveDirX * moveSpeed;
-          player.position.y += (ky / len) * moveSpeed;
-          clampToFloorPolygon(player.position);
-          moving = true;
+          moveTarget = null; pendingQuizIdx = null; pendingCorridor = false; targetMarker.visible = false;
+          const len = Math.hypot(kx, ky); moveDirX = kx / len;
+          player.position.x += moveDirX * moveSpeed; player.position.y += (ky / len) * moveSpeed;
+          clampToFloorPolygon(player.position); moving = true;
         } else if (moveTarget) {
-          const dx = moveTarget.x - player.position.x;
-          const dy = moveTarget.y - player.position.y;
-          const dist = Math.hypot(dx, dy);
+          const dx = moveTarget.x - player.position.x, dy = moveTarget.y - player.position.y, dist = Math.hypot(dx, dy);
           if (dist > 0.08) {
-            const step = Math.min(moveSpeed, dist);
-            moveDirX = dx / dist;
-            player.position.x += (dx / dist) * step;
-            player.position.y += (dy / dist) * step;
-            clampToFloorPolygon(player.position);
-            moving = true;
+            const step = Math.min(moveSpeed, dist); moveDirX = dx / dist;
+            player.position.x += (dx / dist) * step; player.position.y += (dy / dist) * step;
+            clampToFloorPolygon(player.position); moving = true;
           } else {
-            player.position.x = moveTarget.x;
-            player.position.y = moveTarget.y;
-            moveTarget = null;
-            targetMarker.visible = false;
-            if (pendingQuizIdx !== null && !solved.has(pendingQuizIdx)) {
-              const qIdx = pendingQuizIdx;
-              pendingQuizIdx = null;
-              openQuiz(qIdx);
-            } else if (pendingCorridor && corridorUnlocked) {
-              openCorridorModal();
-            }
+            player.position.x = moveTarget.x; player.position.y = moveTarget.y; moveTarget = null; targetMarker.visible = false;
+            if (pendingQuizIdx !== null && !solved.has(pendingQuizIdx)) { const qIdx = pendingQuizIdx; pendingQuizIdx = null; openQuiz(qIdx); }
+            else if (pendingCorridor && corridorUnlocked) openCorridorModal();
           }
         }
-
         if (moving) {
           walkPhase += 0.2;
           const hop = Math.abs(Math.sin(walkPhase)) * walkHopAmp;
@@ -832,42 +665,29 @@
             camYaw += (targetYaw - camYaw) * 0.04;
           }
         } else {
-          walkPhase = 0;
-          player.position.z = topZCounter + 0.05;
+          walkPhase = 0; player.position.z = topZCounter + 0.05;
           if (playerAvatarMesh) playerAvatarMesh.position.y = playerBaseY;
         }
       }
-
       const dist = 10.6;
       camera.position.lerp(new THREE.Vector3(Math.sin(camYaw) * dist, 0.3, Math.cos(camYaw) * dist), 0.1);
       camera.lookAt(player.position.x * 0.18, player.position.y * 0.18, 0);
 
       nearestHotspot = null;
       let minD = 0.9;
-      photoCards
-        .filter(card => card.visible && !solved.has(card.userData.qIdx))
-        .sort((a, b) => b.position.z - a.position.z)
-        .forEach(card => {
-          if (nearestHotspot) return;
-          const d = Math.hypot(card.position.x - player.position.x, card.position.y - player.position.y);
-          if (d < minD) nearestHotspot = card;
-        });
-
-      nearCorridor = corridorUnlocked
-        && Math.hypot(CORRIDOR_EXIT.x - player.position.x, CORRIDOR_EXIT.y - player.position.y) < 0.95;
+      photoCards.filter(card => card.visible && !solved.has(card.userData.qIdx)).sort((a, b) => b.position.z - a.position.z).forEach(card => {
+        if (nearestHotspot) return;
+        if (Math.hypot(card.position.x - player.position.x, card.position.y - player.position.y) < minD) nearestHotspot = card;
+      });
+      nearCorridor = corridorUnlocked && Math.hypot(CORRIDOR_EXIT.x - player.position.x, CORRIDOR_EXIT.y - player.position.y) < 0.95;
 
       const prompt = document.getElementById('prompt');
       const btnInteract = document.getElementById('btnInteract');
       const btnCorridor = document.getElementById('btnCorridor');
-
       btnInteract.classList.toggle('hidden', !nearestHotspot);
-      if (nearestHotspot) {
-        btnInteract.textContent = `🔍 ${nearestHotspot.userData.label} (Q${nearestHotspot.userData.qIdx + 1}) [Space]`;
-      }
-
+      if (nearestHotspot) btnInteract.textContent = `🔍 ${nearestHotspot.userData.label} (Q${nearestHotspot.userData.qIdx + 1}) [Space]`;
       btnCorridor.classList.toggle('hidden', !corridorUnlocked);
       prompt.classList.toggle('hidden', anyModalOpen() || (!nearestHotspot && !corridorUnlocked));
-
       renderer.render(scene, camera);
     }
     animate();

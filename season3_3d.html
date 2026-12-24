@@ -14,6 +14,7 @@
     #prompt { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 20; display: flex; gap: 10px; }
     #completeBanner { position: fixed; top: 76px; left: 50%; transform: translateX(-50%); z-index: 25; }
     canvas { display: block; image-rendering: pixelated; }
+    #devCoordHUD { position: fixed; bottom: 80px; left: 12px; background: rgba(0,0,0,0.85); border: 2px solid #52b788; padding: 8px 12px; border-radius: 6px; font-family: monospace; font-size: 11px; z-index: 40; pointer-events: auto; }
   </style>
 </head>
 <body>
@@ -24,6 +25,7 @@
       <a id="btn2d" href="./LoveHistoryCausedbyWillful%20Negligence.html" class="px-2 py-1 rounded bg-[#3a334e] text-white font-bold text-xs">2D 展間</a>
       <button id="btnResetView" class="px-2 py-1 rounded bg-[#496a81] text-white font-bold text-xs">重置視角</button>
       <button id="btnMute" class="px-2 py-1 rounded bg-[#6d597a] text-white font-bold text-xs">🔊 音效：開</button>
+      <button id="btnDevToggle" class="px-2 py-1 rounded bg-[#d946ef] text-white font-bold text-xs">🛠️ 輔助線：關</button>
       <div class="pl-1">
         <div id="uiTitle" class="font-black text-[#f6c959]">SEASON 03 ‧ 3D 房間與陽台</div>
         <div id="uiHint" class="text-[11px] text-[#cbbba0]">點擊地板走動｜經落地窗進出陽台｜WASD 微調｜拖曳轉視角</div>
@@ -33,6 +35,12 @@
       <div id="uiProgLabel" class="text-[10px] text-[#cbbba0]">已解題數</div>
       <div id="uiProg" class="font-black text-[#f6c959] text-base">0 / 10</div>
     </div>
+  </div>
+
+  <div id="devCoordHUD" class="hidden">
+    <div class="text-[#52b788] font-bold mb-1">🛠️ 點擊地板座標 (Dev Tool)：</div>
+    <div id="devCoordText" class="text-white">點擊 3D 地板以顯示精準座標</div>
+    <div class="text-[9px] text-[#98f5e1] mt-1">點擊將自動複製 `{ x, y }`</div>
   </div>
 
   <div id="completeBanner" class="hidden hud-card bg-[#1b4332]/95 border-[#80cbc4] text-[#d8f3dc] font-black text-sm px-5 py-2 shadow-xl">
@@ -85,6 +93,7 @@
     import * as THREE from 'three';
 
     const ROOM_TEXTURE_URL = './img/season3_room.jpeg';
+    const OVERLAY_TEXTURE_URL = './img/season3_fg_overlay.png';
     const MAX_CAM_YAW = 0.45;
     const PHOTO_SCALE = 0.72;
 
@@ -220,36 +229,43 @@
       roomPlane.material.needsUpdate = true;
     });
     roomGroup.add(roomPlane);
-    scene.add(roomGroup);
 
-    // =========================================================================
-    // 地板分區與落地窗通道（防任意穿越）
-    // =========================================================================
+    const fgOverlayMat = new THREE.MeshBasicMaterial({
+      transparent: true,
+      alphaTest: 0.08,
+      depthWrite: false,
+      opacity: 1.0
+    });
+    const fgOverlayPlane = new THREE.Mesh(new THREE.PlaneGeometry(13.2, 7.6), fgOverlayMat);
+    fgOverlayPlane.position.set(0, 0, 0.48);
+    fgOverlayPlane.renderOrder = 980;
+    roomGroup.add(fgOverlayPlane);
+
+    loader.load(OVERLAY_TEXTURE_URL, (tex) => {
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.magFilter = THREE.LinearFilter;
+      tex.minFilter = THREE.LinearMipmapLinearFilter;
+      fgOverlayMat.map = tex;
+      fgOverlayMat.needsUpdate = true;
+    }, undefined, () => {
+      fgOverlayPlane.visible = false;
+    });
+
     const INDOOR_FLOOR = [
-      { x: -4.65, y:  0.15 },
-      { x: -2.55, y:  1.25 },
-      { x: -0.35, y:  0.15 },
-      { x: -2.55, y: -1.45 },
-      { x: -4.35, y: -0.65 }
+      { x: -5.10, y: -0.35 }, { x: -3.65, y:  0.85 }, { x: -1.75, y: -0.15 },
+      { x: -0.95, y: -0.75 }, { x: -1.85, y: -1.35 }, { x: -3.85, y: -1.85 },
+      { x: -4.85, y: -1.15 }
     ];
-
     const BALCONY_FLOOR = [
-      { x: -0.95, y: -0.55 },
-      { x:  1.45, y: -1.85 },
-      { x:  4.55, y: -0.25 },
-      { x:  2.25, y:  1.15 },
-      { x:  0.35, y:  0.25 }
+      { x: -0.35, y: -0.95 }, { x:  1.35, y: -1.85 }, { x:  4.25, y: -0.35 },
+      { x:  2.15, y:  0.65 }, { x:  0.45, y: -0.25 }
     ];
-
-    // 開啟的落地窗門檻（唯一合法穿越室內與陽台的通道中心與半徑）
-    const DOORWAY_PORTAL = { x: -0.42, y: -0.28, radius: 0.58 };
-
-    // 家具阻擋圓（避免穿床、穿沙發、穿浴缸）
+    const DOORWAY_PORTAL = { x: -0.58, y: -0.85, radius: 0.42 };
     const OBSTACLES = [
-      { x: -3.25, y:  0.45, r: 0.65 }, // 床
-      { x: -2.85, y: -0.82, r: 0.55 }, // 室內沙發
-      { x:  3.35, y:  0.35, r: 0.78 }, // 熱水浴缸
-      { x:  2.25, y: -0.25, r: 0.58 }  // 陽台沙發桌椅
+      { x: -3.65, y:  0.32, r: 0.62 },
+      { x: -3.15, y: -1.25, r: 0.55 },
+      { x:  3.15, y:  0.15, r: 0.72 },
+      { x:  1.85, y: -0.45, r: 0.52 }
     ];
 
     function pointInPolygon(x, y, poly) {
@@ -282,8 +298,8 @@
     }
 
     function getZone(x, y) {
-      const inDoor = Math.hypot(x - DOORWAY_PORTAL.x, y - DOORWAY_PORTAL.y) <= DOORWAY_PORTAL.radius;
-      if (inDoor) return 'portal';
+      const inPortal = Math.hypot(x - DOORWAY_PORTAL.x, y - DOORWAY_PORTAL.y) <= DOORWAY_PORTAL.radius;
+      if (inPortal) return 'portal';
       if (pointInPolygon(x, y, BALCONY_FLOOR)) return 'balcony';
       if (pointInPolygon(x, y, INDOOR_FLOOR)) return 'indoor';
       const dIn = Math.hypot(x - clampToPolygon({ x, y }, INDOOR_FLOOR).x, y - clampToPolygon({ x, y }, INDOOR_FLOOR).y);
@@ -302,20 +318,15 @@
       }
     }
 
-    // 限制只能在所屬地板多邊形內移動；跨區必須先走落地窗門檻
     function resolveFloorStep(currentPos, desiredPos) {
       const curZone = getZone(currentPos.x, currentPos.y);
       const nextZone = getZone(desiredPos.x, desiredPos.y);
       let candidate = { x: desiredPos.x, y: desiredPos.y };
 
-      const crossesZones =
-        (curZone === 'indoor' && nextZone === 'balcony') ||
-        (curZone === 'balcony' && nextZone === 'indoor');
-
-      if (crossesZones) {
+      const crosses = (curZone === 'indoor' && nextZone === 'balcony') || (curZone === 'balcony' && nextZone === 'indoor');
+      if (crosses) {
         const distToPortal = Math.hypot(currentPos.x - DOORWAY_PORTAL.x, currentPos.y - DOORWAY_PORTAL.y);
-        if (distToPortal > DOORWAY_PORTAL.radius * 1.15) {
-          // 還沒走到落地窗前，先引導到門檻，不直接穿牆
+        if (distToPortal > DOORWAY_PORTAL.radius * 1.1) {
           candidate = { x: DOORWAY_PORTAL.x, y: DOORWAY_PORTAL.y };
         }
       }
@@ -328,18 +339,17 @@
       return candidate;
     }
 
-    // 地板散落照片（室內 5 張、陽台 5 張）
     const PHOTO_SPOTS = [
-      { x: -3.55, y: -0.25, rot: -0.12, tint: '#e9d8a6', accent: '#9b2226' },
-      { x: -2.55, y: -0.15, rot:  0.10, tint: '#f4e1d2', accent: '#3d5a80' },
-      { x: -1.85, y:  0.35, rot: -0.09, tint: '#d8f3dc', accent: '#2d6a4f' },
-      { x: -1.45, y: -0.35, rot:  0.14, tint: '#fde2e4', accent: '#b56576' },
-      { x: -0.85, y: -0.18, rot: -0.08, tint: '#fff1d0', accent: '#bc6c25' },
-      { x:  0.25, y: -0.45, rot:  0.11, tint: '#e2ece9', accent: '#2a9d8f' },
-      { x:  1.15, y: -0.95, rot: -0.14, tint: '#fae1dd', accent: '#c9184a' },
-      { x:  1.65, y:  0.35, rot:  0.08, tint: '#edf2fb', accent: '#3a5a40' },
-      { x:  2.45, y: -1.05, rot: -0.10, tint: '#fefae0', accent: '#606c38' },
-      { x:  3.25, y: -0.65, rot:  0.12, tint: '#f0efeb', accent: '#5c4d7d' }
+      { x: -4.35, y: -0.85, rot: -0.12, tint: '#e9d8a6', accent: '#9b2226' },
+      { x: -3.55, y: -0.65, rot:  0.10, tint: '#f4e1d2', accent: '#3d5a80' },
+      { x: -2.35, y: -0.15, rot: -0.09, tint: '#d8f3dc', accent: '#2d6a4f' },
+      { x: -2.25, y: -1.05, rot:  0.14, tint: '#fde2e4', accent: '#b56576' },
+      { x: -1.35, y: -0.65, rot: -0.08, tint: '#fff1d0', accent: '#bc6c25' },
+      { x:  0.05, y: -0.85, rot:  0.11, tint: '#e2ece9', accent: '#2a9d8f' },
+      { x:  0.75, y: -1.25, rot: -0.14, tint: '#fae1dd', accent: '#c9184a' },
+      { x:  1.35, y: -0.35, rot:  0.08, tint: '#edf2fb', accent: '#3a5a40' },
+      { x:  2.35, y: -1.15, rot: -0.10, tint: '#fefae0', accent: '#606c38' },
+      { x:  3.15, y: -0.55, rot:  0.12, tint: '#f0efeb', accent: '#5c4d7d' }
     ];
 
     function makePhotoTexture(index, spot, label) {
@@ -389,13 +399,48 @@
     const player = createAvatarGroup(selectedAvatar);
     const playerMesh = player.getObjectByName('avatarMesh');
     const playerBaseY = playerMesh?.userData?.baseY ?? 0.5;
-    player.position.set(-2.2, -0.35, 0.45);
-    player.renderOrder = 999;
+    player.position.set(-3.2, -0.85, 0.25);
+    player.renderOrder = 970;
     roomGroup.add(player);
 
     const targetMarker = new THREE.Mesh(new THREE.RingGeometry(0.09, 0.15, 16), new THREE.MeshBasicMaterial({ color: 0xf6c959, transparent: true, opacity: 0.85, depthWrite: false }));
     targetMarker.visible = false;
     roomGroup.add(targetMarker);
+
+    let devModeActive = false;
+    const devLinesGroup = new THREE.Group();
+    devLinesGroup.visible = false;
+    roomGroup.add(devLinesGroup);
+
+    function createPolygonLine(poly, color) {
+      const pts = poly.map(p => new THREE.Vector3(p.x, p.y, 0.22));
+      pts.push(pts[0].clone());
+      return new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color }));
+    }
+
+    devLinesGroup.add(createPolygonLine(INDOOR_FLOOR, 0x52b788));
+    devLinesGroup.add(createPolygonLine(BALCONY_FLOOR, 0x3a86ff));
+    devLinesGroup.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(Array.from({ length: 32 }, (_, i) => {
+      const a = (i / 32) * Math.PI * 2;
+      return new THREE.Vector3(DOORWAY_PORTAL.x + Math.cos(a) * DOORWAY_PORTAL.radius, DOORWAY_PORTAL.y + Math.sin(a) * DOORWAY_PORTAL.radius, 0.22);
+    })), new THREE.LineBasicMaterial({ color: 0xffb703 })));
+
+    OBSTACLES.forEach(ob => {
+      devLinesGroup.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(Array.from({ length: 24 }, (_, i) => {
+        const a = (i / 24) * Math.PI * 2;
+        return new THREE.Vector3(ob.x + Math.cos(a) * ob.r, ob.y + Math.sin(a) * ob.r, 0.22);
+      })), new THREE.LineBasicMaterial({ color: 0xff006e })));
+    });
+
+    const btnDevToggle = document.getElementById('btnDevToggle');
+    btnDevToggle.onclick = () => {
+      sfx.click();
+      devModeActive = !devModeActive;
+      devLinesGroup.visible = devModeActive;
+      document.getElementById('devCoordHUD').classList.toggle('hidden', !devModeActive);
+      btnDevToggle.textContent = devModeActive ? '🛠️ 輔助線：開' : '🛠️ 輔助線：關';
+      btnDevToggle.className = devModeActive ? 'px-2 py-1 rounded bg-[#52b788] text-white font-bold text-xs' : 'px-2 py-1 rounded bg-[#d946ef] text-white font-bold text-xs';
+    };
 
     const keys = {}, raycaster = new THREE.Raycaster(), pointer = new THREE.Vector2();
     const floorPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -0.09), hitPoint = new THREE.Vector3();
@@ -436,6 +481,12 @@
       pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
       pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
+
+      if (raycaster.ray.intersectPlane(floorPlane, hitPoint) && devModeActive) {
+        const cStr = `{ x: ${hitPoint.x.toFixed(2)}, y: ${hitPoint.y.toFixed(2)} }`;
+        document.getElementById('devCoordText').textContent = cStr;
+        navigator.clipboard?.writeText(cStr).catch(() => {});
+      }
 
       const hits = raycaster.intersectObjects(photoCards, false)
         .filter(h => h.object.visible && !solved.has(h.object.userData.qIdx))
@@ -516,7 +567,7 @@
           const curZone = getZone(player.position.x, player.position.y);
           const targetZone = getZone(moveTarget.x, moveTarget.y);
           const crosses = (curZone === 'indoor' && targetZone === 'balcony') || (curZone === 'balcony' && targetZone === 'indoor');
-          const waypoint = (crosses && Math.hypot(player.position.x - DOORWAY_PORTAL.x, player.position.y - DOORWAY_PORTAL.y) > DOORWAY_PORTAL.radius * 0.85)
+          const waypoint = (crosses && Math.hypot(player.position.x - DOORWAY_PORTAL.x, player.position.y - DOORWAY_PORTAL.y) > DOORWAY_PORTAL.radius * 0.8)
             ? DOORWAY_PORTAL : moveTarget;
           const dx = waypoint.x - player.position.x, dy = waypoint.y - player.position.y, dist = Math.hypot(dx, dy);
           if (dist > 0.08) {
@@ -541,6 +592,21 @@
         } else if (playerMesh) {
           playerMesh.position.y = playerBaseY;
         }
+      }
+
+      const currentZone = getZone(player.position.x, player.position.y);
+      if (currentZone === 'portal') {
+        fgOverlayMat.opacity = 0.4;
+        fgOverlayPlane.renderOrder = 950;
+        player.renderOrder = 970;
+      } else if (currentZone === 'balcony') {
+        fgOverlayMat.opacity = 1.0;
+        fgOverlayPlane.renderOrder = 995;
+        player.renderOrder = 960;
+      } else {
+        fgOverlayMat.opacity = 1.0;
+        fgOverlayPlane.renderOrder = 920;
+        player.renderOrder = 970;
       }
 
       player.position.z = topZ + 0.06;

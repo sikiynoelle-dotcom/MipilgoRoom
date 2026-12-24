@@ -13,7 +13,7 @@
       roleKo: '톱배우',
       descZh: '深咖啡色頭髮、白 T 恤外搭敞開的黑色西裝外套與黑長褲，表面從容紳士，私下卻極具佔有慾。',
       descKo: '짙은 갈색 머리에 흰 티셔츠와 검은 재킷 차림. 겉으로는 여유롭지만 내면은 집착이 강한 톱배우.',
-      imageUrl: './img/avatar_wooyeon.png',
+      imageUrl: './img/avatar_wooyeon_front.png',
       directions: {
         front: './img/avatar_wooyeon_front.png',
         left:  './img/avatar_wooyeon_left.png',
@@ -38,7 +38,7 @@
       roleKo: '매니저',
       descZh: '褐色頭髮且個性拘謹，鼻樑上有細緻雀斑，完美掌握偶然所有喜好。',
       descKo: '갈색 머리와 단정한 성격, 콧등의 주근깨가 특징인 매니저.',
-      imageUrl: './img/avatar_inseop.png',
+      imageUrl: './img/avatar_inseop_front.png',
       directions: {
         front: './img/avatar_inseop_front.png',
         left:  './img/avatar_inseop_left.png',
@@ -63,7 +63,7 @@
       roleKo: '인물',
       descZh: '眾人眼中的白馬王子，俐落有型。',
       descKo: '모두의 시선을 끄는 세련된 인물.',
-      imageUrl: './img/avatar_philip.png',
+      imageUrl: './img/avatar_philip_front.png',
       directions: {
         front: './img/avatar_philip_front.png',
         left:  './img/avatar_philip_left.png',
@@ -88,7 +88,7 @@
       roleKo: '소년',
       descZh: '大眼單純、鼻樑上有雀斑，脆弱又擁有許多夢想。',
       descKo: '큰 눈과 콧등의 주근깨가 매력적인 순수한 소년.',
-      imageUrl: './img/avatar_peter.png',
+      imageUrl: './img/avatar_peter_front.png',
       directions: {
         front: './img/avatar_peter_front.png',
         left:  './img/avatar_peter_left.png',

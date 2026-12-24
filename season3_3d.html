@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>第三季 3D 房間 — 落地窗進出與地板散落照片</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; user-select: none; }
+    body { margin: 0; overflow: hidden; background: #ebe5d8; color: #f7f2e7; font-family: 'Noto Sans TC', 'Noto Sans KR', sans-serif; }
+    #hud { position: fixed; top: 12px; left: 12px; right: 12px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; align-items: center; pointer-events: none; z-index: 20; }
+    .hud-card { pointer-events: auto; background: rgba(30,26,41,0.92); border: 2px solid #e7d3a3; border-radius: 8px; padding: 7px 12px; font-size: 13px; }
+    #prompt { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 20; display: flex; gap: 10px; }
+    #completeBanner { position: fixed; top: 76px; left: 50%; transform: translateX(-50%); z-index: 25; }
+    canvas { display: block; image-rendering: pixelated; }
+  </style>
+</head>
+<body>
+
+  <div id="hud">
+    <div class="hud-card flex flex-wrap items-center gap-1.5">
+      <a id="btnLobby" href="./index.html" class="px-2 py-1 rounded bg-[#52796f] text-white font-bold text-xs">🏠 大廳</a>
+      <a id="btn2d" href="./LoveHistoryCausedbyWillful%20Negligence.html" class="px-2 py-1 rounded bg-[#3a334e] text-white font-bold text-xs">2D 展間</a>
+      <button id="btnResetView" class="px-2 py-1 rounded bg-[#496a81] text-white font-bold text-xs">重置視角</button>
+      <button id="btnMute" class="px-2 py-1 rounded bg-[#6d597a] text-white font-bold text-xs">🔊 音效：開</button>
+      <div class="pl-1">
+        <div id="uiTitle" class="font-black text-[#f6c959]">SEASON 03 ‧ 3D 房間與陽台</div>
+        <div id="uiHint" class="text-[11px] text-[#cbbba0]">點擊地板走動｜經落地窗進出陽台｜WASD 微調｜拖曳轉視角</div>
+      </div>
+    </div>
+    <div class="hud-card text-center min-w-[96px]">
+      <div id="uiProgLabel" class="text-[10px] text-[#cbbba0]">已解題數</div>
+      <div id="uiProg" class="font-black text-[#f6c959] text-base">0 / 10</div>
+    </div>
+  </div>
+
+  <div id="completeBanner" class="hidden hud-card bg-[#1b4332]/95 border-[#80cbc4] text-[#d8f3dc] font-black text-sm px-5 py-2 shadow-xl">
+    ✨ 第三季線索全數解開！前往終章結局面板！
+  </div>
+
+  <div id="prompt" class="hidden">
+    <button id="btnInteract" class="px-5 py-2.5 rounded-lg bg-[#f6c959] text-[#1a1510] font-black border-2 border-[#1a1510] shadow-lg">🔍 調查 [Space]</button>
+    <button id="btnEnding" class="hidden px-5 py-2.5 rounded-lg bg-[#e63946] text-white font-black border-2 border-[#1a1510] shadow-lg">🏁 查看結局 [Space]</button>
+  </div>
+
+  <div id="quizModal" class="hidden fixed inset-0 bg-black/75 z-30 flex items-center justify-center p-4">
+    <div class="w-full max-w-lg bg-[#fdf8ee] text-[#2c241d] border-4 border-[#4a3b2c] rounded-lg p-5 shadow-2xl">
+      <div class="flex justify-between items-center border-b-2 border-[#cbbba0] pb-2 mb-3">
+        <div>
+          <div id="qTag" class="text-xs font-black text-[#9e4747]">Q1</div>
+          <h3 id="qItem" class="text-lg font-black">物件名稱</h3>
+        </div>
+        <button id="btnCloseQuiz" class="px-3 py-1 bg-[#d9cbb5] rounded font-bold text-xs">✕ 關閉</button>
+      </div>
+      <p id="qText" class="text-sm font-bold bg-[#f3e8d2] border border-[#bfa986] rounded p-3 mb-3 leading-relaxed"></p>
+      <div id="qOpts" class="space-y-2"></div>
+      <div id="qFeedback" class="hidden mt-3 p-3 rounded border-2 text-sm"></div>
+    </div>
+  </div>
+
+  <div id="endingModal" class="hidden fixed inset-0 bg-black/80 z-30 flex items-center justify-center p-4">
+    <div class="w-full max-w-lg bg-[#231f2e] text-[#f7f2e7] border-4 border-[#f6c959] rounded-lg p-6 shadow-2xl">
+      <div class="text-xs font-black text-[#f6c959] tracking-wider mb-1">SEASON 03 ‧ FINALE</div>
+      <h3 id="endingTitle" class="text-xl font-black text-[#fdf6e7] mb-3">陽台夜風與最終記憶</h3>
+      <p id="endingText" class="text-sm leading-relaxed text-[#ece4d5] bg-[#181520] border border-[#4a3f5c] rounded p-4 mb-5">
+        從臥室走過開啟的落地窗來到陽台，第三季的線索已全部拼齊。
+      </p>
+      <div class="flex justify-end gap-2.5">
+        <button id="btnStayEnding" class="px-4 py-2 rounded bg-[#3a334e] text-white font-bold text-sm">留在陽台</button>
+        <a id="btnBackLobbyModal" href="./index.html" class="px-5 py-2 rounded bg-[#e09f3e] text-[#1a1510] font-black text-sm">返回大廳 →</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="./avatars_3d.js"></script>
+  <script src="./season3.js"></script>
+  <script src="./season3_ko.js"></script>
+
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    const ROOM_TEXTURE_URL = './img/season3_room.jpeg';
+    const MAX_CAM_YAW = 0.45;
+    const PHOTO_SCALE = 0.72;
+
+    const params = new URLSearchParams(window.location.search);
+    const lang = params.get('lang') || (() => {
+      try { return localStorage.getItem('pixel_gallery_lang') || 'zh'; } catch (e) { return 'zh'; }
+    })();
+    const isKo = lang === 'ko';
+    const playerName = (params.get('name') || '').trim() || (isKo ? '방문객' : '訪客');
+    const avatarIdParam = params.get('avatarId') ?? '0';
+
+    const selectedAvatar = window.getAvatar3DByKey
+      ? window.getAvatar3DByKey(avatarIdParam)
+      : {
+          avatarId: '0', id: 'wooyeon', imageUrl: './img/avatar_wooyeon.png',
+          nameZh: '大明星李偶然', nameKo: '이우연',
+          rig3d: { spriteSize: 1.45, baseYRatio: 0.34, shadowWidthRatio: 0.56, shadowHeightRatio: 0.21, walkHopAmp: 0.06, walkSpeed: 0.045 }
+        };
+
+    document.getElementById('btnLobby').href = `./index.html?lang=${encodeURIComponent(lang)}`;
+    document.getElementById('btnBackLobbyModal').href = `./index.html?lang=${encodeURIComponent(lang)}`;
+
+    const charLabel = isKo ? selectedAvatar.nameKo : selectedAvatar.nameZh;
+    document.getElementById('uiTitle').textContent = isKo
+      ? `SEASON 03 ‧ 3D 방 & 발코니 (${playerName} · ${charLabel})`
+      : `SEASON 03 ‧ 3D 房間與陽台（${playerName} · ${charLabel}）`;
+
+    let audioCtx = null, soundMuted = false;
+    const btnMute = document.getElementById('btnMute');
+    function updateMuteBtn() {
+      btnMute.textContent = soundMuted ? (isKo ? '🔇 소리: 꺼짐' : '🔇 音效：關') : (isKo ? '🔊 소리: 켜짐' : '🔊 音效：開');
+    }
+    function ensureAudio() {
+      if (soundMuted) return null;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+    function playTone(freq, dur = 0.12, type = 'sine', delay = 0, peak = 0.1) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const t = ctx.currentTime + delay;
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = type; osc.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(peak, t + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(t); osc.stop(t + dur + 0.02);
+    }
+    const sfx = {
+      click: () => playTone(620, 0.06, 'triangle', 0, 0.08),
+      correct: () => { playTone(587.33, 0.11, 'sine', 0, 0.12); playTone(880, 0.18, 'triangle', 0.09, 0.12); },
+      wrong: () => { playTone(230, 0.14, 'sawtooth', 0, 0.08); playTone(175, 0.18, 'sine', 0.1, 0.08); },
+      complete: () => { playTone(523.25, 0.14, 'triangle', 0, 0.12); playTone(783.99, 0.25, 'sine', 0.14, 0.12); }
+    };
+    btnMute.onclick = () => { soundMuted = !soundMuted; updateMuteBtn(); if (!soundMuted) { ensureAudio(); sfx.click(); } };
+    updateMuteBtn();
+
+    const rawSeason = isKo ? window.SEASON_3_DATA_KO : window.SEASON_3_DATA;
+    const pool = Array.isArray(rawSeason?.questions) ? [...rawSeason.questions] : [];
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    const questions = pool.length ? pool.slice(0, Math.min(10, pool.length)) : Array.from({ length: 10 }, (_, i) => ({
+      itemName: `線索 ${i + 1}`, question: `第三季題目 ${i + 1}`, options: ['A', 'B', 'C', 'D'], answer: 0, explanation: ''
+    }));
+    const totalQuestions = questions.length;
+    const solved = new Set();
+    let endingUnlocked = false;
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    document.body.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#ebe5d8');
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+    scene.add(new THREE.AmbientLight(0xffffff, 1.0));
+
+    const roomGroup = new THREE.Group();
+    const loader = new THREE.TextureLoader();
+    const roomPlane = new THREE.Mesh(new THREE.PlaneGeometry(13.2, 7.6), new THREE.MeshBasicMaterial({ color: 0xebe5d8, transparent: true, alphaTest: 0.05 }));
+
+    function removeOuterWhiteBorder(img) {
+      const c = document.createElement('canvas');
+      c.width = img.naturalWidth || img.width;
+      c.height = img.naturalHeight || img.height;
+      const rctx = c.getContext('2d');
+      rctx.drawImage(img, 0, 0);
+      const imgData = rctx.getImageData(0, 0, c.width, c.height);
+      const d = imgData.data, w = c.width, h = c.height;
+      const visited = new Uint8Array(w * h), queue = new Int32Array(w * h);
+      let head = 0, tail = 0;
+      const isNearWhite = (idx) => {
+        const minCh = Math.min(d[idx], d[idx + 1], d[idx + 2]);
+        const maxDiff = Math.max(d[idx], d[idx + 1], d[idx + 2]) - minCh;
+        return minCh >= 218 && maxDiff <= 26;
+      };
+      const pushSeed = (x, y) => {
+        if (x < 0 || x >= w || y < 0 || y >= h) return;
+        const p = y * w + x;
+        if (visited[p]) return;
+        if (isNearWhite(p * 4)) { visited[p] = 1; queue[tail++] = p; }
+      };
+      for (let pad = 0; pad < 3; pad++) {
+        for (let x = 0; x < w; x++) { pushSeed(x, pad); pushSeed(x, h - 1 - pad); }
+        for (let y = 0; y < h; y++) { pushSeed(pad, y); pushSeed(w - 1 - pad, y); }
+      }
+      while (head < tail) {
+        const p = queue[head++], x = p % w, y = (p - x) / w;
+        if (x > 0) pushSeed(x - 1, y); if (x < w - 1) pushSeed(x + 1, y);
+        if (y > 0) pushSeed(x, y - 1); if (y < h - 1) pushSeed(x, y + 1);
+      }
+      for (let p = 0; p < w * h; p++) if (visited[p]) d[p * 4 + 3] = 0;
+      rctx.putImageData(imgData, 0, 0);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.magFilter = THREE.LinearFilter;
+      tex.minFilter = THREE.LinearMipmapLinearFilter;
+      tex.generateMipmaps = true;
+      return tex;
+    }
+
+    loader.load(ROOM_TEXTURE_URL, (tex) => {
+      roomPlane.material.map = tex.image ? removeOuterWhiteBorder(tex.image) : tex;
+      roomPlane.material.color.setHex(0xffffff);
+      roomPlane.material.needsUpdate = true;
+    });
+    roomGroup.add(roomPlane);
+    scene.add(roomGroup);
+
+    // =========================================================================
+    // 地板分區與落地窗通道（防任意穿越）
+    // =========================================================================
+    const INDOOR_FLOOR = [
+      { x: -4.65, y:  0.15 },
+      { x: -2.55, y:  1.25 },
+      { x: -0.35, y:  0.15 },
+      { x: -2.55, y: -1.45 },
+      { x: -4.35, y: -0.65 }
+    ];
+
+    const BALCONY_FLOOR = [
+      { x: -0.95, y: -0.55 },
+      { x:  1.45, y: -1.85 },
+      { x:  4.55, y: -0.25 },
+      { x:  2.25, y:  1.15 },
+      { x:  0.35, y:  0.25 }
+    ];
+
+    // 開啟的落地窗門檻（唯一合法穿越室內與陽台的通道中心與半徑）
+    const DOORWAY_PORTAL = { x: -0.42, y: -0.28, radius: 0.58 };
+
+    // 家具阻擋圓（避免穿床、穿沙發、穿浴缸）
+    const OBSTACLES = [
+      { x: -3.25, y:  0.45, r: 0.65 }, // 床
+      { x: -2.85, y: -0.82, r: 0.55 }, // 室內沙發
+      { x:  3.35, y:  0.35, r: 0.78 }, // 熱水浴缸
+      { x:  2.25, y: -0.25, r: 0.58 }  // 陽台沙發桌椅
+    ];
+
+    function pointInPolygon(x, y, poly) {
+      let inside = false;
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const xi = poly[i].x, yi = poly[i].y, xj = poly[j].x, yj = poly[j].y;
+        const hit = ((yi > y) !== (yj > y)) && (x < ((xj - xi) * (y - yi)) / ((yj - yi) || 1e-6) + xi);
+        if (hit) inside = !inside;
+      }
+      return inside;
+    }
+
+    function closestPointOnSegment(px, py, ax, ay, bx, by) {
+      const abx = bx - ax, aby = by - ay;
+      const lenSq = abx * abx + aby * aby || 1e-6;
+      const t = Math.max(0, Math.min(1, ((px - ax) * abx + (py - ay) * aby) / lenSq));
+      return { x: ax + abx * t, y: ay + aby * t };
+    }
+
+    function clampToPolygon(pos, poly) {
+      if (pointInPolygon(pos.x, pos.y, poly)) return { x: pos.x, y: pos.y };
+      let best = poly[0], bestDist = Infinity;
+      for (let i = 0; i < poly.length; i++) {
+        const a = poly[i], b = poly[(i + 1) % poly.length];
+        const cp = closestPointOnSegment(pos.x, pos.y, a.x, a.y, b.x, b.y);
+        const d = Math.hypot(pos.x - cp.x, pos.y - cp.y);
+        if (d < bestDist) { bestDist = d; best = cp; }
+      }
+      return best;
+    }
+
+    function getZone(x, y) {
+      const inDoor = Math.hypot(x - DOORWAY_PORTAL.x, y - DOORWAY_PORTAL.y) <= DOORWAY_PORTAL.radius;
+      if (inDoor) return 'portal';
+      if (pointInPolygon(x, y, BALCONY_FLOOR)) return 'balcony';
+      if (pointInPolygon(x, y, INDOOR_FLOOR)) return 'indoor';
+      const dIn = Math.hypot(x - clampToPolygon({ x, y }, INDOOR_FLOOR).x, y - clampToPolygon({ x, y }, INDOOR_FLOOR).y);
+      const dBal = Math.hypot(x - clampToPolygon({ x, y }, BALCONY_FLOOR).x, y - clampToPolygon({ x, y }, BALCONY_FLOOR).y);
+      return dBal < dIn ? 'balcony' : 'indoor';
+    }
+
+    function pushOutOfObstacles(pos) {
+      for (const ob of OBSTACLES) {
+        const dx = pos.x - ob.x, dy = pos.y - ob.y;
+        const d = Math.hypot(dx, dy) || 1e-5;
+        if (d < ob.r) {
+          pos.x = ob.x + (dx / d) * ob.r;
+          pos.y = ob.y + (dy / d) * ob.r;
+        }
+      }
+    }
+
+    // 限制只能在所屬地板多邊形內移動；跨區必須先走落地窗門檻
+    function resolveFloorStep(currentPos, desiredPos) {
+      const curZone = getZone(currentPos.x, currentPos.y);
+      const nextZone = getZone(desiredPos.x, desiredPos.y);
+      let candidate = { x: desiredPos.x, y: desiredPos.y };
+
+      const crossesZones =
+        (curZone === 'indoor' && nextZone === 'balcony') ||
+        (curZone === 'balcony' && nextZone === 'indoor');
+
+      if (crossesZones) {
+        const distToPortal = Math.hypot(currentPos.x - DOORWAY_PORTAL.x, currentPos.y - DOORWAY_PORTAL.y);
+        if (distToPortal > DOORWAY_PORTAL.radius * 1.15) {
+          // 還沒走到落地窗前，先引導到門檻，不直接穿牆
+          candidate = { x: DOORWAY_PORTAL.x, y: DOORWAY_PORTAL.y };
+        }
+      }
+
+      const activeZone = getZone(candidate.x, candidate.y);
+      if (activeZone === 'indoor') candidate = clampToPolygon(candidate, INDOOR_FLOOR);
+      else if (activeZone === 'balcony') candidate = clampToPolygon(candidate, BALCONY_FLOOR);
+
+      pushOutOfObstacles(candidate);
+      return candidate;
+    }
+
+    // 地板散落照片（室內 5 張、陽台 5 張）
+    const PHOTO_SPOTS = [
+      { x: -3.55, y: -0.25, rot: -0.12, tint: '#e9d8a6', accent: '#9b2226' },
+      { x: -2.55, y: -0.15, rot:  0.10, tint: '#f4e1d2', accent: '#3d5a80' },
+      { x: -1.85, y:  0.35, rot: -0.09, tint: '#d8f3dc', accent: '#2d6a4f' },
+      { x: -1.45, y: -0.35, rot:  0.14, tint: '#fde2e4', accent: '#b56576' },
+      { x: -0.85, y: -0.18, rot: -0.08, tint: '#fff1d0', accent: '#bc6c25' },
+      { x:  0.25, y: -0.45, rot:  0.11, tint: '#e2ece9', accent: '#2a9d8f' },
+      { x:  1.15, y: -0.95, rot: -0.14, tint: '#fae1dd', accent: '#c9184a' },
+      { x:  1.65, y:  0.35, rot:  0.08, tint: '#edf2fb', accent: '#3a5a40' },
+      { x:  2.45, y: -1.05, rot: -0.10, tint: '#fefae0', accent: '#606c38' },
+      { x:  3.25, y: -0.65, rot:  0.12, tint: '#f0efeb', accent: '#5c4d7d' }
+    ];
+
+    function makePhotoTexture(index, spot, label) {
+      const c = document.createElement('canvas');
+      c.width = 160; c.height = 120;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#fffdf8'; ctx.fillRect(4, 4, 144, 102);
+      ctx.strokeStyle = '#6c584c'; ctx.lineWidth = 3; ctx.strokeRect(4, 4, 144, 102);
+      ctx.fillStyle = spot.tint; ctx.fillRect(12, 12, 128, 66);
+      ctx.fillStyle = spot.accent; ctx.fillRect(22, 24, 34, 34);
+      ctx.fillStyle = '#2c241d'; ctx.font = '900 15px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(`Q${index + 1} · ${String(label).slice(0, 5)}`, 76, 93);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    const photoCards = [], fadingCards = [];
+    let topZ = 0.12;
+    PHOTO_SPOTS.forEach((spot, qIdx) => {
+      const label = questions[qIdx]?.itemName || `線索 ${qIdx + 1}`;
+      const mat = new THREE.MeshBasicMaterial({ map: makePhotoTexture(qIdx, spot, label), transparent: true, opacity: 1, depthWrite: false });
+      topZ += 0.015;
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(0.92 * PHOTO_SCALE, 0.69 * PHOTO_SCALE), mat);
+      mesh.position.set(spot.x, spot.y, topZ);
+      mesh.rotation.z = spot.rot;
+      mesh.userData = { qIdx, label };
+      roomGroup.add(mesh);
+      photoCards.push(mesh);
+    });
+
+    function createAvatarGroup(meta) {
+      const rig = meta.rig3d || {};
+      const size = rig.spriteSize ?? 1.45;
+      const g = new THREE.Group();
+      const tex = loader.load(meta.imageUrl);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.08, depthWrite: false }));
+      const baseY = size * (rig.baseYRatio ?? 0.34);
+      mesh.position.set(0, baseY, 0.04);
+      mesh.userData.baseY = baseY;
+      mesh.name = 'avatarMesh';
+      g.add(mesh);
+      return g;
+    }
+
+    const player = createAvatarGroup(selectedAvatar);
+    const playerMesh = player.getObjectByName('avatarMesh');
+    const playerBaseY = playerMesh?.userData?.baseY ?? 0.5;
+    player.position.set(-2.2, -0.35, 0.45);
+    player.renderOrder = 999;
+    roomGroup.add(player);
+
+    const targetMarker = new THREE.Mesh(new THREE.RingGeometry(0.09, 0.15, 16), new THREE.MeshBasicMaterial({ color: 0xf6c959, transparent: true, opacity: 0.85, depthWrite: false }));
+    targetMarker.visible = false;
+    roomGroup.add(targetMarker);
+
+    const keys = {}, raycaster = new THREE.Raycaster(), pointer = new THREE.Vector2();
+    const floorPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -0.09), hitPoint = new THREE.Vector3();
+    let moveTarget = null, pendingQuizIdx = null, nearestHotspot = null, camYaw = 0, isDragging = false, lastX = 0, clickDown = { x: 0, y: 0 }, walkPhase = 0;
+
+    function anyModalOpen() {
+      return !document.getElementById('quizModal').classList.contains('hidden') || !document.getElementById('endingModal').classList.contains('hidden');
+    }
+
+    document.getElementById('btnResetView').onclick = () => { sfx.click(); camYaw = 0; };
+    document.getElementById('btnCloseQuiz').onclick = () => { sfx.click(); document.getElementById('quizModal').classList.add('hidden'); };
+    document.getElementById('btnStayEnding').onclick = () => { sfx.click(); document.getElementById('endingModal').classList.add('hidden'); };
+    document.getElementById('btnEnding').onclick = () => { sfx.click(); document.getElementById('endingModal').classList.remove('hidden'); };
+
+    window.addEventListener('keydown', e => {
+      keys[e.key.toLowerCase()] = true;
+      if (e.key === ' ' && !anyModalOpen()) {
+        if (nearestHotspot) { e.preventDefault(); openQuiz(nearestHotspot.userData.qIdx); }
+        else if (endingUnlocked) { e.preventDefault(); document.getElementById('endingModal').classList.remove('hidden'); }
+      }
+    });
+    window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+
+    renderer.domElement.addEventListener('pointerdown', e => {
+      if (e.button !== 0 || anyModalOpen()) return;
+      isDragging = true; lastX = e.clientX; clickDown = { x: e.clientX, y: e.clientY };
+    });
+    window.addEventListener('pointermove', e => {
+      if (!isDragging || anyModalOpen()) return;
+      const dx = e.clientX - lastX; lastX = e.clientX;
+      if (Math.hypot(e.clientX - clickDown.x, e.clientY - clickDown.y) > 6) {
+        camYaw = Math.max(-MAX_CAM_YAW, Math.min(MAX_CAM_YAW, camYaw - dx * 0.0035));
+      }
+    });
+    window.addEventListener('pointerup', e => {
+      const wasDrag = isDragging; isDragging = false;
+      if (!wasDrag || anyModalOpen() || Math.hypot(e.clientX - clickDown.x, e.clientY - clickDown.y) > 6) return;
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+
+      const hits = raycaster.intersectObjects(photoCards, false)
+        .filter(h => h.object.visible && !solved.has(h.object.userData.qIdx))
+        .sort((a, b) => b.object.position.z - a.object.position.z);
+      if (hits.length > 0) {
+        const card = hits[0].object;
+        topZ += 0.015; card.position.z = topZ;
+        moveTarget = { x: card.position.x, y: card.position.y };
+        pendingQuizIdx = card.userData.qIdx;
+        targetMarker.position.set(moveTarget.x, moveTarget.y, topZ + 0.02); targetMarker.visible = true;
+        return;
+      }
+      if (raycaster.ray.intersectPlane(floorPlane, hitPoint)) {
+        moveTarget = { x: hitPoint.x, y: hitPoint.y };
+        pendingQuizIdx = null;
+        targetMarker.position.set(moveTarget.x, moveTarget.y, 0.25); targetMarker.visible = true;
+      }
+    });
+
+    function openQuiz(qIdx) {
+      const q = questions[qIdx];
+      document.getElementById('qTag').textContent = `Q${qIdx + 1}`;
+      document.getElementById('qItem').textContent = q.itemName;
+      document.getElementById('qText').textContent = q.question;
+      const opts = document.getElementById('qOpts'); opts.innerHTML = '';
+      const fb = document.getElementById('qFeedback'); fb.classList.add('hidden');
+      q.options.forEach((txt, idx) => {
+        const b = document.createElement('button');
+        b.className = 'w-full text-left p-2.5 rounded border-2 border-[#9e8c6c] bg-white hover:bg-[#fff3d6] font-bold text-sm';
+        b.textContent = `${['A', 'B', 'C', 'D'][idx]}. ${txt}`;
+        b.onclick = () => {
+          if (idx === q.answer) {
+            sfx.correct(); solved.add(qIdx);
+            document.getElementById('uiProg').textContent = `${solved.size} / ${totalQuestions}`;
+            const card = photoCards[qIdx];
+            if (card && !fadingCards.some(f => f.mesh === card)) fadingCards.push({ mesh: card });
+            fb.className = 'mt-3 p-3 rounded border-2 bg-[#d8f3dc] border-[#2d6a4f] text-[#1b4332] text-sm font-bold';
+            fb.textContent = (isKo ? '정답! ' : '答對了！') + (q.explanation || '');
+            if (solved.size >= totalQuestions && !endingUnlocked) {
+              endingUnlocked = true;
+              document.getElementById('completeBanner').classList.remove('hidden');
+              sfx.complete();
+            }
+          } else {
+            sfx.wrong();
+            fb.className = 'mt-3 p-3 rounded border-2 bg-[#ffe5ec] border-[#c9184a] text-[#800f2f] text-sm font-bold';
+            fb.textContent = isKo ? '다시 시도해 보세요.' : '再試試看～';
+          }
+          fb.classList.remove('hidden');
+        };
+        opts.appendChild(b);
+      });
+      document.getElementById('quizModal').classList.remove('hidden');
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      for (let i = fadingCards.length - 1; i >= 0; i--) {
+        const it = fadingCards[i];
+        it.mesh.material.opacity = Math.max(0, it.mesh.material.opacity - 0.06);
+        if (it.mesh.material.opacity <= 0.01) { it.mesh.visible = false; fadingCards.splice(i, 1); }
+      }
+
+      if (!anyModalOpen()) {
+        const speed = selectedAvatar.rig3d?.walkSpeed ?? 0.045;
+        let kx = 0, ky = 0, moving = false, dirX = 0;
+        if (keys['d'] || keys['arrowright']) kx += 1;
+        if (keys['a'] || keys['arrowleft'])  kx -= 1;
+        if (keys['w'] || keys['arrowup'])    ky += 1;
+        if (keys['s'] || keys['arrowdown'])  ky -= 1;
+
+        if (kx || ky) {
+          moveTarget = null; pendingQuizIdx = null; targetMarker.visible = false;
+          const len = Math.hypot(kx, ky); dirX = kx / len;
+          const next = resolveFloorStep(player.position, { x: player.position.x + dirX * speed, y: player.position.y + (ky / len) * speed });
+          player.position.x = next.x; player.position.y = next.y; moving = true;
+        } else if (moveTarget) {
+          const curZone = getZone(player.position.x, player.position.y);
+          const targetZone = getZone(moveTarget.x, moveTarget.y);
+          const crosses = (curZone === 'indoor' && targetZone === 'balcony') || (curZone === 'balcony' && targetZone === 'indoor');
+          const waypoint = (crosses && Math.hypot(player.position.x - DOORWAY_PORTAL.x, player.position.y - DOORWAY_PORTAL.y) > DOORWAY_PORTAL.radius * 0.85)
+            ? DOORWAY_PORTAL : moveTarget;
+          const dx = waypoint.x - player.position.x, dy = waypoint.y - player.position.y, dist = Math.hypot(dx, dy);
+          if (dist > 0.08) {
+            const step = Math.min(speed, dist); dirX = dx / dist;
+            const next = resolveFloorStep(player.position, { x: player.position.x + (dx / dist) * step, y: player.position.y + (dy / dist) * step });
+            player.position.x = next.x; player.position.y = next.y; moving = true;
+          } else if (waypoint === DOORWAY_PORTAL) {
+            player.position.x = DOORWAY_PORTAL.x; player.position.y = DOORWAY_PORTAL.y;
+          } else {
+            player.position.x = moveTarget.x; player.position.y = moveTarget.y; moveTarget = null; targetMarker.visible = false;
+            if (pendingQuizIdx !== null && !solved.has(pendingQuizIdx)) { const qIdx = pendingQuizIdx; pendingQuizIdx = null; openQuiz(qIdx); }
+          }
+        }
+
+        if (moving) {
+          walkPhase += 0.2;
+          if (playerMesh) {
+            playerMesh.position.y = playerBaseY + Math.abs(Math.sin(walkPhase)) * (selectedAvatar.rig3d?.walkHopAmp ?? 0.06);
+            if (dirX < -0.05) playerMesh.scale.x = -Math.abs(playerMesh.scale.x);
+            if (dirX >  0.05) playerMesh.scale.x =  Math.abs(playerMesh.scale.x);
+          }
+        } else if (playerMesh) {
+          playerMesh.position.y = playerBaseY;
+        }
+      }
+
+      player.position.z = topZ + 0.06;
+      camera.position.lerp(new THREE.Vector3(Math.sin(camYaw) * 11.4, 0.25, Math.cos(camYaw) * 11.4), 0.1);
+      camera.lookAt(player.position.x * 0.16, player.position.y * 0.16, 0);
+
+      nearestHotspot = null;
+      photoCards.filter(c => c.visible && !solved.has(c.userData.qIdx)).sort((a, b) => b.position.z - a.position.z).forEach(c => {
+        if (!nearestHotspot && Math.hypot(c.position.x - player.position.x, c.position.y - player.position.y) < 0.95) nearestHotspot = c;
+      });
+
+      const prompt = document.getElementById('prompt');
+      const btnInteract = document.getElementById('btnInteract');
+      const btnEnding = document.getElementById('btnEnding');
+      btnInteract.classList.toggle('hidden', !nearestHotspot);
+      if (nearestHotspot) btnInteract.textContent = `🔍 ${nearestHotspot.userData.label} (Q${nearestHotspot.userData.qIdx + 1}) [Space]`;
+      btnEnding.classList.toggle('hidden', !endingUnlocked);
+      prompt.classList.toggle('hidden', anyModalOpen() || (!nearestHotspot && !endingUnlocked));
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>

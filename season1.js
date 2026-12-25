@@ -101,7 +101,7 @@ window.SEASON_1_DATA = {
       icon: 'plant',
       question: '崔仁涉口中的凱特是？',
       options: ['玫瑰', '薰衣草', '含羞草', '向日葵'],
-      answer: 1,
+      answer: 2,
       explanation: '植物凱特(Kate)是仁涉到韓國買來當傾訴對象的含羞草盆栽。'
     },
     {

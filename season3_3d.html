@@ -117,7 +117,7 @@
       <button id="btnDevToggle" class="btn" style="background:#d946ef;">🛠️ 輔助線：關</button>
       <div style="padding-left:4px;">
         <div id="uiTitle" style="font-weight:900;color:#f6c959;">SEASON 03 ‧ 2D 橫向卷軸海灘</div>
-        <div style="font-size:11px;color:#cbbba0;">點擊沙灘/木棧板走動｜禁止入海｜WASD / 方向鍵移動</div>
+        <div style="font-size:11px;color:#cbbba0;">黃框內走動｜禁止入海｜WASD / 方向鍵移動</div>
       </div>
     </div>
     <div class="hud-card" style="text-align:center;min-width:96px;">
@@ -164,37 +164,21 @@
     const WORLD_MIN_Y = -3.8;
     const WORLD_MAX_Y = 3.8;
 
-    // 依 x 計算斜向海岸線高度（越往右沙灘越窄、越早碰到海）
-    function getShorelineMaxY(x) {
-      if (x <= -4.5) return -1.35;
-      if (x <= 1.5)  return -1.35 - (x + 4.5) * 0.14;   // 約 -1.35 -> -2.19
-      if (x <= 7.5)  return -2.19 - (x - 1.5) * 0.11;   // 約 -2.19 -> -2.85
-      return Math.min(-3.05, -2.85 - (x - 7.5) * 0.06);
-    }
-
-    // 木棧板可行走多邊形（左側度假村前沿）
-    const BOARDWALK_POLY = [
-      { x: -11.5, y: -1.45 },
-      { x: -5.4,  y: -1.70 },
-      { x: -5.1,  y: -2.25 },
-      { x: -11.5, y: -2.15 }
+    // 沙灘＋木棧板可行走多邊形（以量測內側 (-2.13, -1.81) 與浪花前緣 (-0.01, -3.62) 為基準）
+    const BEACH_WALK_POLYGON = [
+      { x: -8.5,  y: -1.65 }, // 左側木棧板／內側
+      { x: -2.13, y: -1.81 }, // 沙灘內側參考點
+      { x: -0.01, y: -3.62 }, // 浪花前緣參考點
+      { x:  4.5,  y: -3.45 }, // 右側浪花前緣延伸
+      { x:  4.5,  y: -1.90 }, // 右側沙灘內緣
+      { x: -8.5,  y: -2.40 }
     ];
 
-    // 沙灘可行走多邊形（嚴格貼合海岸線內側，避免跑進海浪）
-    const SAND_POLY = [
-      { x: -11.5, y: -2.15 },
-      { x: -4.5,  y: -2.10 },
-      { x:  1.5,  y: -2.45 },
-      { x:  7.5,  y: -2.95 },
-      { x: 11.5,  y: -3.15 },
-      { x: 11.5,  y: -3.55 },
-      { x: -11.5, y: -3.55 }
-    ];
-
-    // 拍攝燈具／障礙圓
-    const OBSTACLES = [
-      { x: -1.6, y: -2.75, r: 0.55 },
-      { x: -0.3, y: -2.95, r: 0.55 }
+    // 視需要排除的拍攝燈具／腳架圓形障礙
+    const GREEN_OBSTACLES = [
+      { x: -1.85, y: -2.95, r: 0.65 },
+      { x:  0.15, y: -2.35, r: 0.65 },
+      { x:  1.25, y: -2.85, r: 0.65 }
     ];
 
     const params = new URLSearchParams(location.search);
@@ -217,7 +201,6 @@
 
     const solved = new Set();
 
-    // 預載每題可選圖片（若 season3.js 有 image / img / photoUrl 則載入，否則自動畫精美拍立得卡面）
     const photoImages = questions.map((q, idx) => {
       const candidate = q?.image || q?.img || q?.photoUrl || `./img/season3_q${idx + 1}.png`;
       const img = new Image();
@@ -230,13 +213,8 @@
 
     // 海風＋浪花音效系統（Web Audio API）
     const oceanAudio = (() => {
-      let ctx = null;
-      let masterGain = null;
-      let waveGain = null;
-      let waveFilter = null;
-      let enabled = true;
-      let started = false;
-      let phase = 0;
+      let ctx = null, masterGain = null, waveGain = null, waveFilter = null;
+      let enabled = true, started = false, phase = 0;
 
       function createNoiseBuffer(audioCtx) {
         const length = audioCtx.sampleRate * 3;
@@ -265,7 +243,6 @@
 
           const noiseBuffer = createNoiseBuffer(ctx);
 
-          // 1. 海風底噪（低頻柔和風聲）
           const windSrc = ctx.createBufferSource();
           windSrc.buffer = noiseBuffer;
           windSrc.loop = true;
@@ -279,7 +256,6 @@
           windGain.connect(masterGain);
           windSrc.start();
 
-          // 2. 浪花拍岸層（由 update() 週期推升濾波器與音量）
           const waveSrc = ctx.createBufferSource();
           waveSrc.buffer = noiseBuffer;
           waveSrc.loop = true;
@@ -296,14 +272,12 @@
 
           started = true;
         }
-        if (ctx && ctx.state === "suspended") {
-          ctx.resume().catch(() => {});
-        }
+        if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
       }
 
       function update(dt) {
         if (!started || !ctx || !enabled || ctx.state !== "running") return;
-        phase += dt * 0.95; // 約 6.6 秒一個浪潮週期
+        phase += dt * 0.95;
         const swell = Math.pow(Math.max(0, Math.sin(phase)), 2.2);
         const now = ctx.currentTime;
         waveGain.gain.setTargetAtTime(0.06 + swell * 0.48, now, 0.12);
@@ -338,50 +312,54 @@
       return { x: ax + abx * t, y: ay + aby * t };
     }
 
-    function projectToPolygon(x, y, poly) {
-      let best = poly[0], bestDist = Infinity;
-      for (let i = 0; i < poly.length; i++) {
-        const a = poly[i], b = poly[(i + 1) % poly.length];
-        const cp = closestPointOnSegment(x, y, a.x, a.y, b.x, b.y);
-        const d = Math.hypot(x - cp.x, y - cp.y);
-        if (d < bestDist) { bestDist = d; best = cp; }
-      }
-      return { point: best, dist: bestDist };
-    }
-
-    function clampToWalkableArea(pos) {
-      let x = Math.max(WORLD_MIN_X + 0.4, Math.min(WORLD_MAX_X - 0.4, pos.x));
-      let y = Math.max(WORLD_MIN_Y + 0.25, Math.min(pos.y, getShorelineMaxY(x)));
-
-      const inBoardwalk = pointInPolygon(x, y, BOARDWALK_POLY);
-      const inSand = pointInPolygon(x, y, SAND_POLY);
-
-      if (!inBoardwalk && !inSand) {
-        const pBoard = projectToPolygon(x, y, BOARDWALK_POLY);
-        const pSand = projectToPolygon(x, y, SAND_POLY);
-        const chosen = pBoard.dist < pSand.dist ? pBoard.point : pSand.point;
-        x = chosen.x;
-        y = Math.min(chosen.y, getShorelineMaxY(x));
+    function clampToBeachPolygon(pos) {
+      let next = { x: pos.x, y: pos.y };
+      if (!pointInPolygon(next.x, next.y, BEACH_WALK_POLYGON)) {
+        let best = BEACH_WALK_POLYGON[0];
+        let bestDist = Infinity;
+        for (let i = 0; i < BEACH_WALK_POLYGON.length; i++) {
+          const a = BEACH_WALK_POLYGON[i];
+          const b = BEACH_WALK_POLYGON[(i + 1) % BEACH_WALK_POLYGON.length];
+          const cp = closestPointOnSegment(next.x, next.y, a.x, a.y, b.x, b.y);
+          const d = Math.hypot(next.x - cp.x, next.y - cp.y);
+          if (d < bestDist) {
+            bestDist = d;
+            best = cp;
+          }
+        }
+        next = { x: best.x, y: best.y };
       }
 
-      for (const ob of OBSTACLES) {
-        const dx = x - ob.x, dy = y - ob.y, d = Math.hypot(dx, dy) || 1e-5;
-        if (d < ob.r) {
-          x = ob.x + (dx / d) * ob.r;
-          y = Math.min(ob.y + (dy / d) * ob.r, getShorelineMaxY(x));
+      if (typeof GREEN_OBSTACLES !== "undefined") {
+        for (const ob of GREEN_OBSTACLES) {
+          const dx = next.x - ob.x;
+          const dy = next.y - ob.y;
+          const d = Math.hypot(dx, dy) || 1e-5;
+          if (d < ob.r) {
+            next.x = ob.x + (dx / d) * ob.r;
+            next.y = ob.y + (dy / d) * ob.r;
+          }
         }
       }
-      return { x, y };
+      return next;
     }
 
-    // 所有 10 張照片都嚴格落在木棧板與沙灘地板內，絕不進海
     const RAW_SPOTS = [
-      { x: -10.2, y: -1.85 }, { x: -7.8,  y: -1.95 }, { x: -6.1,  y: -2.65 },
-      { x: -4.2,  y: -2.90 }, { x: -2.8,  y: -3.15 }, { x:  0.9,  y: -3.10 },
-      { x:  2.9,  y: -3.20 }, { x:  5.0,  y: -3.25 }, { x:  7.3,  y: -3.30 },
-      { x:  9.6,  y: -3.35 }
+      { x: -7.6,  y: -2.05, rot: -0.14, tint: '#e9d8a6', accent: '#9b2226' },
+      { x: -5.8,  y: -2.10, rot:  0.11, tint: '#f4e1d2', accent: '#3d5a80' },
+      { x: -4.1,  y: -2.25, rot: -0.08, tint: '#d8f3dc', accent: '#2d6a4f' },
+      { x: -2.5,  y: -2.35, rot:  0.16, tint: '#fde2e4', accent: '#b56576' },
+      { x: -1.1,  y: -2.85, rot: -0.12, tint: '#fff1d0', accent: '#bc6c25' },
+      { x:  0.2,  y: -3.20, rot:  0.09, tint: '#e2ece9', accent: '#2a9d8f' },
+      { x:  1.4,  y: -3.35, rot: -0.17, tint: '#fae1dd', accent: '#c9184a' },
+      { x:  2.5,  y: -3.15, rot:  0.13, tint: '#edf2fb', accent: '#3a5a40' },
+      { x:  3.4,  y: -2.75, rot: -0.07, tint: '#fefae0', accent: '#606c38' },
+      { x:  4.1,  y: -2.30, rot:  0.15, tint: '#f0efeb', accent: '#5c4d7d' }
     ];
-    const PHOTO_SPOTS = RAW_SPOTS.map((p) => clampToWalkableArea(p));
+    const PHOTO_SPOTS = RAW_SPOTS.map((spot) => {
+      const safe = clampToBeachPolygon(spot);
+      return { ...spot, x: safe.x, y: safe.y };
+    });
 
     const canvas = document.getElementById("sceneCanvas");
     const ctx = canvas.getContext("2d");
@@ -391,7 +369,7 @@
     avatarImg.src = avatarMeta.imageUrl;
 
     let devMode = false;
-    let player = clampToWalkableArea({ x: -7.8, y: -1.9 });
+    let player = clampToBeachPolygon({ x: -4.5, y: -2.1 });
     let moveTarget = null;
     let pendingQuiz = null;
     let cameraX = player.x;
@@ -468,7 +446,7 @@
     document.getElementById("btnCloseQuiz").onclick = () => document.getElementById("quizModal").classList.add("hidden");
     document.getElementById("btnResetView").onclick = () => {
       oceanAudio.unlock();
-      player = clampToWalkableArea({ x: -7.8, y: -1.9 });
+      player = clampToBeachPolygon({ x: -4.5, y: -2.1 });
       cameraX = player.x;
       moveTarget = null;
     };
@@ -526,10 +504,10 @@
 
       const hitIdx = PHOTO_SPOTS.findIndex((p, idx) => !solved.has(idx) && Math.hypot(p.x - w.x, p.y - w.y) < 0.72);
       if (hitIdx >= 0) {
-        moveTarget = { ...PHOTO_SPOTS[hitIdx] };
+        moveTarget = clampToBeachPolygon(PHOTO_SPOTS[hitIdx]);
         pendingQuiz = hitIdx;
       } else {
-        moveTarget = clampToWalkableArea(w);
+        moveTarget = clampToBeachPolygon(w);
         pendingQuiz = null;
       }
     });
@@ -547,39 +525,40 @@
       ctx.stroke();
     }
 
-    function drawPhotoCard(p, idx, s) {
-      const w = 64, h = 46;
+    function drawPhotoCard(spot, idx, s) {
+      const w = 68, h = 50;
       const img = photoImages[idx];
       ctx.save();
       ctx.translate(s.x, s.y);
-      ctx.rotate(((idx % 3) - 1) * 0.06);
+      ctx.rotate(spot.rot || 0);
 
-      // 拍立得外框
+      ctx.fillStyle = "rgba(0,0,0,0.24)";
+      ctx.fillRect(-w / 2 + 3, -h / 2 + 4, w, h);
+
       ctx.fillStyle = "#fffdf8";
       ctx.fillRect(-w / 2, -h / 2, w, h);
-      ctx.strokeStyle = "#5c4738";
+      ctx.strokeStyle = "#6c584c";
       ctx.lineWidth = 2;
       ctx.strokeRect(-w / 2, -h / 2, w, h);
 
       if (img && img.dataset.loaded === "1") {
-        ctx.drawImage(img, -w / 2 + 4, -h / 2 + 4, w - 8, h - 15);
+        ctx.drawImage(img, -w / 2 + 4, -h / 2 + 4, w - 8, h - 16);
       } else {
-        // 沒有獨立照片檔時，畫暖色底圖＋膠卷圖示避免純白空框
-        const grad = ctx.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2);
-        grad.addColorStop(0, "#f4d58d");
-        grad.addColorStop(1, "#e09f3e");
-        ctx.fillStyle = grad;
-        ctx.fillRect(-w / 2 + 4, -h / 2 + 4, w - 8, h - 15);
-        ctx.fillStyle = "#2c241d";
-        ctx.font = "bold 11px sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(`📷 Q${idx + 1}`, 0, -2);
+        ctx.fillStyle = spot.tint || "#f4d58d";
+        ctx.fillRect(-w / 2 + 4, -h / 2 + 4, w - 8, h - 16);
+        ctx.fillStyle = spot.accent || "#e09f3e";
+        ctx.fillRect(-w / 2 + 9, -h / 2 + 8, 16, 14);
+        ctx.fillStyle = "#f6c959";
+        ctx.beginPath();
+        ctx.arc(w / 2 - 15, -h / 2 + 15, 6, 0, Math.PI * 2);
+        ctx.fill();
       }
 
       ctx.fillStyle = "#2c241d";
       ctx.font = "bold 9px sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText((questions[idx]?.itemName || `Q${idx + 1}`).slice(0, 6), 0, h / 2 - 2.5);
+      const label = (questions[idx]?.itemName || `線索 ${idx + 1}`).slice(0, 4);
+      ctx.fillText(`Q${idx + 1}·${label}`, 0, h / 2 - 3);
       ctx.restore();
     }
 
@@ -603,21 +582,21 @@
         const len = Math.hypot(kx, ky);
         const nx = kx / len, ny = ky / len;
         if (Math.abs(nx) > 0.05) facing = nx < 0 ? -1 : 1;
-        player = clampToWalkableArea({ x: player.x + nx * speed, y: player.y + ny * speed });
+        player = clampToBeachPolygon({ x: player.x + nx * speed, y: player.y + ny * speed });
         isMoving = true;
       } else if (moveTarget) {
         const dx = moveTarget.x - player.x;
         const dy = moveTarget.y - player.y;
-        const d = Math.hypot(dx, dy);
-        if (d > 0.08) {
+        const dist = Math.hypot(dx, dy);
+        if (dist > 0.08) {
           if (Math.abs(dx) > 0.05) facing = dx < 0 ? -1 : 1;
-          player = clampToWalkableArea({
-            x: player.x + (dx / d) * Math.min(speed, d),
-            y: player.y + (dy / d) * Math.min(speed, d)
+          player = clampToBeachPolygon({
+            x: player.x + (dx / dist) * Math.min(speed, dist),
+            y: player.y + (dy / dist) * Math.min(speed, dist)
           });
           isMoving = true;
         } else {
-          player = clampToWalkableArea(moveTarget);
+          player = clampToBeachPolygon(moveTarget);
           moveTarget = null;
           if (pendingQuiz !== null && !solved.has(pendingQuiz)) {
             const q = pendingQuiz;
@@ -653,9 +632,9 @@
         ctx.drawImage(beachImg, topLeft.x, topLeft.y, rw, rh);
       }
 
-      PHOTO_SPOTS.forEach((p, idx) => {
+      PHOTO_SPOTS.forEach((spot, idx) => {
         if (solved.has(idx)) return;
-        drawPhotoCard(p, idx, worldToScreen(p.x, p.y));
+        drawPhotoCard(spot, idx, worldToScreen(spot.x, spot.y));
       });
 
       const ps = worldToScreen(player.x, player.y);
@@ -676,16 +655,17 @@
       }
 
       if (devMode) {
-        drawPoly(BOARDWALK_POLY, "#52b788", "rgba(82, 183, 136, 0.16)");
-        drawPoly(SAND_POLY, "#f6c959", "rgba(246, 201, 89, 0.14)");
-        ctx.beginPath();
-        for (let x = WORLD_MIN_X; x <= WORLD_MAX_X; x += 0.5) {
-          const s = worldToScreen(x, getShorelineMaxY(x));
-          if (x === WORLD_MIN_X) ctx.moveTo(s.x, s.y); else ctx.lineTo(s.x, s.y);
-        }
-        ctx.strokeStyle = "#ff4d6d";
-        ctx.lineWidth = 2.5;
-        ctx.stroke();
+        drawPoly(BEACH_WALK_POLYGON, "#f6c959", "rgba(246, 201, 89, 0.14)");
+        GREEN_OBSTACLES.forEach((ob) => {
+          const s = worldToScreen(ob.x, ob.y);
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, ob.r * s.scale, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(82, 183, 136, 0.22)";
+          ctx.fill();
+          ctx.strokeStyle = "#52b788";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        });
       }
 
       const nearIdx = PHOTO_SPOTS.findIndex((p, idx) => !solved.has(idx) && Math.hypot(p.x - player.x, p.y - player.y) < 1.0);

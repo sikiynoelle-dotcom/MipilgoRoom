@@ -143,6 +143,11 @@
         try { window.setCurrentLang(normalized); } catch (e) {}
       }
       try { localStorage.setItem(STORAGE_KEY, normalized); } catch (e) {}
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set('lang', normalized);
+        window.history.replaceState({}, '', url.toString());
+      } catch (e) {}
     }
 
     function applyLobbyLang() {

@@ -114,10 +114,10 @@
       <a class="btn" style="background:#52796f;" href="./index.html">🏠 大廳</a>
       <button id="btnResetView" class="btn" style="background:#496a81;">重置位置</button>
       <button id="btnAudioToggle" class="btn" style="background:#2a9d8f;">🔊 海浪音效：開</button>
-      <button id="btnDevToggle" class="btn" style="background:#d946ef;">🛠️ 輔助線：開</button>
+      <button id="btnDevToggle" class="btn hidden" style="background:#d946ef;">🛠️ 輔助線：開</button>
       <div style="padding-left:4px;">
         <div id="uiTitle" style="font-weight:900;color:#f6c959;">SEASON 03 ‧ 2D 橫向卷軸海灘</div>
-        <div style="font-size:11px;color:#cbbba0;">黃框內走動（實測 8 點範圍）｜禁止入海｜WASD / 方向鍵移動</div>
+        <div id="uiHint" style="font-size:11px;color:#cbbba0;">沙灘範圍內走動｜禁止入海｜WASD / 方向鍵移動</div>
       </div>
     </div>
     <div class="hud-card" style="text-align:center;min-width:96px;">
@@ -126,7 +126,7 @@
     </div>
   </div>
 
-  <div id="devCoordHUD">
+  <div id="devCoordHUD" class="hidden">
     <div style="color:#52b788;font-weight:700;margin-bottom:4px;">🛠️ 世界座標（已自動複製）</div>
     <div id="devCoordText">尚未點擊</div>
   </div>
@@ -164,7 +164,7 @@
     const WORLD_MIN_Y = -3.8;
     const WORLD_MAX_Y = 3.8;
 
-    // 依你實測的 8 個座標（逆時針排列）建立的可走動多邊形
+    // 依實測 8 個座標（逆時針排列）建立的可走動多邊形
     const BEACH_WALK_POLYGON = [
       { x: -11.73, y: -2.18 }, // 1. 最左內側
       { x: -11.73, y: -3.06 }, // 2. 最左下側
@@ -178,6 +178,7 @@
 
     const params = new URLSearchParams(location.search);
     const isKo = (params.get("lang") || "zh") === "ko";
+    const isDebugMode = params.get("debug") === "1" || params.get("dev") === "1";
     const avatarId = params.get("avatarId") ?? "0";
     const avatarMeta = window.getAvatar3DByKey
       ? window.getAvatar3DByKey(avatarId)
@@ -352,7 +353,19 @@
     beachImg.src = BEACH_URL;
     avatarImg.src = avatarMeta.imageUrl;
 
-    let devMode = true;
+    // 除錯模式才顯示切換按鈕與輔助線/座標；一般玩家模式預設關閉且隱藏
+    let devMode = isDebugMode;
+    const btnDevToggle = document.getElementById("btnDevToggle");
+    const devCoordHUD = document.getElementById("devCoordHUD");
+    if (isDebugMode) {
+      btnDevToggle.classList.remove("hidden");
+      devCoordHUD.classList.remove("hidden");
+      document.getElementById("uiHint").textContent = "DEBUG：黃框內走動｜禁止入海｜WASD / 方向鍵移動";
+    } else {
+      btnDevToggle.classList.add("hidden");
+      devCoordHUD.classList.add("hidden");
+    }
+
     let player = clampToBeachPolygon({ x: -6.5, y: -2.4 });
     let moveTarget = null;
     let pendingQuiz = null;
@@ -440,10 +453,11 @@
       e.target.textContent = next ? "🔊 海浪音效：開" : "🔇 海浪音效：關";
       e.target.style.background = next ? "#2a9d8f" : "#6c757d";
     };
-    document.getElementById("btnDevToggle").onclick = (e) => {
+    btnDevToggle.onclick = (e) => {
+      if (!isDebugMode) return;
       devMode = !devMode;
       e.target.textContent = devMode ? "🛠️ 輔助線：開" : "🛠️ 輔助線：關";
-      document.getElementById("devCoordHUD").classList.toggle("hidden", !devMode);
+      devCoordHUD.classList.toggle("hidden", !devMode);
     };
 
     addEventListener("keydown", (e) => {
@@ -480,7 +494,7 @@
       }
 
       const w = screenToWorld(e.clientX, e.clientY);
-      if (devMode) {
+      if (isDebugMode && devMode) {
         const txt = `{ x: ${w.x.toFixed(2)}, y: ${w.y.toFixed(2)} }`;
         document.getElementById("devCoordText").textContent = txt;
         navigator.clipboard?.writeText(txt).catch(() => {});
@@ -638,7 +652,7 @@
         ctx.restore();
       }
 
-      if (devMode) {
+      if (isDebugMode && devMode) {
         drawPoly(BEACH_WALK_POLYGON, "#f6c959", "rgba(246, 201, 89, 0.16)");
       }
 

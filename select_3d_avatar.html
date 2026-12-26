@@ -126,8 +126,21 @@
   <script src="./avatars_3d.js"></script>
   <script>
     const PLAYER_NAME_KEY = 'pixel_gallery_player_name';
+    const LANG_KEY = 'pixel_gallery_lang';
     const params = new URLSearchParams(window.location.search);
-    let lang = (params.get('lang') === 'ko') ? 'ko' : 'zh';
+
+    function readSavedLang() {
+      try { return localStorage.getItem(LANG_KEY) || ''; } catch (e) { return ''; }
+    }
+
+    function saveLang(nextLang) {
+      try { localStorage.setItem(LANG_KEY, nextLang); } catch (e) {}
+    }
+
+    const initialLangSource = params.get('lang') || readSavedLang();
+    let lang = (initialLangSource === 'ko') ? 'ko' : 'zh';
+    saveLang(lang);
+
     const nextPage = params.get('next') || 'season1_3d.html';
     let selectedKey = params.get('avatar') || '0';
     let isCustomName = false;
@@ -211,9 +224,12 @@
       const current = window.getAvatar3DByKey ? window.getAvatar3DByKey(selectedKey) : pool[0];
       const prevDefault = prevLang && current ? getDefaultName(current, prevLang) : null;
 
+      saveLang(lang);
+
       document.documentElement.lang = lang === 'ko' ? 'ko' : 'zh-Hant';
-      document.getElementById('btnBackLobby').textContent = lang === 'ko' ? '← 로비로' : '← 返回總入口';
-      document.getElementById('btnBackLobby').href = `./index.html?lang=${encodeURIComponent(lang)}`;
+      const btnBackLobby = document.getElementById('btnBackLobby');
+      btnBackLobby.textContent = lang === 'ko' ? '← 로비로' : '← 返回總入口';
+      btnBackLobby.href = `./index.html?lang=${encodeURIComponent(lang)}`;
       document.getElementById('uiSelectBadge').textContent = lang === 'ko' ? '3D AVATAR SELECT ‧ 캐릭터 선택' : '3D AVATAR SELECT ‧ 選角間';
       document.getElementById('uiSelectTitle').textContent = lang === 'ko' ? '3D 전시관 캐릭터 선택' : '選擇你的 3D 展間化身';
       document.getElementById('uiSelectSub').textContent =
@@ -269,14 +285,20 @@
       renderAvatars();
     });
 
+    document.getElementById('btnBackLobby').addEventListener('click', () => {
+      saveLang(lang);
+    });
+
     document.getElementById('btnLangZh').addEventListener('click', () => {
       const prev = lang;
       lang = 'zh';
+      saveLang(lang);
       applyLang(prev);
     });
     document.getElementById('btnLangKo').addEventListener('click', () => {
       const prev = lang;
       lang = 'ko';
+      saveLang(lang);
       applyLang(prev);
     });
 
@@ -286,7 +308,7 @@
 
       try {
         localStorage.setItem(PLAYER_NAME_KEY, finalName);
-        localStorage.setItem('pixel_gallery_lang', lang);
+        saveLang(lang);
         localStorage.setItem('pixel_gallery_avatar', selectedKey);
       } catch (e) {}
 

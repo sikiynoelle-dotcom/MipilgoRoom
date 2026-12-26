@@ -100,8 +100,14 @@
       </button>
     </div>
 
-    <div id="uiArchNote" class="mt-8 pt-4 ruled-divider text-xs text-[#7c6870]">
-      無營利創作，僅供作品推廣與同好交流使用
+    <div class="mt-8 pt-4 ruled-divider text-center">
+      <div id="uiCreditNote" class="text-xs sm:text-[13px] text-[#6d5961] leading-relaxed">
+        僅獻給我最愛的作品、作家：우주토깽 Uzutokkeng、漫畫家：긴죠 Ginjyo<br>
+        以及所有觀看正版的同好
+      </div>
+      <div id="uiArchNote" class="mt-2 text-[10px] text-[#9b878f] opacity-65 tracking-wide">
+        Noellesy 無營利創作，僅供作品推廣與同好交流使用
+      </div>
     </div>
   </div>
 
@@ -154,9 +160,20 @@
         ? '🔒 챕터 02: 확실히 고의적인 연애사 / 외전 (준비 중...)'
         : '🔒 章節 02：確定故意的戀愛史 / 外傳（擴充預留中...）';
 
-      document.getElementById('uiArchNote').textContent = isKo
-        ? '비영리 창작물이며, 작품 홍보 및 팬 교류 목적으로만 사용됩니다.'
-        : '無營利創作，僅供作品推廣與同好交流使用';
+      const creditEl = document.getElementById('uiCreditNote');
+      const noteEl = document.getElementById('uiArchNote');
+
+      if (isKo) {
+        creditEl.innerHTML =
+          '가장 사랑하는 작품, 작가: 우주토깽 Uzutokkeng, 만화가: 긴죠 Ginjyo<br>' +
+          '그리고 정식으로 감상하는 모든 팬분들께 바칩니다';
+        noteEl.textContent = 'Noellesy 비영리 창작물, 작품 홍보 및 팬 교류 목적';
+      } else {
+        creditEl.innerHTML =
+          '僅獻給我最愛的作品、作家：우주토깽 Uzutokkeng、漫畫家：긴죠 Ginjyo<br>' +
+          '以及所有觀看正版的同好';
+        noteEl.textContent = 'Noellesy 無營利創作，僅供作品推廣與同好交流使用';
+      }
 
       const encodedLang = encodeURIComponent(lang);
       document.getElementById('uiCh1_3dBtn').href = `./select_3d_avatar.html?lang=${encodedLang}&next=season1_3d.html`;

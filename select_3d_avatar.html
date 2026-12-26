@@ -88,11 +88,32 @@
         選擇你的 3D 展間化身
       </h1>
       <p id="uiSelectSub" class="text-xs sm:text-sm text-[#6d5b50] mt-1">
-        《未必故意的戀愛史》360° 房間體驗版
+        《未必故意的戀愛史》角色選擇
       </p>
     </div>
 
     <div id="avatarGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6"></div>
+
+    <!-- 玩家名稱輸入區 -->
+    <div class="mb-6 p-4 rounded-xl bg-[#fbf5e8] border border-[#d7c3a5] flex flex-col sm:flex-row sm:items-center gap-3">
+      <label for="playerNameInput" id="uiNameLabel" class="text-xs sm:text-sm font-black text-[#4a352c] shrink-0">
+        輸入你的名稱：
+      </label>
+      <input
+        id="playerNameInput"
+        type="text"
+        maxlength="24"
+        class="flex-1 px-3.5 py-2 rounded-lg border-2 border-[#c6a982] bg-[#fffdf8] text-sm font-bold text-[#3a2820] focus:outline-none focus:border-[#7c4d3b]"
+        placeholder="磚頭"
+      />
+      <button
+        id="btnResetDefaultName"
+        type="button"
+        class="ink-btn bg-[#f5eadc] text-[#5c4337] px-3 py-2 text-xs shrink-0"
+      >
+        恢復預設
+      </button>
+    </div>
 
     <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-dashed border-[#c6a982]">
       <div id="selectedSummary" class="text-xs sm:text-sm font-bold text-[#4a352c]"></div>
@@ -104,10 +125,45 @@
 
   <script src="./avatars_3d.js"></script>
   <script>
+    const PLAYER_NAME_KEY = 'pixel_gallery_player_name';
     const params = new URLSearchParams(window.location.search);
     let lang = (params.get('lang') === 'ko') ? 'ko' : 'zh';
     const nextPage = params.get('next') || 'season1_3d.html';
     let selectedKey = params.get('avatar') || '0';
+    let isCustomName = false;
+
+    const nameInput = document.getElementById('playerNameInput');
+
+    function getDefaultName(av, targetLang = lang) {
+      if (!av) return targetLang === 'ko' ? '벽돌' : '磚頭';
+      return targetLang === 'ko'
+        ? (av.defaultNameKo || av.nameKo || '벽돌')
+        : (av.defaultNameZh || av.nameZh || '磚頭');
+    }
+
+    function getAllDefaultNames(av) {
+      if (!av) return [];
+      return [av.defaultNameZh, av.defaultNameKo, av.nameZh, av.nameKo].filter(Boolean);
+    }
+
+    function syncNameInputWithAvatar(av, prevAvatar = null, forceReset = false) {
+      const nextDefault = getDefaultName(av, lang);
+      const currentVal = nameInput.value.trim();
+      const prevDefaults = prevAvatar ? getAllDefaultNames(prevAvatar) : [];
+      const currentDefaults = getAllDefaultNames(av);
+
+      if (
+        forceReset ||
+        !isCustomName ||
+        !currentVal ||
+        prevDefaults.includes(currentVal) ||
+        currentDefaults.includes(currentVal)
+      ) {
+        nameInput.value = nextDefault;
+        isCustomName = false;
+      }
+      nameInput.placeholder = nextDefault;
+    }
 
     function renderAvatars() {
       const pool = window.AVATAR_3D_POOL || [];
@@ -131,7 +187,9 @@
           </div>
         `;
         card.addEventListener('click', () => {
+          const prevAv = window.getAvatar3DByKey ? window.getAvatar3DByKey(selectedKey) : null;
           selectedKey = av.avatarId;
+          syncNameInputWithAvatar(av, prevAv, false);
           renderAvatars();
         });
         grid.appendChild(card);
@@ -140,39 +198,103 @@
       const current = window.getAvatar3DByKey ? window.getAvatar3DByKey(selectedKey) : pool[0];
       if (current) {
         selectedKey = current.avatarId;
+        const activePlayerName = nameInput.value.trim() || getDefaultName(current, lang);
         document.getElementById('selectedSummary').textContent =
           lang === 'ko'
-            ? `선택된 캐릭터: ${current.nameKo} (${current.roleKo})`
-            : `已選擇化身：${current.nameZh}（${current.roleZh}）`;
+            ? `선택된 캐릭터: ${current.nameKo} (${current.roleKo}) · 이름: ${activePlayerName}`
+            : `已選擇化身：${current.nameZh}（${current.roleZh}）· 名稱：${activePlayerName}`;
       }
     }
 
-    function applyLang() {
+    function applyLang(prevLang = null) {
+      const pool = window.AVATAR_3D_POOL || [];
+      const current = window.getAvatar3DByKey ? window.getAvatar3DByKey(selectedKey) : pool[0];
+      const prevDefault = prevLang && current ? getDefaultName(current, prevLang) : null;
+
       document.documentElement.lang = lang === 'ko' ? 'ko' : 'zh-Hant';
       document.getElementById('btnBackLobby').textContent = lang === 'ko' ? '← 로비로' : '← 返回總入口';
       document.getElementById('btnBackLobby').href = `./index.html?lang=${encodeURIComponent(lang)}`;
       document.getElementById('uiSelectBadge').textContent = lang === 'ko' ? '3D AVATAR SELECT ‧ 캐릭터 선택' : '3D AVATAR SELECT ‧ 選角間';
       document.getElementById('uiSelectTitle').textContent = lang === 'ko' ? '3D 전시관 캐릭터 선택' : '選擇你的 3D 展間化身';
       document.getElementById('uiSelectSub').textContent =
-        lang === 'ko' ? '《미필적 고의에 의한 연애사》 360° 체험판' : '《未必故意的戀愛史》360° 房間體驗版';
+        lang === 'ko' ? '《미필적 고의에 의한 연애사》 캐릭터 선택' : '《未必故意的戀愛史》角色選擇';
+      document.getElementById('uiNameLabel').textContent = lang === 'ko' ? '이름 입력:' : '輸入你的名稱：';
+      document.getElementById('btnResetDefaultName').textContent = lang === 'ko' ? '기본값 복원' : '恢復預設';
       document.getElementById('btnEnter3D').textContent = lang === 'ko' ? '3D 방 입장 →' : '進入 3D 房間 →';
 
       const zhBtn = document.getElementById('btnLangZh');
       const koBtn = document.getElementById('btnLangKo');
       zhBtn.className = lang === 'zh' ? 'ink-btn bg-[#d9a68b] text-[#2d1f19] px-3 py-1.5 text-xs' : 'ink-btn bg-[#fff8ee] text-[#4a352c] px-3 py-1.5 text-xs';
       koBtn.className = lang === 'ko' ? 'ink-btn bg-[#d9a68b] text-[#2d1f19] px-3 py-1.5 text-xs' : 'ink-btn bg-[#fff8ee] text-[#4a352c] px-3 py-1.5 text-xs';
+
+      if (current) {
+        const nextDefault = getDefaultName(current, lang);
+        const curVal = nameInput.value.trim();
+        if (!curVal || (prevDefault && curVal === prevDefault) || (!isCustomName && getAllDefaultNames(current).includes(curVal))) {
+          nameInput.value = nextDefault;
+          isCustomName = false;
+        }
+        nameInput.placeholder = nextDefault;
+      }
+
       renderAvatars();
     }
 
-    document.getElementById('btnLangZh').addEventListener('click', () => { lang = 'zh'; applyLang(); });
-    document.getElementById('btnLangKo').addEventListener('click', () => { lang = 'ko'; applyLang(); });
+    // 初始化名稱（優先讀 URL 參數，其次 localStorage，最後依角色預設）
+    (function initPlayerName() {
+      const current = window.getAvatar3DByKey ? window.getAvatar3DByKey(selectedKey) : null;
+      const queryName = (params.get('playerName') || '').trim();
+      let savedName = '';
+      try { savedName = (localStorage.getItem(PLAYER_NAME_KEY) || '').trim(); } catch (e) {}
+
+      const initialName = queryName || savedName;
+      if (initialName) {
+        nameInput.value = initialName;
+        isCustomName = current ? !getAllDefaultNames(current).includes(initialName) : true;
+      } else {
+        nameInput.value = getDefaultName(current, lang);
+        isCustomName = false;
+      }
+    })();
+
+    nameInput.addEventListener('input', () => {
+      isCustomName = true;
+      renderAvatars();
+    });
+
+    document.getElementById('btnResetDefaultName').addEventListener('click', () => {
+      const current = window.getAvatar3DByKey ? window.getAvatar3DByKey(selectedKey) : null;
+      nameInput.value = getDefaultName(current, lang);
+      isCustomName = false;
+      renderAvatars();
+    });
+
+    document.getElementById('btnLangZh').addEventListener('click', () => {
+      const prev = lang;
+      lang = 'zh';
+      applyLang(prev);
+    });
+    document.getElementById('btnLangKo').addEventListener('click', () => {
+      const prev = lang;
+      lang = 'ko';
+      applyLang(prev);
+    });
 
     document.getElementById('btnEnter3D').addEventListener('click', () => {
       const av = window.getAvatar3DByKey ? window.getAvatar3DByKey(selectedKey) : null;
+      const finalName = nameInput.value.trim() || getDefaultName(av, lang);
+
+      try {
+        localStorage.setItem(PLAYER_NAME_KEY, finalName);
+        localStorage.setItem('pixel_gallery_lang', lang);
+        localStorage.setItem('pixel_gallery_avatar', selectedKey);
+      } catch (e) {}
+
       const url = new URL(`./${nextPage}`, window.location.href);
       url.searchParams.set('lang', lang);
       url.searchParams.set('avatar', selectedKey);
       if (av?.id) url.searchParams.set('avatarId', av.id);
+      url.searchParams.set('playerName', finalName);
       window.location.href = url.toString();
     });
 

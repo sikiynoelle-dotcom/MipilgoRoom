@@ -3,38 +3,64 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>粉絲自製像素記憶展間 — 章節總入口</title>
+  <title>3D 記憶展間 — 章節總入口</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
   <style>
     body {
-      background-color: #15131c;
-      color: #f7f2e7;
+      position: relative;
+      background-color: #f7ecee;
+      color: #3a2d32;
       font-family: 'Noto Sans TC', 'Noto Sans KR', sans-serif;
+      overflow-x: hidden;
     }
-    .pixel-box {
-      background: #242030;
-      border: 4px solid #e7d3a3;
-      box-shadow: inset 0 0 0 4px #171420, 0 6px 0 #0d0b12;
-      border-radius: 6px;
+
+    /* 底圖層 + 極淡粉紅濾鏡，壓低角落深莓果色同時保留花草與紙紋 */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background-image:
+        linear-gradient(180deg, rgba(255, 240, 244, 0.56) 0%, rgba(252, 232, 238, 0.64) 100%),
+        url('./img/assets/floral-stationery-bg.jpeg');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      filter: saturate(0.72) contrast(0.9) brightness(1.05);
+      pointer-events: none;
+    }
+
+    .stationery-box {
+      background: rgba(255, 251, 252, 0.88);
+      backdrop-filter: blur(5px);
+      border: 2px solid #cfa3ad;
+      box-shadow:
+        inset 0 0 0 5px rgba(255, 251, 252, 0.92),
+        inset 0 0 0 6px rgba(154, 177, 156, 0.55),
+        0 10px 24px rgba(82, 54, 64, 0.14);
+      border-radius: 10px;
+    }
+    .ruled-divider {
+      border-top: 1px dashed rgba(176, 132, 143, 0.55);
     }
     .pixel-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-weight: 900;
-      border: 3px solid #1b1712;
-      border-radius: 6px;
-      box-shadow: inset 0 3px 0 rgba(255,255,255,0.35), 0 4px 0 #141118;
-      transition: transform 0.08s ease;
+      font-weight: 800;
+      border: 2px solid #4c3840;
+      border-radius: 8px;
+      box-shadow: inset 0 2px 0 rgba(255,255,255,0.45), 0 3px 0 #4c3840;
+      transition: transform 0.08s ease, filter 0.12s ease;
     }
     .pixel-btn:hover:not(:disabled) {
-      filter: brightness(1.08);
+      filter: brightness(1.04);
       transform: translateY(-2px);
     }
     .pixel-btn:active:not(:disabled) {
       transform: translateY(2px);
-      box-shadow: 0 1px 0 #141118;
+      box-shadow: 0 1px 0 #4c3840;
     }
   </style>
 </head>
@@ -42,46 +68,40 @@
 
   <!-- 右上角語系切換列 -->
   <div class="w-full max-w-2xl flex justify-end gap-2 mb-3">
-    <button id="btnLangZh" class="pixel-btn bg-[#f6c959] text-[#1a1510] px-3 py-1.5 text-xs">
+    <button id="btnLangZh" class="pixel-btn bg-[#e6a8b5] text-[#2f2127] px-3 py-1.5 text-xs">
       繁體中文
     </button>
-    <button id="btnLangKo" class="pixel-btn bg-[#352d47] text-[#f7f2e7] px-3 py-1.5 text-xs">
+    <button id="btnLangKo" class="pixel-btn bg-[#fff5f7] text-[#3a2d32] px-3 py-1.5 text-xs">
       한국어
     </button>
   </div>
 
-  <div class="w-full max-w-2xl pixel-box p-6 sm:p-10 text-center">
-    <div id="uiLobbyBadge" class="inline-block bg-[#352d47] border-2 border-[#f6c959] text-[#f6c959] text-xs font-bold px-3 py-1 rounded-full mb-3">
+  <div class="w-full max-w-2xl stationery-box p-6 sm:p-10 text-center">
+    <div id="uiLobbyBadge" class="inline-block bg-[#fbecef] border border-[#cfa3ad] text-[#7a4f5c] text-xs font-bold px-3 py-1 rounded-full mb-3">
       MAIN ENTRY ‧ 總入口大廳
     </div>
-    <h1 id="uiLobbyTitle" class="text-2xl sm:text-4xl font-black text-[#fdf6e7] mb-2">
-      像素記憶展間 ✦ 章節選單
+    <h1 id="uiLobbyTitle" class="text-2xl sm:text-4xl font-black text-[#36272d] mb-2">
+      記憶展間 ✦ 章節選單
     </h1>
-    <p id="uiLobbySub" class="text-xs sm:text-sm text-[#cbbba0] mb-8">
-      選擇你想進入的作品章節（未來可在此擴充更多外傳或新作）
+    <p id="uiLobbySub" class="text-xs sm:text-sm text-[#6d5961] mb-7">
+      選擇你想進入的 3D 作品章節（未來可在此擴充更多外傳或新作）
     </p>
 
-    <!-- 章節呼叫區 -->
+    <!-- 章節呼叫區（僅保留 3D 入口與預留章節） -->
     <div class="grid grid-cols-1 gap-4">
-      <a id="uiCh1Btn" href="./LoveHistoryCausedbyWillful%20Negligence.html?lang=zh"
-         class="pixel-btn bg-[#e09f3e] text-[#1a1510] px-6 py-4 text-base sm:text-lg w-full">
-        🚪 進入章節 01：《未必故意的戀愛史》（S1～S3 記憶展間）
-      </a>
-
-      <!-- 改為導向 3D 選角頁，再由選角頁帶參數進入 season1_3d.html -->
       <a id="uiCh1_3dBtn" href="./select_3d_avatar.html?lang=zh&next=season1_3d.html"
-         class="pixel-btn bg-[#52796f] text-white px-6 py-3.5 text-sm sm:text-base w-full">
+         class="pixel-btn bg-[#7d9c89] text-[#fffdfa] px-6 py-4 text-sm sm:text-base w-full">
         🧭 進入 S1 3D 房間（先選角 · 360° 跟隨視角體驗版）
       </a>
 
       <button id="uiCh2Btn" disabled
-              class="pixel-btn bg-[#2f2a3e] text-[#8d8299] px-6 py-4 text-sm sm:text-base w-full cursor-not-allowed">
+              class="pixel-btn bg-[#f1e7ea] text-[#a39298] border-[#d6c2c8] shadow-none px-6 py-4 text-sm sm:text-base w-full cursor-not-allowed">
         🔒 章節 02：確定故意的戀愛史 / 外傳（擴充預留中...）
       </button>
     </div>
 
-    <div id="uiArchNote" class="mt-8 text-xs text-[#8e829e]">
-      架構說明：index.html（總入口）➔ 2D 選角 / 3D 選角 ➔ 動態載入各季 JS 題庫
+    <div id="uiArchNote" class="mt-8 pt-4 ruled-divider text-xs text-[#7c6870]">
+      架構說明：index.html（總入口）➔ 3D 選角 ➔ 動態載入各季 JS 題庫
     </div>
   </div>
 
@@ -121,13 +141,8 @@
       document.documentElement.lang = lang === 'ko' ? 'ko' : 'zh-Hant';
 
       document.getElementById('uiLobbyBadge').textContent = tr('lobbyBadge', 'MAIN ENTRY ‧ 總入口大廳', 'MAIN ENTRY ‧ 메인 로비');
-      document.getElementById('uiLobbyTitle').textContent = tr('lobbyTitle', '像素記憶展間 ✦ 章節選單', '픽셀 기억 전시관 ✦ 챕터 선택');
-      document.getElementById('uiLobbySub').textContent = tr('lobbySub', '選擇你想進入的作品章節', '입장할 챕터를 선택하세요');
-      document.getElementById('uiCh1Btn').textContent = tr(
-        'ch1Btn',
-        '🚪 進入章節 01：《未必故意的戀愛史》（S1～S3 記憶展間）',
-        '🚪 챕터 01 입장: 《미필적 고의에 의한 연애사》 (S1~S3)'
-      );
+      document.getElementById('uiLobbyTitle').textContent = tr('lobbyTitle', '記憶展間 ✦ 章節選單', '기억 전시관 ✦ 챕터 선택');
+      document.getElementById('uiLobbySub').textContent = tr('lobbySub', '選擇你想進入的 3D 作品章節', '입장할 3D 챕터를 선택하세요');
       document.getElementById('uiCh1_3dBtn').textContent =
         lang === 'ko'
           ? '🧭 시즌 1 3D 방 입장 (캐릭터 선택 · 360° 시점 체험판)'
@@ -135,18 +150,17 @@
       document.getElementById('uiCh2Btn').textContent = tr('ch2Btn', '🔒 章節 02（擴充預留中...）', '🔒 챕터 02 (준비 중...)');
       document.getElementById('uiArchNote').textContent = tr(
         'archNote',
-        '架構說明：index.html（總入口）➔ 2D 選角 / 3D 選角 ➔ 動態載入各季 JS 題庫',
-        '구조: index.html (로비) ➔ 2D/3D 캐릭터 선택 ➔ 시즌별 JS 퀴즈 로드'
+        '架構說明：index.html（總入口）➔ 3D 選角 ➔ 動態載入各季 JS 題庫',
+        '구조: index.html (로비) ➔ 3D 캐릭터 선택 ➔ 시즌별 JS 퀴즈 로드'
       );
 
       const encodedLang = encodeURIComponent(lang);
-      document.getElementById('uiCh1Btn').href = `./LoveHistoryCausedbyWillful%20Negligence.html?lang=${encodedLang}`;
       document.getElementById('uiCh1_3dBtn').href = `./select_3d_avatar.html?lang=${encodedLang}&next=season1_3d.html`;
 
       const btnZh = document.getElementById('btnLangZh');
       const btnKo = document.getElementById('btnLangKo');
-      const activeCls = 'pixel-btn bg-[#f6c959] text-[#1a1510] px-3 py-1.5 text-xs';
-      const idleCls = 'pixel-btn bg-[#352d47] text-[#f7f2e7] px-3 py-1.5 text-xs';
+      const activeCls = 'pixel-btn bg-[#e6a8b5] text-[#2f2127] px-3 py-1.5 text-xs';
+      const idleCls = 'pixel-btn bg-[#fff5f7] text-[#3a2d32] px-3 py-1.5 text-xs';
       btnZh.className = lang === 'zh' ? activeCls : idleCls;
       btnKo.className = lang === 'ko' ? activeCls : idleCls;
     }

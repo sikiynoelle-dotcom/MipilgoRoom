@@ -61,7 +61,7 @@
       <button id="btnMute" class="px-2 py-1 rounded bg-[#6d597a] text-white font-bold text-xs">🔊 音效：開</button>
       <div class="pl-1">
         <div id="uiTitle" class="font-black text-[#f6c959]">STORY CORRIDOR ‧ S03 END</div>
-        <div id="uiHint" class="text-[11px] text-[#cbbba0]">點擊地板走動｜點牆上 3 張畫讀結局回顧｜沿紅色箭頭到左牆播放結局動畫</div>
+        <div id="uiHint" class="text-[11px] text-[#cbbba0]">點擊地板走動｜靠近左牆畫作觸發回顧｜沿紅色箭頭到左牆播放結局動畫</div>
       </div>
     </div>
     <div class="hud-card text-center min-w-[108px]">
@@ -71,7 +71,7 @@
   </div>
 
   <div id="storyBanner" class="hud-card bg-[#231f2e]/95 border-[#e7d3a3] text-[#f7f2e7] font-bold text-xs sm:text-sm px-4 py-2 shadow-xl">
-    🕯️ 點擊牆上 3 張畫作回顧第三季尾聲，再沿著紅色箭頭走到左牆打開的門播放最終結局動畫。
+    🕯️ 走到左牆 3 張畫作前觸發結局回顧，再沿著紅色箭頭走到左牆打開的門播放最終結局動畫。
   </div>
 
   <div id="prompt" class="hidden">
@@ -127,7 +127,7 @@
   <script type="module">
     import * as THREE from 'three';
 
-    const CORRIDOR_TEXTURE_URL = './img/corridor_s3_end.jpeg';
+    const CORRIDOR_TEXTURE_URL = './img/corridor_s2_s3.jpeg';
     const ENDING_VIDEO_URL = './video/ending.mp4';
     const MAX_CAM_YAW = 0.55;
     const EXIT_SPOT = { x: -1.35, y: -0.68 };
@@ -212,7 +212,6 @@
     window.addEventListener('pointerdown', () => ensureAudioContext(), { passive: true });
     window.addEventListener('keydown', () => ensureAudioContext(), { passive: true });
 
-    // 播放 ./video/ending.mp4（結束後可選擇返回大廳或重播）
     function playEndingVideo() {
       if (isPlayingEnding) return;
       isPlayingEnding = true;
@@ -240,7 +239,6 @@
         overlay.classList.remove('active');
         isPlayingEnding = false;
 
-        // 顯示結局完成提示卡，提供返回大廳或重播
         document.getElementById('gateTitle').textContent = isKo ? '시즌 3 최종 엔딩 완료' : '第三季最終結局已落幕';
         document.getElementById('gateDesc').textContent = isKo
           ? '엔딩 영상 감상을 마쳤습니다. 로비로 돌아가거나 다시 재생할 수 있습니다.'
@@ -283,9 +281,7 @@
 
       const playPromise = video.play();
       if (playPromise && typeof playPromise.catch === 'function') {
-        playPromise.catch(() => {
-          // 若瀏覽器擋自動播放，保留 controls 與「跳過」按鈕讓使用者手動操作
-        });
+        playPromise.catch(() => {});
       }
     }
 
@@ -318,9 +314,9 @@
     if (isKo) {
       document.documentElement.lang = 'ko';
       document.getElementById('uiTitle').textContent = `STORY CORRIDOR ‧ S03 END (${playerName})`;
-      document.getElementById('uiHint').textContent = '바닥 클릭 이동 | 벽면 3점 회고 | 빨간 화살표로 왼쪽 문에서 엔딩 재생';
+      document.getElementById('uiHint').textContent = '바닥 클릭 이동 | 왼쪽 벽면 그림 근처에서 회고 자동 실행 | 빨간 화살표로 엔딩 재생';
       document.getElementById('uiProgLabel').textContent = '엔딩 회고';
-      document.getElementById('storyBanner').textContent = '🕯️ 벽면 3점의 그림으로 시즌 3을 되짚은 뒤, 빨간 화살표를 따라 엔딩 영상을 재생하세요.';
+      document.getElementById('storyBanner').textContent = '🕯️ 왼쪽 벽면 3점의 그림 앞으로 다가가면 회고가 열립니다. 빨간 화살표를 따라 엔딩을 재생하세요.';
       document.getElementById('btnMemory').textContent = '🖼️ 엔딩 회고 [Space]';
       document.getElementById('btnPlayEnding').textContent = '🎬 엔딩 영상 재생 [Space]';
       document.getElementById('gateTitle').textContent = '시즌 3 최종 엔딩 재생';
@@ -335,13 +331,15 @@
     }
     updateMuteButton();
 
-    const PAINTING_SPECS = [
-      { id: 0, x: -3.62, y:  0.42, w: 0.78, h: 1.24, rotY:  0.34, standX: -2.25, standY: -1.18, accent: '#6b7d8e', tone: '#e2e6ea' },
-      { id: 1, x: -2.06, y:  0.18, w: 0.56, h: 0.94, rotY:  0.34, standX: -0.75, standY: -1.55, accent: '#4a5568', tone: '#edf0f2' },
-      { id: 2, x:  3.48, y:  0.46, w: 0.62, h: 1.12, rotY: -0.36, standX:  1.15, standY: -0.82, accent: '#2d3748', tone: '#dde2e7' }
+    // 左牆 3 張畫作的感應站位（無貼圖占位框，靠近即自動觸發回顧）
+    const LEFT_WALL_ZONES = [
+      { id: 0, standX: -2.25, standY: -1.18, radius: 1.05 },
+      { id: 1, standX: -1.15, standY: -1.48, radius: 1.05 },
+      { id: 2, standX: -0.25, standY: -1.18, radius: 1.05 }
     ];
 
     const readScenes = new Set();
+    const triggeredZones = new Set();
     let activeSceneIndex = 0;
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -462,68 +460,6 @@
       return pos;
     }
 
-    function makeScenePaintingTexture(spec, sceneObj, isRead) {
-      const c = document.createElement('canvas');
-      c.width = 200;
-      c.height = 320;
-      const ctx = c.getContext('2d');
-
-      ctx.fillStyle = spec.tone;
-      ctx.fillRect(0, 0, 200, 320);
-
-      ctx.fillStyle = spec.accent;
-      ctx.beginPath();
-      ctx.arc(100, 108, 46, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = 'rgba(44, 36, 29, 0.22)';
-      ctx.fillRect(28, 152, 144, 68);
-
-      ctx.fillStyle = 'rgba(30, 26, 41, 0.9)';
-      ctx.fillRect(14, 236, 172, 68);
-
-      ctx.fillStyle = isRead ? '#80cbc4' : '#f6c959';
-      ctx.font = '900 18px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(`END 0${spec.id + 1}${isRead ? ' ✔' : ''}`, 100, 263);
-
-      ctx.fillStyle = '#f7f2e7';
-      ctx.font = '700 14px sans-serif';
-      const shortTitle = (sceneObj?.title || '').replace(/^尾聲\s*[I]+\s*[：:]\s*/, '').slice(0, 9);
-      ctx.fillText(shortTitle, 100, 289);
-
-      const tex = new THREE.CanvasTexture(c);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      tex.magFilter = THREE.NearestFilter;
-      tex.minFilter = THREE.NearestFilter;
-      return tex;
-    }
-
-    const paintingMeshes = PAINTING_SPECS.map((spec) => {
-      clampToFloor({ x: spec.standX, y: spec.standY });
-      const mat = new THREE.MeshBasicMaterial({
-        map: makeScenePaintingTexture(spec, rawScenes[spec.id], false),
-        transparent: true,
-        opacity: 0.92,
-        depthWrite: false
-      });
-      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(spec.w, spec.h), mat);
-      mesh.position.set(spec.x, spec.y, 0.16);
-      mesh.rotation.y = spec.rotY;
-      mesh.renderOrder = 250 + spec.id;
-      mesh.userData = { spec, sceneObj: rawScenes[spec.id] };
-      roomGroup.add(mesh);
-      return mesh;
-    });
-
-    function refreshPaintingTexture(specId) {
-      const mesh = paintingMeshes[specId];
-      if (!mesh) return;
-      const spec = PAINTING_SPECS[specId];
-      mesh.material.map = makeScenePaintingTexture(spec, rawScenes[specId], readScenes.has(specId));
-      mesh.material.needsUpdate = true;
-    }
-
     const arrowShape = new THREE.Shape();
     arrowShape.moveTo(-0.34, -0.14);
     arrowShape.lineTo(0.08, -0.14);
@@ -606,8 +542,8 @@
 
     const keys = {};
     let camYaw = 0, isDragging = false, lastX = 0, clickDown = { x: 0, y: 0 };
-    let moveTarget = null, pendingSceneId = null, pendingGate = false;
-    let nearestPainting = null, nearGate = false, walkPhase = 0, pulsePhase = 0;
+    let moveTarget = null, pendingGate = false;
+    let nearestZone = null, nearGate = false, walkPhase = 0, pulsePhase = 0;
 
     function anyModalOpen() {
       return isPlayingEnding
@@ -619,7 +555,6 @@
       activeSceneIndex = (idx + rawScenes.length) % rawScenes.length;
       const sc = rawScenes[activeSceneIndex];
       readScenes.add(activeSceneIndex);
-      refreshPaintingTexture(activeSceneIndex);
       document.getElementById('uiProg').textContent = `${readScenes.size} / ${rawScenes.length}`;
       document.getElementById('mTag').textContent = `ENDING 0${activeSceneIndex + 1}`;
       document.getElementById('mTitle').textContent = sc?.title || '結局回顧';
@@ -627,7 +562,9 @@
       document.getElementById('mCounter').textContent = `${activeSceneIndex + 1} / ${rawScenes.length}`;
     }
 
-    function openSceneModal(idx) {
+    function openSceneModal(idx, autoTriggered = false) {
+      if (autoTriggered && triggeredZones.has(idx)) return;
+      if (autoTriggered) triggeredZones.add(idx);
       sfx.chime();
       renderSceneModal(idx);
       document.getElementById('memoryModal').classList.remove('hidden');
@@ -642,7 +579,6 @@
       sfx.click();
       const dest = clampToFloor({ x: EXIT_SPOT.x, y: EXIT_SPOT.y });
       moveTarget = dest;
-      pendingSceneId = null;
       pendingGate = true;
       targetMarker.position.set(dest.x, dest.y, 0.3);
       targetMarker.visible = true;
@@ -653,14 +589,14 @@
     document.getElementById('btnPrevScene').onclick = () => { sfx.click(); renderSceneModal(activeSceneIndex - 1); };
     document.getElementById('btnNextScene').onclick = () => { sfx.click(); renderSceneModal(activeSceneIndex + 1); };
     document.getElementById('btnStayCorridor').onclick = () => { sfx.click(); document.getElementById('gateModal').classList.add('hidden'); };
-    document.getElementById('btnMemory').onclick = () => { if (nearestPainting) openSceneModal(nearestPainting.userData.spec.id); };
+    document.getElementById('btnMemory').onclick = () => { if (nearestZone) openSceneModal(nearestZone.id, false); };
     document.getElementById('btnPlayEnding').onclick = () => { if (nearGate) openGate(); };
 
     window.addEventListener('keydown', e => {
       keys[e.key.toLowerCase()] = true;
       if (e.key === ' ' && !anyModalOpen()) {
         e.preventDefault();
-        if (nearestPainting) openSceneModal(nearestPainting.userData.spec.id);
+        if (nearestZone) openSceneModal(nearestZone.id, false);
         else if (nearGate) openGate();
       }
     });
@@ -697,24 +633,10 @@
         return;
       }
 
-      const artHits = raycaster.intersectObjects(paintingMeshes, false);
-      if (artHits.length > 0) {
-        sfx.click();
-        const spec = artHits[0].object.userData.spec;
-        const dest = clampToFloor({ x: spec.standX, y: spec.standY });
-        moveTarget = dest;
-        pendingSceneId = spec.id;
-        pendingGate = false;
-        targetMarker.position.set(dest.x, dest.y, 0.3);
-        targetMarker.visible = true;
-        return;
-      }
-
       if (raycaster.ray.intersectPlane(floorPlane, hitPoint)) {
         sfx.click();
         const dest = clampToFloor({ x: hitPoint.x, y: hitPoint.y });
         moveTarget = dest;
-        pendingSceneId = null;
         pendingGate = false;
         targetMarker.position.set(dest.x, dest.y, 0.3);
         targetMarker.visible = true;
@@ -738,7 +660,7 @@
         const speed = 0.048;
 
         if (kx || ky) {
-          moveTarget = null; pendingSceneId = null; pendingGate = false; targetMarker.visible = false;
+          moveTarget = null; pendingGate = false; targetMarker.visible = false;
           const len = Math.hypot(kx, ky);
           moveDirX = kx / len;
           const nextPos = clampToFloor({
@@ -764,8 +686,7 @@
           } else {
             player.position.x = moveTarget.x; player.position.y = moveTarget.y;
             moveTarget = null; targetMarker.visible = false;
-            if (pendingSceneId !== null) { const sid = pendingSceneId; pendingSceneId = null; openSceneModal(sid); }
-            else if (pendingGate) { pendingGate = false; openGate(); }
+            if (pendingGate) { pendingGate = false; openGate(); }
           }
         }
 
@@ -790,23 +711,28 @@
       camera.position.lerp(new THREE.Vector3(Math.sin(camYaw) * dist, 0.35, Math.cos(camYaw) * dist), 0.1);
       camera.lookAt(player.position.x * 0.16, player.position.y * 0.16, 0);
 
-      nearestPainting = null;
-      paintingMeshes.forEach((mesh) => {
-        if (nearestPainting) return;
-        const spec = mesh.userData.spec;
-        if (Math.hypot(spec.standX - player.position.x, spec.standY - player.position.y) < 1.25) {
-          nearestPainting = mesh;
+      nearestZone = null;
+      for (const zone of LEFT_WALL_ZONES) {
+        const d = Math.hypot(zone.standX - player.position.x, zone.standY - player.position.y);
+        if (d < zone.radius) {
+          nearestZone = zone;
+          if (!anyModalOpen() && !triggeredZones.has(zone.id)) {
+            moveTarget = null;
+            targetMarker.visible = false;
+            openSceneModal(zone.id, true);
+          }
+          break;
         }
-      });
+      }
 
       nearGate = Math.hypot(EXIT_SPOT.x - player.position.x, EXIT_SPOT.y - player.position.y) < 1.05;
 
       const prompt = document.getElementById('prompt');
       const btnMem = document.getElementById('btnMemory');
       const btnPlay = document.getElementById('btnPlayEnding');
-      btnMem.classList.toggle('hidden', !nearestPainting);
+      btnMem.classList.toggle('hidden', !nearestZone);
       btnPlay.classList.toggle('hidden', !nearGate);
-      prompt.classList.toggle('hidden', anyModalOpen() || (!nearestPainting && !nearGate));
+      prompt.classList.toggle('hidden', anyModalOpen() || (!nearestZone && !nearGate));
 
       renderer.render(scene, camera);
     }

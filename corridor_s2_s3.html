@@ -14,6 +14,41 @@
     #prompt { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 25; display: flex; flex-wrap: nowrap; gap: 10px; }
     #storyBanner { position: fixed; top: 76px; left: 50%; transform: translateX(-50%); z-index: 20; max-width: 92vw; }
     canvas { display: block; image-rendering: pixelated; }
+
+    /* S03 開場影片全螢幕遮罩 */
+    #s3VideoOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #09080c;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    #s3VideoOverlay.active { display: flex; }
+    #openingS3Video {
+      width: 100%;
+      height: 100%;
+      max-width: 100vw;
+      max-height: 100vh;
+      object-fit: contain;
+      background: #000;
+    }
+    #btnSkipOpeningS3 {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 10000;
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 2px solid #e7d3a3;
+      background: rgba(30, 26, 41, 0.92);
+      color: #f6c959;
+      font-weight: 900;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    #btnSkipOpeningS3:hover { background: #3a334e; }
   </style>
 </head>
 <body>
@@ -76,6 +111,12 @@
     </div>
   </div>
 
+  <!-- 第三季開場影片遮罩 -->
+  <div id="s3VideoOverlay" aria-modal="true" role="dialog">
+    <video id="openingS3Video" src="./video/opening_s3.mp4" playsinline preload="metadata" controls></video>
+    <button id="btnSkipOpeningS3" type="button">跳過 →</button>
+  </div>
+
   <script src="./season2.js"></script>
   <script src="./season2_ko.js"></script>
 
@@ -87,8 +128,8 @@
     import * as THREE from 'three';
 
     const CORRIDOR_TEXTURE_URL = './img/corridor_s2_s3.jpeg';
+    const OPENING_S3_VIDEO_URL = './video/opening_s3.mp4';
     const MAX_CAM_YAW = 0.55;
-    // 左牆打開的門前方互動點（僅在地板範圍內）
     const EXIT_SPOT = { x: -1.35, y: -0.68 };
 
     const AVATAR_3D_MAP = {
@@ -111,12 +152,17 @@
     const avatarIdParam = params.get('avatarId') ?? '0';
 
     const queryStr = new URLSearchParams({ lang, name: playerName, avatarId: avatarIdParam }).toString();
+    const season3Url = `./season3_3d.html?${queryStr}&from=corridor_s2_s3`;
+
     document.getElementById('btnLobby').href = `./index.html?lang=${encodeURIComponent(lang)}`;
     document.getElementById('btnPrevRoom').href = `./season2_3d.html?${queryStr}`;
-    document.getElementById('btnGoSeason3').href = `./season3_3d.html?${queryStr}&from=corridor_s2_s3`;
+
+    const btnGoSeason3 = document.getElementById('btnGoSeason3');
+    btnGoSeason3.href = season3Url;
 
     let audioCtx = null;
     let soundMuted = false;
+    let isTransitioningToS3 = false;
     const btnMute = document.getElementById('btnMute');
 
     function updateMuteButton() {
@@ -167,6 +213,52 @@
     window.addEventListener('pointerdown', () => ensureAudioContext(), { passive: true });
     window.addEventListener('keydown', () => ensureAudioContext(), { passive: true });
 
+    // 播放 opening_s3.mp4 後再進入 season3_3d.html
+    function playOpeningAndEnterSeason3(nextUrl = season3Url) {
+      if (isTransitioningToS3) return;
+      isTransitioningToS3 = true;
+
+      document.getElementById('gateModal').classList.add('hidden');
+      const overlay = document.getElementById('s3VideoOverlay');
+      const video = document.getElementById('openingS3Video');
+      const skipBtn = document.getElementById('btnSkipOpeningS3');
+
+      let navigated = false;
+      const finishAndNavigate = () => {
+        if (navigated) return;
+        navigated = true;
+        video.removeEventListener('ended', finishAndNavigate);
+        video.removeEventListener('error', finishAndNavigate);
+        try { video.pause(); } catch (e) {}
+        window.location.href = nextUrl;
+      };
+
+      if (audioCtx && audioCtx.state === 'running') {
+        audioCtx.suspend().catch(() => {});
+      }
+
+      skipBtn.onclick = finishAndNavigate;
+      video.addEventListener('ended', finishAndNavigate, { once: true });
+      video.addEventListener('error', finishAndNavigate, { once: true });
+
+      video.src = OPENING_S3_VIDEO_URL;
+      video.currentTime = 0;
+      video.muted = soundMuted;
+      overlay.classList.add('active');
+
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          // 若瀏覽器仍擋自動播放，保留 controls 與「跳過」按鈕讓使用者手動播放或略過
+        });
+      }
+    }
+
+    btnGoSeason3.addEventListener('click', (e) => {
+      e.preventDefault();
+      playOpeningAndEnterSeason3(season3Url);
+    });
+
     const fallbackScenes = isKo ? [
       { title: '명장면 I: 흔들리는 경계선', body: '서로의 진심을 감춘 채 가까워진 두 사람 사이에 미묘한 균열이 생기기 시작한다.' },
       { title: '명장면 II: 감춰진 단서의 조각', body: '남겨진 기록과 선택들이 맞물리며 숨겨졌던 과거의 의도가 드러난다.' },
@@ -194,11 +286,12 @@
       document.getElementById('btnMemory').textContent = '🖼️ 스토리 회고 [Space]';
       document.getElementById('btnEnterS3').textContent = '🚪 시즌 3 방 입장 [Space]';
       document.getElementById('gateTitle').textContent = '시즌 3 3D 방으로 이동';
-      document.getElementById('gateDesc').textContent = '왼쪽 열린 문 앞에 도착했습니다. 시즌 3 방으로 들어갈까요?';
+      document.getElementById('gateDesc').textContent = '왼쪽 열린 문 앞에 도착했습니다. 오프닝 영상 후 시즌 3 방으로 들어갈까요?';
       document.getElementById('btnStayCorridor').textContent = '복도에 머무르기';
       document.getElementById('btnGoSeason3').textContent = '시즌 3 입장 →';
       document.getElementById('btnPrevScene').textContent = '← 이전 장면';
       document.getElementById('btnNextScene').textContent = '다음 장면 →';
+      document.getElementById('btnSkipOpeningS3').textContent = '건너뛰기 →';
     } else {
       document.getElementById('uiTitle').textContent = `${season2Source?.corridor?.title || '劇情走廊 ‧ S02 → S03'}（${playerName}）`;
     }
@@ -317,7 +410,7 @@
     }
 
     function clampToFloor(pos) {
-      if (pointInPolygon(pos.x, pos.y, CORRIDOR_POLY)) return;
+      if (pointInPolygon(pos.x, pos.y, CORRIDOR_POLY)) return pos;
       let best = CORRIDOR_POLY[0], bestDist = Infinity;
       for (let i = 0; i < CORRIDOR_POLY.length; i++) {
         const a = CORRIDOR_POLY[i], b = CORRIDOR_POLY[(i + 1) % CORRIDOR_POLY.length];
@@ -328,6 +421,7 @@
       const cx = -0.35, cy = -1.05;
       pos.x = best.x + (cx - best.x) * 0.08;
       pos.y = best.y + (cy - best.y) * 0.08;
+      return pos;
     }
 
     function makeScenePaintingTexture(spec, sceneObj, isRead) {
@@ -478,7 +572,8 @@
     let nearestPainting = null, nearGate = false, walkPhase = 0, pulsePhase = 0;
 
     function anyModalOpen() {
-      return !document.getElementById('memoryModal').classList.contains('hidden')
+      return isTransitioningToS3
+        || !document.getElementById('memoryModal').classList.contains('hidden')
         || !document.getElementById('gateModal').classList.contains('hidden');
     }
 
@@ -507,8 +602,7 @@
 
     function walkToGate() {
       sfx.click();
-      const dest = { x: EXIT_SPOT.x, y: EXIT_SPOT.y };
-      clampToFloor(dest);
+      const dest = clampToFloor({ x: EXIT_SPOT.x, y: EXIT_SPOT.y });
       moveTarget = dest;
       pendingSceneId = null;
       pendingGate = true;
@@ -569,8 +663,7 @@
       if (artHits.length > 0) {
         sfx.click();
         const spec = artHits[0].object.userData.spec;
-        const dest = { x: spec.standX, y: spec.standY };
-        clampToFloor(dest);
+        const dest = clampToFloor({ x: spec.standX, y: spec.standY });
         moveTarget = dest;
         pendingSceneId = spec.id;
         pendingGate = false;
@@ -581,8 +674,7 @@
 
       if (raycaster.ray.intersectPlane(floorPlane, hitPoint)) {
         sfx.click();
-        const dest = { x: hitPoint.x, y: hitPoint.y };
-        clampToFloor(dest);
+        const dest = clampToFloor({ x: hitPoint.x, y: hitPoint.y });
         moveTarget = dest;
         pendingSceneId = null;
         pendingGate = false;
@@ -611,11 +703,10 @@
           moveTarget = null; pendingSceneId = null; pendingGate = false; targetMarker.visible = false;
           const len = Math.hypot(kx, ky);
           moveDirX = kx / len;
-          const nextPos = {
+          const nextPos = clampToFloor({
             x: player.position.x + moveDirX * speed,
             y: player.position.y + (ky / len) * speed
-          };
-          clampToFloor(nextPos);
+          });
           player.position.x = nextPos.x;
           player.position.y = nextPos.y;
           moving = true;
@@ -625,11 +716,10 @@
           if (dist > 0.08) {
             const step = Math.min(speed, dist);
             moveDirX = dx / dist;
-            const nextPos = {
+            const nextPos = clampToFloor({
               x: player.position.x + (dx / dist) * step,
               y: player.position.y + (dy / dist) * step
-            };
-            clampToFloor(nextPos);
+            });
             player.position.x = nextPos.x;
             player.position.y = nextPos.y;
             moving = true;

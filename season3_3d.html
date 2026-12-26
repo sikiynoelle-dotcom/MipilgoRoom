@@ -196,10 +196,12 @@
 
     const solved = new Set();
 
-    const photoImages = questions.map((q, idx) => {
-      const candidate = q?.image || q?.img || q?.photoUrl || `./img/season3_q${idx + 1}.png`;
+    // 僅在題目明確指定圖片路徑時才載入，避免觸發不存在的 season3_q1~q10.png 404
+    const photoImages = questions.map((q) => {
+      const candidate = q?.image || q?.img || q?.photoUrl || "";
       const img = new Image();
       img.dataset.loaded = "0";
+      if (!candidate) return img;
       img.onload = () => { img.dataset.loaded = "1"; };
       img.onerror = () => { img.dataset.loaded = "0"; };
       img.src = candidate;

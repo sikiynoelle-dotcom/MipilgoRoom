@@ -55,7 +55,7 @@
       display: flex;
       gap: 10px;
     }
-    #prompt.hidden, #devCoordHUD.hidden, #quizModal.hidden, .hidden { display: none; }
+    #prompt.hidden, #devCoordHUD.hidden, #quizModal.hidden, #endingModal.hidden, .hidden { display: none; }
     #devCoordHUD {
       position: fixed;
       bottom: 80px;
@@ -68,7 +68,7 @@
       font-size: 11px;
       z-index: 40;
     }
-    #quizModal {
+    #quizModal, #endingModal {
       position: fixed;
       inset: 0;
       background: rgba(0, 0, 0, 0.75);
@@ -111,9 +111,10 @@
 <body>
   <div id="hud">
     <div class="hud-card" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
-      <a class="btn" style="background:#52796f;" href="./index.html">🏠 大廳</a>
+      <a id="btnLobby" class="btn" style="background:#52796f;" href="./index.html">🏠 大廳</a>
       <button id="btnResetView" class="btn" style="background:#496a81;">重置位置</button>
       <button id="btnAudioToggle" class="btn" style="background:#2a9d8f;">🔊 海浪音效：開</button>
+      <a id="btnGoEndingHud" class="btn hidden" style="background:#e63946;" href="./corridor_s3end.html">🚪 前往結局走廊 →</a>
       <button id="btnDevToggle" class="btn hidden" style="background:#d946ef;">🛠️ 輔助線：開</button>
       <div style="padding-left:4px;">
         <div id="uiTitle" style="font-weight:900;color:#f6c959;">SEASON 03 ‧ 2D 橫向卷軸海灘</div>
@@ -121,7 +122,7 @@
       </div>
     </div>
     <div class="hud-card" style="text-align:center;min-width:96px;">
-      <div style="font-size:10px;color:#cbbba0;">已解題數</div>
+      <div id="uiProgLabel" style="font-size:10px;color:#cbbba0;">已解題數</div>
       <div id="uiProg" style="font-weight:900;color:#f6c959;font-size:16px;">0 / 10</div>
     </div>
   </div>
@@ -133,6 +134,7 @@
 
   <div id="prompt" class="hidden">
     <button id="btnInteract" class="btn" style="background:#f6c959;color:#1a1510;padding:10px 18px;font-size:14px;">🔍 調查 [Space]</button>
+    <a id="btnGoEndingPrompt" class="btn hidden" style="background:#e63946;color:#fff;padding:10px 18px;font-size:14px;" href="./corridor_s3end.html">🚪 前往結局走廊 →</a>
   </div>
 
   <div id="quizModal" class="hidden">
@@ -150,6 +152,20 @@
     </div>
   </div>
 
+  <div id="endingModal" class="hidden">
+    <div class="modal-box" style="background:#231f2e;color:#f7f2e7;border-color:#e63946;">
+      <div style="font-size:12px;font-weight:900;color:#ff758f;margin-bottom:4px;">SEASON 03 COMPLETE</div>
+      <h3 id="endingTitle" style="margin:0 0 12px 0;font-size:20px;font-weight:900;color:#f6c959;">海灘線索已全部解開！</h3>
+      <p id="endingDesc" style="background:#181520;border:1px solid #4a3f5c;border-radius:6px;padding:12px;font-size:14px;line-height:1.6;">
+        你已經完成第三季海灘的所有題目。現在可以前往結局走廊，回顧尾聲並播放最終結局動畫。
+      </p>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;">
+        <button id="btnStayBeach" class="btn" style="background:#3a334e;padding:8px 14px;font-size:13px;">留在沙灘</button>
+        <a id="btnConfirmGoEnding" class="btn" style="background:#e63946;padding:8px 16px;font-size:13px;" href="./corridor_s3end.html">前往結局走廊 →</a>
+      </div>
+    </div>
+  </div>
+
   <canvas id="sceneCanvas"></canvas>
 
   <script src="./avatars_3d.js"></script>
@@ -164,25 +180,54 @@
     const WORLD_MIN_Y = -3.8;
     const WORLD_MAX_Y = 3.8;
 
-    // 依實測 8 個座標（逆時針排列）建立的可走動多邊形
     const BEACH_WALK_POLYGON = [
-      { x: -11.73, y: -2.18 }, // 1. 最左內側
-      { x: -11.73, y: -3.06 }, // 2. 最左下側
-      { x:  -0.89, y: -3.62 }, // 3. 中下／浪花前緣
-      { x:  -2.27, y: -1.39 }, // 4. 右上內緣最深處
-      { x:  -2.34, y: -1.77 }, // 5. 靠中內緣
-      { x:  -4.64, y: -1.79 }, // 6. 左中內緣
-      { x:  -7.69, y: -1.95 }, // 7. 左側內緣
-      { x:  -8.70, y: -1.61 }  // 8. 左木棧板內緣
+      { x: -11.73, y: -2.18 },
+      { x: -11.73, y: -3.06 },
+      { x:  -0.89, y: -3.62 },
+      { x:  -2.27, y: -1.39 },
+      { x:  -2.34, y: -1.77 },
+      { x:  -4.64, y: -1.79 },
+      { x:  -7.69, y: -1.95 },
+      { x:  -8.70, y: -1.61 }
     ];
 
     const params = new URLSearchParams(location.search);
-    const isKo = (params.get("lang") || "zh") === "ko";
+    const lang = params.get("lang") || (() => {
+      try { return localStorage.getItem("pixel_gallery_lang") || "zh"; } catch (e) { return "zh"; }
+    })();
+    const isKo = lang === "ko";
     const isDebugMode = params.get("debug") === "1" || params.get("dev") === "1";
+    const playerName = params.get("name") || (isKo ? "방문객" : "訪客");
     const avatarId = params.get("avatarId") ?? "0";
     const avatarMeta = window.getAvatar3DByKey
       ? window.getAvatar3DByKey(avatarId)
       : { imageUrl: "./img/avatar_wooyeon.png", rig3d: { walkSpeed: 0.045 } };
+
+    // 串接參數到 大廳 與 corridor_s3end.html
+    const queryStr = new URLSearchParams({ lang, name: playerName, avatarId }).toString();
+    const lobbyUrl = `./index.html?lang=${encodeURIComponent(lang)}`;
+    const endingCorridorUrl = `./corridor_s3end.html?${queryStr}&from=season3_3d`;
+
+    document.getElementById("btnLobby").href = lobbyUrl;
+    document.getElementById("btnGoEndingHud").href = endingCorridorUrl;
+    document.getElementById("btnGoEndingPrompt").href = endingCorridorUrl;
+    document.getElementById("btnConfirmGoEnding").href = endingCorridorUrl;
+
+    if (isKo) {
+      document.documentElement.lang = "ko";
+      document.getElementById("btnLobby").textContent = "🏠 로비";
+      document.getElementById("btnResetView").textContent = "위치 초기화";
+      document.getElementById("btnAudioToggle").textContent = "🔊 파도 소리: 켜짐";
+      document.getElementById("btnGoEndingHud").textContent = "🚪 엔딩 복도로 →";
+      document.getElementById("btnGoEndingPrompt").textContent = "🚪 엔딩 복도로 →";
+      document.getElementById("uiTitle").textContent = `SEASON 03 ‧ 2D 해변 (${playerName})`;
+      document.getElementById("uiHint").textContent = "해변 이동 | 입수 금지 | WASD / 방향키";
+      document.getElementById("uiProgLabel").textContent = "해결한 문제";
+      document.getElementById("endingTitle").textContent = "해변의 모든 단서를 해결했습니다!";
+      document.getElementById("endingDesc").textContent = "시즌 3 해변 문제를 모두 마쳤습니다. 이제 엔딩 복도로 이동해 최종 엔딩 영상을 감상할 수 있습니다.";
+      document.getElementById("btnStayBeach").textContent = "해변에 머무르기";
+      document.getElementById("btnConfirmGoEnding").textContent = "엔딩 복도로 →";
+    }
 
     const rawQuestions = (isKo ? window.SEASON_3_DATA_KO?.questions : window.SEASON_3_DATA?.questions) || [];
     const questions = rawQuestions.length
@@ -196,8 +241,9 @@
         }));
 
     const solved = new Set();
+    let endingUnlocked = false;
+    let endingModalShown = false;
 
-    // 僅在題目明確指定圖片路徑時才載入，避免觸發不存在的 season3_q1~q10.png 404
     const photoImages = questions.map((q) => {
       const candidate = q?.image || q?.img || q?.photoUrl || "";
       const img = new Image();
@@ -328,7 +374,6 @@
       return { x: best.x, y: best.y };
     }
 
-    // 10 張照片卡全部散落在實測多邊形內
     const RAW_SPOTS = [
       { x: -10.8, y: -2.45, rot: -0.14, tint: "#e9d8a6", accent: "#9b2226" },
       { x:  -9.7, y: -2.35, rot:  0.11, tint: "#f4e1d2", accent: "#3d5a80" },
@@ -353,7 +398,6 @@
     beachImg.src = BEACH_URL;
     avatarImg.src = avatarMeta.imageUrl;
 
-    // 除錯模式才顯示切換按鈕與輔助線/座標；一般玩家模式預設關閉且隱藏
     let devMode = isDebugMode;
     const btnDevToggle = document.getElementById("btnDevToggle");
     const devCoordHUD = document.getElementById("devCoordHUD");
@@ -369,6 +413,7 @@
     let player = clampToBeachPolygon({ x: -6.5, y: -2.4 });
     let moveTarget = null;
     let pendingQuiz = null;
+    let nearIdx = -1;
     let cameraX = player.x;
     let facing = 1;
     let walkPhase = 0;
@@ -407,6 +452,27 @@
       };
     }
 
+    function anyModalOpen() {
+      return !document.getElementById("quizModal").classList.contains("hidden")
+        || !document.getElementById("endingModal").classList.contains("hidden");
+    }
+
+    function unlockEndingIfReady() {
+      if (solved.size >= questions.length && !endingUnlocked) {
+        endingUnlocked = true;
+        document.getElementById("btnGoEndingHud").classList.remove("hidden");
+        document.getElementById("btnGoEndingPrompt").classList.remove("hidden");
+      }
+    }
+
+    function closeQuizModal() {
+      document.getElementById("quizModal").classList.add("hidden");
+      if (endingUnlocked && !endingModalShown) {
+        endingModalShown = true;
+        document.getElementById("endingModal").classList.remove("hidden");
+      }
+    }
+
     function openQuiz(idx) {
       oceanAudio.unlock();
       const q = questions[idx];
@@ -428,11 +494,12 @@
             document.getElementById("uiProg").textContent = `${solved.size} / ${questions.length}`;
             fb.style.background = "#d8f3dc";
             fb.style.color = "#1b4332";
-            fb.textContent = "答對了！" + (q.explanation || "");
+            fb.textContent = (isKo ? "정답입니다! " : "答對了！") + (q.explanation || "");
+            unlockEndingIfReady();
           } else {
             fb.style.background = "#ffe5ec";
             fb.style.color = "#800f2f";
-            fb.textContent = "再試試看～";
+            fb.textContent = isKo ? "다시 시도해 보세요~" : "再試試看～";
           }
         };
         opts.appendChild(b);
@@ -440,7 +507,10 @@
       document.getElementById("quizModal").classList.remove("hidden");
     }
 
-    document.getElementById("btnCloseQuiz").onclick = () => document.getElementById("quizModal").classList.add("hidden");
+    document.getElementById("btnCloseQuiz").onclick = closeQuizModal;
+    document.getElementById("btnStayBeach").onclick = () => {
+      document.getElementById("endingModal").classList.add("hidden");
+    };
     document.getElementById("btnResetView").onclick = () => {
       oceanAudio.unlock();
       player = clampToBeachPolygon({ x: -6.5, y: -2.4 });
@@ -450,7 +520,9 @@
     document.getElementById("btnAudioToggle").onclick = (e) => {
       const next = !oceanAudio.isEnabled();
       oceanAudio.setEnabled(next);
-      e.target.textContent = next ? "🔊 海浪音效：開" : "🔇 海浪音效：關";
+      e.target.textContent = next
+        ? (isKo ? "🔊 파도 소리: 켜짐" : "🔊 海浪音效：開")
+        : (isKo ? "🔇 파도 소리: 꺼짐" : "🔇 海浪音效：關");
       e.target.style.background = next ? "#2a9d8f" : "#6c757d";
     };
     btnDevToggle.onclick = (e) => {
@@ -463,12 +535,16 @@
     addEventListener("keydown", (e) => {
       oceanAudio.unlock();
       keys[e.key.toLowerCase()] = true;
+      if (e.key === " " && !anyModalOpen() && nearIdx >= 0) {
+        e.preventDefault();
+        openQuiz(nearIdx);
+      }
     });
     addEventListener("keyup", (e) => { keys[e.key.toLowerCase()] = false; });
 
     canvas.addEventListener("pointerdown", (e) => {
       oceanAudio.unlock();
-      if (!document.getElementById("quizModal").classList.contains("hidden")) return;
+      if (anyModalOpen()) return;
       pointerDownPos = { x: e.clientX, y: e.clientY };
       lastPanX = e.clientX;
       isPanning = false;
@@ -568,10 +644,12 @@
 
       const speed = (avatarMeta.rig3d?.walkSpeed ?? 0.045) * 1.65;
       let kx = 0, ky = 0;
-      if (keys["d"] || keys["arrowright"]) kx += 1;
-      if (keys["a"] || keys["arrowleft"]) kx -= 1;
-      if (keys["w"] || keys["arrowup"]) ky += 1;
-      if (keys["s"] || keys["arrowdown"]) ky -= 1;
+      if (!anyModalOpen()) {
+        if (keys["d"] || keys["arrowright"]) kx += 1;
+        if (keys["a"] || keys["arrowleft"]) kx -= 1;
+        if (keys["w"] || keys["arrowup"]) ky += 1;
+        if (keys["s"] || keys["arrowdown"]) ky -= 1;
+      }
 
       let isMoving = false;
       if (kx || ky) {
@@ -582,7 +660,7 @@
         if (Math.abs(nx) > 0.05) facing = nx < 0 ? -1 : 1;
         player = clampToBeachPolygon({ x: player.x + nx * speed, y: player.y + ny * speed });
         isMoving = true;
-      } else if (moveTarget) {
+      } else if (moveTarget && !anyModalOpen()) {
         const dx = moveTarget.x - player.x;
         const dy = moveTarget.y - player.y;
         const dist = Math.hypot(dx, dy);
@@ -656,13 +734,14 @@
         drawPoly(BEACH_WALK_POLYGON, "#f6c959", "rgba(246, 201, 89, 0.16)");
       }
 
-      const nearIdx = PHOTO_SPOTS.findIndex((p, idx) => !solved.has(idx) && Math.hypot(p.x - player.x, p.y - player.y) < 1.0);
+      nearIdx = PHOTO_SPOTS.findIndex((p, idx) => !solved.has(idx) && Math.hypot(p.x - player.x, p.y - player.y) < 1.0);
       const prompt = document.getElementById("prompt");
-      prompt.classList.toggle("hidden", nearIdx < 0);
+      const btnInteract = document.getElementById("btnInteract");
+      btnInteract.classList.toggle("hidden", nearIdx < 0);
+      prompt.classList.toggle("hidden", anyModalOpen() || (nearIdx < 0 && !endingUnlocked));
       if (nearIdx >= 0) {
-        const btn = document.getElementById("btnInteract");
-        btn.textContent = `🔍 ${questions[nearIdx].itemName} (Q${nearIdx + 1}) [Space]`;
-        btn.onclick = () => openQuiz(nearIdx);
+        btnInteract.textContent = `🔍 ${questions[nearIdx].itemName} (Q${nearIdx + 1}) [Space]`;
+        btnInteract.onclick = () => openQuiz(nearIdx);
       }
     }
     requestAnimationFrame(loop);

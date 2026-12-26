@@ -486,7 +486,7 @@
         navigator.clipboard?.writeText(txt).catch(() => {});
       }
 
-      const hitIdx = PHOTO_SPOTS.findIndex((p, idx) => !solved.has(idx) && Math.hypot(p.x - w.x, p.y - w.y) < 0.72);
+      const hitIdx = PHOTO_SPOTS.findIndex((p, idx) => !solved.has(idx) && Math.hypot(p.x - w.x, p.y - w.y) < 0.35);
       if (hitIdx >= 0) {
         moveTarget = clampToBeachPolygon(PHOTO_SPOTS[hitIdx]);
         pendingQuiz = hitIdx;
@@ -510,39 +510,39 @@
     }
 
     function drawPhotoCard(spot, idx, s) {
-      const w = 68, h = 50;
+      const w = 17, h = 12.5;
       const img = photoImages[idx];
       ctx.save();
       ctx.translate(s.x, s.y);
       ctx.rotate(spot.rot || 0);
 
       ctx.fillStyle = "rgba(0,0,0,0.24)";
-      ctx.fillRect(-w / 2 + 3, -h / 2 + 4, w, h);
+      ctx.fillRect(-w / 2 + 1, -h / 2 + 1, w, h);
 
       ctx.fillStyle = "#fffdf8";
       ctx.fillRect(-w / 2, -h / 2, w, h);
       ctx.strokeStyle = "#6c584c";
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 1;
       ctx.strokeRect(-w / 2, -h / 2, w, h);
 
       if (img && img.dataset.loaded === "1") {
-        ctx.drawImage(img, -w / 2 + 4, -h / 2 + 4, w - 8, h - 16);
+        ctx.drawImage(img, -w / 2 + 1.5, -h / 2 + 1.5, w - 3, h - 5.5);
       } else {
         ctx.fillStyle = spot.tint || "#f4d58d";
-        ctx.fillRect(-w / 2 + 4, -h / 2 + 4, w - 8, h - 16);
+        ctx.fillRect(-w / 2 + 1.5, -h / 2 + 1.5, w - 3, h - 5.5);
         ctx.fillStyle = spot.accent || "#e09f3e";
-        ctx.fillRect(-w / 2 + 9, -h / 2 + 8, 16, 14);
+        ctx.fillRect(-w / 2 + 3, -h / 2 + 2.5, 4, 3.5);
         ctx.fillStyle = "#f6c959";
         ctx.beginPath();
-        ctx.arc(w / 2 - 15, -h / 2 + 15, 6, 0, Math.PI * 2);
+        ctx.arc(w / 2 - 4, -h / 2 + 4, 1.8, 0, Math.PI * 2);
         ctx.fill();
       }
 
       ctx.fillStyle = "#2c241d";
-      ctx.font = "bold 9px sans-serif";
+      ctx.font = "bold 4px sans-serif";
       ctx.textAlign = "center";
-      const label = (questions[idx]?.itemName || `線索 ${idx + 1}`).slice(0, 4);
-      ctx.fillText(`Q${idx + 1}·${label}`, 0, h / 2 - 3);
+      const label = (questions[idx]?.itemName || `線索 ${idx + 1}`).slice(0, 3);
+      ctx.fillText(`Q${idx + 1}·${label}`, 0, h / 2 - 1);
       ctx.restore();
     }
 

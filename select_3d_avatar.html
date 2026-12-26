@@ -60,6 +60,7 @@
       border-radius: 8px;
       box-shadow: inset 0 2px 0 rgba(255,255,255,0.4), 0 3px 0 #4a352c;
       transition: transform 0.08s ease;
+      cursor: pointer;
     }
     .ink-btn:active {
       transform: translateY(2px);
@@ -123,11 +124,36 @@
     </div>
   </div>
 
+  <!-- 各季入場動畫遮罩（目前僅 S1 完成 video/opening.mp4，其餘季別留 null 未來再補） -->
+  <div id="openingOverlay" class="hidden fixed inset-0 z-50 bg-black flex items-center justify-center opacity-0 transition-opacity duration-300">
+    <video
+      id="openingVideo"
+      playsinline
+      webkit-playsinline
+      preload="auto"
+      class="w-full h-full object-contain sm:object-cover"
+    ></video>
+    <button
+      id="btnSkipOpening"
+      type="button"
+      class="ink-btn fixed bottom-6 right-6 bg-[#fff8ee] text-[#4a352c] px-4 py-2 text-xs sm:text-sm"
+    >
+      略過動畫 →
+    </button>
+  </div>
+
   <script src="./avatars_3d.js"></script>
   <script>
     const PLAYER_NAME_KEY = 'pixel_gallery_player_name';
     const LANG_KEY = 'pixel_gallery_lang';
     const params = new URLSearchParams(window.location.search);
+
+    // 各季開場動畫對照表：僅完成 S1 (opening.mp4)，其餘季別先設 null
+    const SEASON_OPENING_VIDEOS = {
+      'season1_3d.html': './video/opening.mp4',
+      'season2_3d.html': null,
+      'season3_3d.html': null
+    };
 
     function readSavedLang() {
       try { return localStorage.getItem(LANG_KEY) || ''; } catch (e) { return ''; }
@@ -302,7 +328,22 @@
       applyLang(prev);
     });
 
+    const openingOverlay = document.getElementById('openingOverlay');
+    const openingVideo = document.getElementById('openingVideo');
+    const btnSkipOpening = document.getElementById('btnSkipOpening');
+    let isNavigating = false;
+
+    function goToRoom(targetUrl) {
+      if (isNavigating) return;
+      isNavigating = true;
+      openingOverlay.style.opacity = '0';
+      setTimeout(() => {
+        window.location.href = targetUrl;
+      }, 320);
+    }
+
     document.getElementById('btnEnter3D').addEventListener('click', () => {
+      if (isNavigating) return;
       const av = window.getAvatar3DByKey ? window.getAvatar3DByKey(selectedKey) : null;
       const finalName = nameInput.value.trim() || getDefaultName(av, lang);
 
@@ -317,7 +358,35 @@
       url.searchParams.set('avatar', selectedKey);
       if (av?.id) url.searchParams.set('avatarId', av.id);
       url.searchParams.set('playerName', finalName);
-      window.location.href = url.toString();
+      const targetUrl = url.toString();
+
+      const videoSrc = SEASON_OPENING_VIDEOS[nextPage] || null;
+      if (!videoSrc) {
+        window.location.href = targetUrl;
+        return;
+      }
+
+      btnSkipOpening.textContent = lang === 'ko' ? '건너뛰기 →' : '略過動畫 →';
+      openingOverlay.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        openingOverlay.style.opacity = '1';
+      });
+
+      const onFinish = () => goToRoom(targetUrl);
+      openingVideo.onended = onFinish;
+      openingVideo.onerror = onFinish;
+      btnSkipOpening.onclick = onFinish;
+
+      openingVideo.muted = false;
+      openingVideo.src = videoSrc;
+      openingVideo.load();
+      const playPromise = openingVideo.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          openingVideo.muted = true;
+          openingVideo.play().catch(onFinish);
+        });
+      }
     });
 
     applyLang();

@@ -116,26 +116,38 @@
     const STORAGE_KEY = 'pixel_gallery_lang';
     let memLang = 'zh';
 
+    function normalizeLang(val) {
+      return val === 'ko' ? 'ko' : 'zh';
+    }
+
     function readLang() {
       const qLang = new URLSearchParams(window.location.search).get('lang');
       if (qLang === 'ko' || qLang === 'zh') return qLang;
       if (window.getCurrentLang) {
-        try { return window.getCurrentLang(); } catch (e) {}
+        try {
+          const i18nLang = window.getCurrentLang();
+          if (i18nLang === 'ko' || i18nLang === 'zh') return i18nLang;
+        } catch (e) {}
       }
-      try { return localStorage.getItem(STORAGE_KEY) || memLang; } catch (e) { return memLang; }
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved === 'ko' || saved === 'zh') return saved;
+      } catch (e) {}
+      return memLang;
     }
 
     function writeLang(lang) {
-      memLang = lang;
+      const normalized = normalizeLang(lang);
+      memLang = normalized;
       if (window.setCurrentLang) {
-        try { window.setCurrentLang(lang); } catch (e) {}
+        try { window.setCurrentLang(normalized); } catch (e) {}
       }
-      try { localStorage.setItem(STORAGE_KEY, lang); } catch (e) {}
+      try { localStorage.setItem(STORAGE_KEY, normalized); } catch (e) {}
     }
 
     function applyLobbyLang() {
-      const lang = readLang();
-      memLang = lang;
+      const lang = normalizeLang(readLang());
+      writeLang(lang);
       document.documentElement.lang = lang === 'ko' ? 'ko' : 'zh-Hant';
 
       const isKo = lang === 'ko';

@@ -84,14 +84,14 @@
       記憶展間 ✦ 章節選單
     </h1>
     <p id="uiLobbySub" class="text-xs sm:text-sm text-[#6d5961] mb-7">
-      選擇你想進入的 3D 作品章節（未來可在此擴充更多外傳或新作）
+      選擇你想進入的 3D 作品章節
     </p>
 
-    <!-- 章節呼叫區（僅保留 3D 入口與預留章節） -->
+    <!-- 章節呼叫區 -->
     <div class="grid grid-cols-1 gap-4">
       <a id="uiCh1_3dBtn" href="./select_3d_avatar.html?lang=zh&next=season1_3d.html"
          class="pixel-btn bg-[#7d9c89] text-[#fffdfa] px-6 py-4 text-sm sm:text-base w-full">
-        🧭 進入 S1 3D 房間（先選角 · 360° 跟隨視角體驗版）
+        🧭 進入 《未必故意的戀愛史》 劇情世界
       </a>
 
       <button id="uiCh2Btn" disabled
@@ -101,7 +101,7 @@
     </div>
 
     <div id="uiArchNote" class="mt-8 pt-4 ruled-divider text-xs text-[#7c6870]">
-      架構說明：index.html（總入口）➔ 3D 選角 ➔ 動態載入各季 JS 題庫
+      無營利創作，僅供作品推廣與同好交流使用
     </div>
   </div>
 
@@ -127,32 +127,36 @@
       try { localStorage.setItem(STORAGE_KEY, lang); } catch (e) {}
     }
 
-    function tr(key, fallbackZh, fallbackKo) {
-      if (window.t) {
-        const val = window.t(key);
-        if (val && val !== key) return val;
-      }
-      return memLang === 'ko' ? fallbackKo : fallbackZh;
-    }
-
     function applyLobbyLang() {
       const lang = readLang();
       memLang = lang;
       document.documentElement.lang = lang === 'ko' ? 'ko' : 'zh-Hant';
 
-      document.getElementById('uiLobbyBadge').textContent = tr('lobbyBadge', 'MAIN ENTRY ‧ 總入口大廳', 'MAIN ENTRY ‧ 메인 로비');
-      document.getElementById('uiLobbyTitle').textContent = tr('lobbyTitle', '記憶展間 ✦ 章節選單', '기억 전시관 ✦ 챕터 선택');
-      document.getElementById('uiLobbySub').textContent = tr('lobbySub', '選擇你想進入的 3D 作品章節', '입장할 3D 챕터를 선택하세요');
-      document.getElementById('uiCh1_3dBtn').textContent =
-        lang === 'ko'
-          ? '🧭 시즌 1 3D 방 입장 (캐릭터 선택 · 360° 시점 체험판)'
-          : '🧭 進入 S1 3D 房間（先選角 · 360° 跟隨視角體驗版）';
-      document.getElementById('uiCh2Btn').textContent = tr('ch2Btn', '🔒 章節 02（擴充預留中...）', '🔒 챕터 02 (준비 중...)');
-      document.getElementById('uiArchNote').textContent = tr(
-        'archNote',
-        '架構說明：index.html（總入口）➔ 3D 選角 ➔ 動態載入各季 JS 題庫',
-        '구조: index.html (로비) ➔ 3D 캐릭터 선택 ➔ 시즌별 JS 퀴즈 로드'
-      );
+      const isKo = lang === 'ko';
+
+      document.getElementById('uiLobbyBadge').textContent = isKo
+        ? 'MAIN ENTRY ‧ 메인 로비'
+        : 'MAIN ENTRY ‧ 總入口大廳';
+
+      document.getElementById('uiLobbyTitle').textContent = isKo
+        ? '기억 전시관 ✦ 챕터 선택'
+        : '記憶展間 ✦ 章節選單';
+
+      document.getElementById('uiLobbySub').textContent = isKo
+        ? '입장할 3D 작품 챕터를 선택하세요'
+        : '選擇你想進入的 3D 作品章節';
+
+      document.getElementById('uiCh1_3dBtn').textContent = isKo
+        ? '🧭 《어쩌면 고의적인 연애사》 스토리 세계 입장'
+        : '🧭 進入 《未必故意的戀愛史》 劇情世界';
+
+      document.getElementById('uiCh2Btn').textContent = isKo
+        ? '🔒 챕터 02: 확실히 고의적인 연애사 / 외전 (준비 중...)'
+        : '🔒 章節 02：確定故意的戀愛史 / 外傳（擴充預留中...）';
+
+      document.getElementById('uiArchNote').textContent = isKo
+        ? '비영리 창작물이며, 작품 홍보 및 팬 교류 목적으로만 사용됩니다.'
+        : '無營利創作，僅供作品推廣與同好交流使用';
 
       const encodedLang = encodeURIComponent(lang);
       document.getElementById('uiCh1_3dBtn').href = `./select_3d_avatar.html?lang=${encodedLang}&next=season1_3d.html`;

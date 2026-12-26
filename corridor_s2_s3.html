@@ -113,7 +113,7 @@
 
   <!-- 第三季開場影片遮罩 -->
   <div id="s3VideoOverlay" aria-modal="true" role="dialog">
-    <video id="openingS3Video" src="./video/opening_s3.mp4" playsinline preload="metadata" controls></video>
+    <video id="openingS3Video" src="./video/opening_s3.mp4" playsinline preload="auto" controls></video>
     <button id="btnSkipOpeningS3" type="button">跳過 →</button>
   </div>
 
@@ -213,7 +213,7 @@
     window.addEventListener('pointerdown', () => ensureAudioContext(), { passive: true });
     window.addEventListener('keydown', () => ensureAudioContext(), { passive: true });
 
-    // 播放 opening_s3.mp4 後再進入 season3_3d.html
+    // 播放 opening_s3.mp4 後再進入 season3_3d.html（含釋放與逾時保底）
     function playOpeningAndEnterSeason3(nextUrl = season3Url) {
       if (isTransitioningToS3) return;
       isTransitioningToS3 = true;
@@ -224,13 +224,30 @@
       const skipBtn = document.getElementById('btnSkipOpeningS3');
 
       let navigated = false;
+      let fallbackTimer = null;
+
       const finishAndNavigate = () => {
         if (navigated) return;
         navigated = true;
+        if (fallbackTimer) {
+          clearTimeout(fallbackTimer);
+          fallbackTimer = null;
+        }
         video.removeEventListener('ended', finishAndNavigate);
         video.removeEventListener('error', finishAndNavigate);
-        try { video.pause(); } catch (e) {}
-        window.location.href = nextUrl;
+        video.removeEventListener('loadedmetadata', armFallbackTimer);
+        try {
+          video.pause();
+          video.removeAttribute('src');
+          video.load();
+        } catch (e) {}
+        window.location.replace(nextUrl);
+      };
+
+      const armFallbackTimer = () => {
+        if (fallbackTimer) clearTimeout(fallbackTimer);
+        const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 25;
+        fallbackTimer = setTimeout(finishAndNavigate, Math.ceil((dur + 4) * 1000));
       };
 
       if (audioCtx && audioCtx.state === 'running') {
@@ -240,16 +257,18 @@
       skipBtn.onclick = finishAndNavigate;
       video.addEventListener('ended', finishAndNavigate, { once: true });
       video.addEventListener('error', finishAndNavigate, { once: true });
+      video.addEventListener('loadedmetadata', armFallbackTimer, { once: true });
 
       video.src = OPENING_S3_VIDEO_URL;
       video.currentTime = 0;
       video.muted = soundMuted;
       overlay.classList.add('active');
+      armFallbackTimer();
 
       const playPromise = video.play();
       if (playPromise && typeof playPromise.catch === 'function') {
         playPromise.catch(() => {
-          // 若瀏覽器仍擋自動播放，保留 controls 與「跳過」按鈕讓使用者手動播放或略過
+          // 若瀏覽器擋自動播放，保留 controls 與「跳過」按鈕讓使用者手動操作
         });
       }
     }

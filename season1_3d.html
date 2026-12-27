@@ -54,7 +54,7 @@
   </div>
 
   <div id="completeBanner" class="hidden hud-card bg-[#1b4332]/95 border-[#80cbc4] text-[#d8f3dc] font-black text-sm px-5 py-2 shadow-xl">
-    ✨ 全部答對！請沿著紅色箭頭前往劇情走廊，再進入下一間房間！
+    Complete！請前往劇情走廊，再進入下一間房間！
   </div>
 
   <div id="prompt" class="hidden">
@@ -441,22 +441,6 @@
       card.renderOrder = Math.round(topZCounter * 1000);
     }
 
-    const corridorArrowGroup = new THREE.Group();
-    const arrowShape = new THREE.Shape();
-    arrowShape.moveTo(-0.34, -0.14); arrowShape.lineTo(0.08, -0.14); arrowShape.lineTo(0.08, -0.32);
-    arrowShape.lineTo(0.46, 0.0); arrowShape.lineTo(0.08, 0.32); arrowShape.lineTo(0.08, 0.14);
-    arrowShape.lineTo(-0.34, 0.14); arrowShape.closePath();
-    const arrowMesh = new THREE.Mesh(new THREE.ShapeGeometry(arrowShape), new THREE.MeshBasicMaterial({ color: 0xe63946, transparent: true, opacity: 0.95, depthWrite: false }));
-    const arrowOutline = new THREE.Mesh(new THREE.ShapeGeometry(arrowShape), new THREE.MeshBasicMaterial({ color: 0xfff3b0, transparent: true, opacity: 0.45, depthWrite: false }));
-    arrowOutline.scale.setScalar(1.18);
-    arrowOutline.position.z = -0.01;
-    corridorArrowGroup.add(arrowOutline, arrowMesh);
-    corridorArrowGroup.position.set(CORRIDOR_EXIT.x, CORRIDOR_EXIT.y, 0.55);
-    corridorArrowGroup.rotation.z = Math.PI * 0.42;
-    corridorArrowGroup.renderOrder = 950;
-    corridorArrowGroup.visible = false;
-    roomGroup.add(corridorArrowGroup);
-
     function createAvatar3DGroup(avatarMeta) {
       const rig = avatarMeta.rig3d || {};
       const size = rig.spriteSize ?? 1.52;
@@ -513,9 +497,7 @@
         : '點擊地板走動｜點照片觀看題目';
       document.getElementById('uiProgLabel').textContent = isKo ? '해결한 퀴즈' : '已解題數';
       document.getElementById('btnResetView').textContent = isKo ? '시점 초기화' : '重置視角';
-      document.getElementById('completeBanner').textContent = isKo
-        ? '✨ 모두 정답! 빨간 화살표를 따라 스토리 복도로 이동해 다음 방으로 가세요!'
-        : '✨ 全部答對！請沿著紅色箭頭前往劇情走廊，再進入下一間房間！';
+      document.getElementById('completeBanner').textContent = 'Complete！請前往劇情走廊，再進入下一間房間！';
       document.getElementById('btnCorridor').textContent = isKo ? '➡️ 스토리 복도로 이동 [Space]' : '➡️ 前往劇情走廊 [Space]';
       document.getElementById('corridorTitle').textContent = isKo ? '스토리 복도: 이어지는 기억' : '劇情走廊：未完的餘韻';
       document.getElementById('corridorText').textContent = isKo
@@ -550,7 +532,7 @@
 
     const keys = {};
     let nearestHotspot = null, nearCorridor = false, camYaw = 0, isDragging = false, lastX = 0, clickDown = { x: 0, y: 0 };
-    let moveTarget = null, pendingQuizIdx = null, pendingCorridor = false, walkPhase = 0, arrowPulse = 0;
+    let moveTarget = null, pendingQuizIdx = null, pendingCorridor = false, walkPhase = 0;
 
     function anyModalOpen() {
       return !document.getElementById('quizModal').classList.contains('hidden') || !document.getElementById('corridorModal').classList.contains('hidden');
@@ -609,15 +591,6 @@
       pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
 
-      if (corridorUnlocked && raycaster.intersectObjects([arrowMesh, arrowOutline], false).length > 0) {
-        sfx.click();
-        const dest = { x: CORRIDOR_EXIT.x, y: CORRIDOR_EXIT.y };
-        clampToFloorPolygon(dest);
-        moveTarget = dest; pendingQuizIdx = null; pendingCorridor = true;
-        targetMarker.position.set(dest.x, dest.y, 0.45); targetMarker.visible = true;
-        return;
-      }
-
       const cardHits = raycaster.intersectObjects(photoCards, false)
         .filter(h => h.object.visible && !solved.has(h.object.userData.qIdx))
         .sort((a, b) => b.object.position.z - a.object.position.z);
@@ -644,7 +617,7 @@
 
     function checkAllSolved() {
       if (solved.size >= totalQuestions) {
-        corridorUnlocked = true; corridorArrowGroup.visible = true;
+        corridorUnlocked = true;
         document.getElementById('completeBanner').classList.remove('hidden');
         if (!completedAnnounced) { completedAnnounced = true; sfx.complete(); }
       }
@@ -696,11 +669,6 @@
         item.mesh.material.opacity = Math.max(0, item.mesh.material.opacity - 0.06);
         item.mesh.scale.setScalar(0.85 + item.mesh.material.opacity * 0.15);
         if (item.mesh.material.opacity <= 0.01) { item.mesh.visible = false; fadingCards.splice(i, 1); }
-      }
-      if (corridorArrowGroup.visible) {
-        arrowPulse += 0.08;
-        corridorArrowGroup.scale.setScalar(1 + Math.sin(arrowPulse) * 0.12);
-        corridorArrowGroup.position.z = topZCounter + 0.12 + Math.sin(arrowPulse) * 0.04;
       }
       if (!anyModalOpen()) {
         let kx = 0, ky = 0;

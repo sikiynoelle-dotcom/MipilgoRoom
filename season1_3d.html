@@ -8,7 +8,25 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; user-select: none; }
-    body { margin: 0; overflow: hidden; background: #ebe5d8; color: #f7f2e7; font-family: 'Noto Sans TC', 'Noto Sans KR', sans-serif; }
+    body {
+      position: relative;
+      margin: 0;
+      overflow: hidden;
+      background: #ebe5d8;
+      color: #f7f2e7;
+      font-family: 'Noto Sans TC', 'Noto Sans KR', sans-serif;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background-image: url('./img/season1_bg.jpeg');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      pointer-events: none;
+    }
     #hud { position: fixed; top: 12px; left: 12px; right: 12px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; align-items: center; pointer-events: none; z-index: 20; }
     .hud-card { pointer-events: auto; background: rgba(30,26,41,0.92); border: 2px solid #e7d3a3; border-radius: 8px; padding: 7px 12px; font-size: 13px; }
     #prompt { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 20; display: flex; gap: 10px; }
@@ -108,6 +126,8 @@
     let lang = readSavedLang();
     try { localStorage.setItem('pixel_gallery_lang', lang); } catch (e) {}
 
+    function isKoLang() { return lang === 'ko'; }
+
     function readPlayerNickname() {
       const fromUrl = (params.get('name') || params.get('nickname') || params.get('playerName') || '').trim();
       if (fromUrl) return fromUrl;
@@ -139,8 +159,6 @@
     let audioCtx = null;
     let soundMuted = false;
     const btnMute = document.getElementById('btnMute');
-
-    function isKoLang() { return lang === 'ko'; }
 
     function updateLinksForLang() {
       const corridorQuery = new URLSearchParams({
@@ -222,14 +240,13 @@
     let corridorUnlocked = false;
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setClearColor(0x000000, 0);
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     document.body.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#ebe5d8');
-
     const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
     scene.add(new THREE.AmbientLight(0xffffff, 1.0));
 
@@ -237,7 +254,7 @@
     const loader = new THREE.TextureLoader();
     const roomPlane = new THREE.Mesh(
       new THREE.PlaneGeometry(12, 8),
-      new THREE.MeshBasicMaterial({ color: 0xebe5d8, transparent: true, alphaTest: 0.05 })
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, alphaTest: 0.05 })
     );
 
     function removeOuterWhiteBorder(img) {
@@ -311,12 +328,6 @@
       roomPlane.material.needsUpdate = true;
     });
     roomGroup.add(roomPlane);
-
-    const backPlate = new THREE.Mesh(
-      new THREE.PlaneGeometry(12, 8),
-      new THREE.MeshBasicMaterial({ color: 0x242030, side: THREE.BackSide })
-    );
-    roomGroup.add(backPlate);
     scene.add(roomGroup);
 
     const FLOOR_POLYGON = [

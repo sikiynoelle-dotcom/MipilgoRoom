@@ -27,34 +27,8 @@
       background-repeat: no-repeat;
       pointer-events: none;
     }
-    /* 狀態欄修正：三欄置中、拿掉下排說明欄 */
-    #hud {
-      position: fixed;
-      top: 12px;
-      left: 12px;
-      right: 12px;
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      gap: 8px;
-      pointer-events: none;
-      z-index: 20;
-    }
-    .hud-card {
-      pointer-events: auto;
-      background: rgba(30,26,41,0.92);
-      border: 2px solid #e7d3a3;
-      border-radius: 8px;
-      padding: 7px 12px;
-      font-size: 13px;
-    }
-    #hudLeft { justify-self: start; }
-    #uiTitle {
-      justify-self: center;
-      text-align: center;
-      white-space: nowrap;
-    }
-    #hudRight { justify-self: end; }
+    #hud { position: fixed; top: 12px; left: 12px; right: 12px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; align-items: center; pointer-events: none; z-index: 20; }
+    .hud-card { pointer-events: auto; background: rgba(30,26,41,0.92); border: 2px solid #e7d3a3; border-radius: 8px; padding: 7px 12px; font-size: 13px; }
     #prompt { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 20; display: flex; gap: 10px; }
     #completeBanner { position: fixed; top: 76px; left: 50%; transform: translateX(-50%); z-index: 25; }
     canvas { display: block; image-rendering: pixelated; }
@@ -63,13 +37,16 @@
 <body>
 
   <div id="hud">
-    <div id="hudLeft" class="hud-card flex flex-wrap items-center gap-1.5">
+    <div class="hud-card flex flex-wrap items-center gap-1.5">
       <a id="btnLobby" href="./index.html" class="px-2 py-1 rounded bg-[#52796f] text-white font-bold text-xs">🏠 大廳</a>
       <button id="btnResetView" type="button" class="px-2 py-1 rounded bg-[#496a81] text-white font-bold text-xs">重置視角</button>
       <button id="btnMute" type="button" class="px-2 py-1 rounded bg-[#6d597a] text-white font-bold text-xs">🔊 音效：開</button>
+      <div class="pl-1">
+        <div id="uiTitle" class="font-black text-[#f6c959]">仁涉的屋塔房</div>
+        <div id="uiHint" class="text-[11px] text-[#cbbba0]">點擊地板走動｜點照片只開最上層｜WASD 微調｜拖曳轉視角</div>
+      </div>
     </div>
-    <div id="uiTitle" class="hud-card font-black text-[#f6c959]">仁涉的屋塔房</div>
-    <div id="hudRight" class="hud-card text-center min-w-[96px]">
+    <div class="hud-card text-center min-w-[96px]">
       <div id="uiProgLabel" class="text-[10px] text-[#cbbba0]">已解題數</div>
       <div id="uiProg" class="font-black text-[#f6c959] text-base">0 / 10</div>
     </div>
@@ -530,6 +507,9 @@
       document.getElementById('uiTitle').textContent = isKo
         ? `인섭의 옥탑방(${displayName})`
         : `仁涉的屋塔房(${displayName})`;
+      document.getElementById('uiHint').textContent = isKo
+        ? '바닥 클릭 이동 | 겹친 사진은 맨 위만 열림 | WASD 미세조정 | 드래그 시점'
+        : '點擊地板走動｜點照片只開最上層｜WASD 微調｜拖曳轉視角';
       document.getElementById('uiProgLabel').textContent = isKo ? '해결한 퀴즈' : '已解題數';
       document.getElementById('btnResetView').textContent = isKo ? '시점 초기화' : '重置視角';
       document.getElementById('completeBanner').textContent = isKo

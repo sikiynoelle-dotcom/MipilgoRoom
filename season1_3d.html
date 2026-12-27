@@ -3,215 +3,62 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>第一季 3D 房間 — 背景刷白與 HUD 修正版</title>
+  <title>第一季 3D 房間 — 仁涉的屋塔房</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; user-select: none; }
-    html, body {
+    body {
+      position: relative;
       margin: 0;
-      width: 100%;
-      height: 100%;
       overflow: hidden;
-      background: #f7f5f0;
+      background: #ebe5d8;
       color: #f7f2e7;
       font-family: 'Noto Sans TC', 'Noto Sans KR', sans-serif;
     }
-
-    /* 背景分層：70% 刷白淡化 + 放大筆記本格線 + 角落 70% 淡化英詩 */
-    #bgStage {
+    body::before {
+      content: "";
       position: fixed;
       inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      overflow: hidden;
-      background: #faf8f4;
-    }
-    #notebookGridLayer {
-      position: fixed;
-      left: 50%;
-      top: 50%;
-      width: min(96vw, 1360px);
-      height: min(94vh, 920px);
-      transform: translate(-50%, -50%) scale(1.12);
-      z-index: 1;
-      background-color: rgba(255, 253, 249, 0.72);
-      background-image:
-        linear-gradient(to right, rgba(166, 152, 132, 0.14) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(166, 152, 132, 0.14) 1px, transparent 1px);
-      background-size: 46px 46px;
-      border: 1px solid rgba(166, 152, 132, 0.22);
-    }
-    .poem-corner {
-      position: fixed;
-      max-width: 280px;
-      font-size: 10px;
-      line-height: 1.38;
-      color: rgba(58, 50, 42, 0.30); /* 約 70% 刷淡 */
-      z-index: 2;
-      white-space: pre-line;
-      letter-spacing: 0.01em;
-    }
-    #poemTopLeft { top: 76px; left: 16px; text-align: left; }
-    #poemBottomRight { bottom: 68px; right: 16px; text-align: right; }
-
-    .bg-flora {
-      position: fixed;
-      z-index: 2;
-      opacity: 0.22; /* 70% 淡化後靠邊縮小 */
-      filter: saturate(0.75) blur(0.2px);
-    }
-    #floraLeft {
-      left: -18px;
-      bottom: 18px;
-      width: 110px;
-      height: 190px;
-      transform: scale(0.72);
-      transform-origin: left bottom;
-      background:
-        radial-gradient(circle at 28% 78%, #c9a66b 0 10px, transparent 11px),
-        radial-gradient(circle at 46% 62%, #b89256 0 9px, transparent 10px),
-        radial-gradient(circle at 34% 44%, #8d9974 0 12px, transparent 13px),
-        radial-gradient(circle at 58% 32%, #c9a66b 0 8px, transparent 9px);
-    }
-    #floraRight {
-      right: -16px;
-      top: 72px;
-      width: 105px;
-      height: 180px;
-      transform: scale(0.7);
-      transform-origin: right top;
-      background:
-        radial-gradient(circle at 72% 24%, #d4b46a 0 10px, transparent 11px),
-        radial-gradient(circle at 55% 42%, #b89256 0 9px, transparent 10px),
-        radial-gradient(circle at 68% 60%, #8d9974 0 11px, transparent 12px);
-    }
-    #penBottomRight {
-      position: fixed;
-      right: -8px;
-      bottom: -14px;
-      width: 120px;
-      height: 36px;
-      z-index: 3;
-      opacity: 0.28;
-      transform: rotate(-32deg) scale(0.72);
-      transform-origin: right bottom;
-      pointer-events: none;
-      background: linear-gradient(90deg, transparent 0 12%, #4a433d 14% 46%, #d4af37 47% 56%, #2b2623 58% 100%);
-      clip-path: polygon(0 50%, 24% 18%, 100% 18%, 100% 82%, 24% 82%);
-    }
-    #bgWhiteWash70 {
-      position: fixed;
-      inset: 0;
-      z-index: 4;
-      background: rgba(255, 255, 255, 0.70); /* 整體再刷淡 70% */
+      z-index: -1;
+      background-image: url('./img/season1_bg.jpeg');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
       pointer-events: none;
     }
-
-    /* 修正後 HUD：三欄配置，黃色標題置中、移除下排操作說明欄 */
-    #hud {
-      position: fixed;
-      top: 12px;
-      left: 12px;
-      right: 12px;
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      gap: 8px;
-      pointer-events: none;
-      z-index: 20;
-    }
-    #hudLeft {
-      justify-self: start;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      pointer-events: auto;
-      background: rgba(30, 26, 41, 0.92);
-      border: 2px solid #e7d3a3;
-      border-radius: 8px;
-      padding: 7px 10px;
-    }
-    #hudTitle {
-      justify-self: center;
-      pointer-events: auto;
-      background: rgba(30, 26, 41, 0.94);
-      border: 2px solid #e7d3a3;
-      border-radius: 8px;
-      padding: 8px 18px;
-      font-size: 14px;
-      font-weight: 900;
-      color: #f6c959;
-      white-space: nowrap;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
-    }
-    #hudRight {
-      justify-self: end;
-      pointer-events: auto;
-      background: rgba(30, 26, 41, 0.92);
-      border: 2px solid #e7d3a3;
-      border-radius: 8px;
-      padding: 7px 14px;
-      text-align: center;
-      min-width: 96px;
-      font-size: 13px;
-    }
-
+    #hud { position: fixed; top: 12px; left: 12px; right: 12px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; align-items: center; pointer-events: none; z-index: 20; }
+    .hud-card { pointer-events: auto; background: rgba(30,26,41,0.92); border: 2px solid #e7d3a3; border-radius: 8px; padding: 7px 12px; font-size: 13px; }
     #prompt { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 20; display: flex; gap: 10px; }
     #completeBanner { position: fixed; top: 76px; left: 50%; transform: translateX(-50%); z-index: 25; }
-    canvas { position: relative; z-index: 10; display: block; image-rendering: pixelated; }
+    canvas { display: block; image-rendering: pixelated; }
   </style>
 </head>
 <body>
 
-  <div id="bgStage" aria-hidden="true">
-    <div id="notebookGridLayer"></div>
-    <div id="floraLeft" class="bg-flora"></div>
-    <div id="floraRight" class="bg-flora"></div>
-    <div id="poemTopLeft" class="poem-corner">Dear Phillip Levin:
-Extinguish my eyes: I can see you
-Plug my ears: I can hear you
-Without feet, I can still walk to you
-Without a mouth, I can still call out to you
-Break off my arms, I will hold you tight with my heart,
-as if with a hand,
-Hold down my heart, and my brain will beat,
-And if you cast fire into me, I will carry you in my blood as well.</div>
-    <div id="poemBottomRight" class="poem-corner">Dear Phillip Levin:
-Extinguish my eyes: I can see you
-Plug my ears: I can hear you
-Without feet, I can still walk to you
-Without a mouth, I can still call out to you
-Break off my arms, I will hold you tight with my heart,
-as if with a hand,
-Hold down my heart, and my brain will beat,
-And if you cast fire into me, I will carry you in my blood as well.</div>
-    <div id="penBottomRight"></div>
-    <div id="bgWhiteWash70"></div>
-  </div>
-
   <div id="hud">
-    <div id="hudLeft">
+    <div class="hud-card flex flex-wrap items-center gap-1.5">
       <a id="btnLobby" href="./index.html" class="px-2 py-1 rounded bg-[#52796f] text-white font-bold text-xs">🏠 大廳</a>
-      <a id="btn2d" href="./LoveHistoryCausedbyWillful%20Negligence.html" class="px-2 py-1 rounded bg-[#3a334e] text-white font-bold text-xs">2D 展間</a>
-      <button id="btnResetView" class="px-2 py-1 rounded bg-[#496a81] text-white font-bold text-xs">重置視角</button>
-      <button id="btnMute" class="px-2 py-1 rounded bg-[#6d597a] text-white font-bold text-xs">🔊 音效：開</button>
+      <button id="btnResetView" type="button" class="px-2 py-1 rounded bg-[#496a81] text-white font-bold text-xs">重置視角</button>
+      <button id="btnMute" type="button" class="px-2 py-1 rounded bg-[#6d597a] text-white font-bold text-xs">🔊 音效：開</button>
+      <div class="pl-1">
+        <div id="uiTitle" class="font-black text-[#f6c959]">仁涉的屋塔房</div>
+        <div id="uiHint" class="text-[11px] text-[#cbbba0]">點擊地板走動｜點照片只開最上層｜WASD 微調｜拖曳轉視角</div>
+      </div>
     </div>
-    <div id="hudTitle">인섭의 옥탑방(인섭의 노트)</div>
-    <div id="hudRight">
+    <div class="hud-card text-center min-w-[96px]">
       <div id="uiProgLabel" class="text-[10px] text-[#cbbba0]">已解題數</div>
       <div id="uiProg" class="font-black text-[#f6c959] text-base">0 / 10</div>
     </div>
   </div>
 
-  <div id="completeBanner" class="hidden rounded-lg border-2 border-[#80cbc4] bg-[#1b4332]/95 text-[#d8f3dc] font-black text-sm px-5 py-2 shadow-xl">
+  <div id="completeBanner" class="hidden hud-card bg-[#1b4332]/95 border-[#80cbc4] text-[#d8f3dc] font-black text-sm px-5 py-2 shadow-xl">
     ✨ 全部答對！請沿著紅色箭頭前往劇情走廊，再進入下一間房間！
   </div>
 
   <div id="prompt" class="hidden">
-    <button id="btnInteract" class="px-5 py-2.5 rounded-lg bg-[#f6c959] text-[#1a1510] font-black border-2 border-[#1a1510] shadow-lg">🔍 調查 [Space]</button>
-    <button id="btnCorridor" class="hidden px-5 py-2.5 rounded-lg bg-[#e63946] text-white font-black border-2 border-[#1a1510] shadow-lg">➡️ 前往劇情走廊 [Space]</button>
+    <button id="btnInteract" type="button" class="px-5 py-2.5 rounded-lg bg-[#f6c959] text-[#1a1510] font-black border-2 border-[#1a1510] shadow-lg">🔍 調查 [Space]</button>
+    <button id="btnCorridor" type="button" class="hidden px-5 py-2.5 rounded-lg bg-[#e63946] text-white font-black border-2 border-[#1a1510] shadow-lg">➡️ 前往劇情走廊 [Space]</button>
   </div>
 
   <div id="quizModal" class="hidden fixed inset-0 bg-black/75 z-30 flex items-center justify-center p-4">
@@ -221,7 +68,7 @@ And if you cast fire into me, I will carry you in my blood as well.</div>
           <div id="qTag" class="text-xs font-black text-[#9e4747]">Q1</div>
           <h3 id="qItem" class="text-lg font-black">物件名稱</h3>
         </div>
-        <button id="btnCloseQuiz" class="px-3 py-1 bg-[#d9cbb5] rounded font-bold text-xs">✕ 關閉</button>
+        <button id="btnCloseQuiz" type="button" class="px-3 py-1 bg-[#d9cbb5] rounded font-bold text-xs">✕ 關閉</button>
       </div>
       <p id="qText" class="text-sm font-bold bg-[#f3e8d2] border border-[#bfa986] rounded p-3 mb-3 leading-relaxed"></p>
       <div id="qOpts" class="space-y-2"></div>
@@ -237,12 +84,13 @@ And if you cast fire into me, I will carry you in my blood as well.</div>
         房間裡的散落照片逐一拼齊了第一季的記憶。穿過這道走廊，光影正指向下一間房間的門扉——準備好迎接第二季的線索了嗎？
       </p>
       <div class="flex justify-end gap-2.5">
-        <button id="btnStayRoom" class="px-4 py-2 rounded bg-[#3a334e] text-white font-bold text-sm">留在房間</button>
+        <button id="btnStayRoom" type="button" class="px-4 py-2 rounded bg-[#3a334e] text-white font-bold text-sm">留在房間</button>
         <a id="btnNextRoom" href="./corridor_s1_s2.html" class="px-5 py-2 rounded bg-[#e63946] hover:bg-[#ff4d5a] text-white font-black text-sm">前往劇情走廊 →</a>
       </div>
     </div>
   </div>
 
+  <script src="./avatars_3d.js"></script>
   <script src="./avatars.js"></script>
   <script src="./season1.js"></script>
   <script src="./season1_ko.js"></script>
@@ -259,36 +107,73 @@ And if you cast fire into me, I will carry you in my blood as well.</div>
     const PHOTO_SCALE = 0.75;
     const CORRIDOR_EXIT = { x: 0.92, y: -1.18 };
 
-    const AVATAR_3D_MAP = {
-      '0': './img/avatar_wooyeon.png',
-      '1': './img/avatar_inseop.png',
-      '2': './img/avatar_philip.png',
-      '3': './img/avatar_peter.png',
-      wooyeon: './img/avatar_wooyeon.png',
-      inseop: './img/avatar_inseop.png',
-      philip: './img/avatar_philip.png',
-      peter: './img/avatar_peter.png'
-    };
-
     const params = new URLSearchParams(window.location.search);
-    const lang = params.get('lang') || (() => {
-      try { return localStorage.getItem('pixel_gallery_lang') || 'zh'; } catch (e) { return 'zh'; }
-    })();
-    const isKo = lang === 'ko';
-    const playerName = params.get('name') || (isKo ? '방문객' : '訪客');
-    const avatarIdParam = params.get('avatarId') ?? '0';
 
-    const backQuery = new URLSearchParams({ lang, name: playerName, avatarId: avatarIdParam }).toString();
-    const corridorQuery = new URLSearchParams({ lang, name: playerName, avatarId: avatarIdParam, from: 'season1' }).toString();
-    document.getElementById('btnLobby').href = `./index.html?lang=${encodeURIComponent(lang)}`;
-    document.getElementById('btn2d').href = `./LoveHistoryCausedbyWillful%20Negligence.html?${backQuery}`;
-    document.getElementById('btnNextRoom').href = `./corridor_s1_s2.html?${corridorQuery}`;
+    function normalizeLang(raw) {
+      return String(raw || '').toLowerCase().startsWith('ko') ? 'ko' : 'zh';
+    }
+
+    function readSavedLang() {
+      const qLang = params.get('lang');
+      if (qLang) return normalizeLang(qLang);
+      try {
+        const saved = localStorage.getItem('pixel_gallery_lang');
+        if (saved) return normalizeLang(saved);
+      } catch (e) {}
+      return 'zh';
+    }
+
+    let lang = readSavedLang();
+    try { localStorage.setItem('pixel_gallery_lang', lang); } catch (e) {}
+
+    function isKoLang() { return lang === 'ko'; }
+
+    function readPlayerNickname() {
+      const fromUrl = (params.get('name') || params.get('nickname') || params.get('playerName') || '').trim();
+      if (fromUrl) return fromUrl;
+      for (const k of ['pixel_gallery_3d_nickname', 'pixel_gallery_player_name', 'pixel_gallery_nickname']) {
+        try {
+          const val = (localStorage.getItem(k) || '').trim();
+          if (val) return val;
+        } catch (e) {}
+      }
+      return '';
+    }
+
+    const playerNickname = readPlayerNickname();
+    const avatarIdParam = params.get('avatarId') ?? (() => {
+      try { return localStorage.getItem('pixel_gallery_3d_avatar_id') || '0'; } catch (e) { return '0'; }
+    })();
+
+    const selectedAvatar = window.getAvatar3DByKey
+      ? window.getAvatar3DByKey(avatarIdParam)
+      : {
+          avatarId: '0',
+          id: 'wooyeon',
+          imageUrl: './img/avatar_wooyeon.png',
+          nameZh: '大明星李偶然',
+          nameKo: '이우연',
+          rig3d: { spriteSize: 1.52, baseYRatio: 0.34, shadowWidthRatio: 0.58, shadowHeightRatio: 0.22, walkHopAmp: 0.06, walkSpeed: 0.045 }
+        };
 
     let audioCtx = null;
     let soundMuted = false;
     const btnMute = document.getElementById('btnMute');
 
+    function updateLinksForLang() {
+      const corridorQuery = new URLSearchParams({
+        lang,
+        ...(playerNickname ? { name: playerNickname } : {}),
+        avatarId: selectedAvatar.avatarId,
+        from: 'season1'
+      }).toString();
+
+      document.getElementById('btnLobby').href = `./index.html?lang=${encodeURIComponent(lang)}`;
+      document.getElementById('btnNextRoom').href = `./corridor_s1_s2.html?${corridorQuery}`;
+    }
+
     function updateMuteButton() {
+      const isKo = isKoLang();
       btnMute.textContent = soundMuted
         ? (isKo ? '🔇 소리: 꺼짐' : '🔇 音效：關')
         : (isKo ? '🔊 소리: 켜짐' : '🔊 音效：開');
@@ -322,62 +207,40 @@ And if you cast fire into me, I will carry you in my blood as well.</div>
 
     const sfx = {
       click: () => playTone(620, 0.06, 'triangle', 0, 0.08),
-      correct: () => {
-        playTone(587.33, 0.11, 'sine', 0, 0.12);
-        playTone(880, 0.18, 'triangle', 0.09, 0.13);
-      },
-      wrong: () => {
-        playTone(230, 0.14, 'sawtooth', 0, 0.08);
-        playTone(175, 0.18, 'sine', 0.1, 0.09);
-      },
-      complete: () => {
-        playTone(523.25, 0.14, 'triangle', 0, 0.12);
-        playTone(659.25, 0.14, 'triangle', 0.12, 0.12);
-        playTone(783.99, 0.28, 'sine', 0.24, 0.14);
-      }
+      correct: () => { playTone(587.33, 0.11, 'sine', 0, 0.12); playTone(880, 0.18, 'triangle', 0.09, 0.13); },
+      wrong: () => { playTone(230, 0.14, 'sawtooth', 0, 0.08); playTone(175, 0.18, 'sine', 0.1, 0.09); },
+      complete: () => { playTone(523.25, 0.14, 'triangle', 0, 0.12); playTone(659.25, 0.14, 'triangle', 0.12, 0.12); playTone(783.99, 0.28, 'sine', 0.24, 0.14); }
     };
 
     btnMute.onclick = () => {
       soundMuted = !soundMuted;
       updateMuteButton();
-      if (!soundMuted) {
-        ensureAudioContext();
-        sfx.click();
-      }
+      if (!soundMuted) { ensureAudioContext(); sfx.click(); }
     };
 
-    window.addEventListener('pointerdown', () => { ensureAudioContext(); }, { passive: true });
-    window.addEventListener('keydown', () => { ensureAudioContext(); }, { passive: true });
+    window.addEventListener('pointerdown', () => ensureAudioContext(), { passive: true });
+    window.addEventListener('keydown', () => ensureAudioContext(), { passive: true });
 
-    if (isKo) {
-      document.documentElement.lang = 'ko';
-      document.getElementById('hudTitle').textContent = '인섭의 옥탑방(인섭의 노트)';
-      document.getElementById('uiProgLabel').textContent = '해결한 퀴즈';
-      document.getElementById('btnResetView').textContent = '시점 초기화';
-      document.getElementById('completeBanner').textContent = '✨ 모두 정답! 빨간 화살표를 따라 스토리 복도로 이동해 다음 방으로 가세요!';
-      document.getElementById('btnCorridor').textContent = '➡️ 스토리 복도로 이동 [Space]';
-      document.getElementById('corridorTitle').textContent = '스토리 복도: 이어지는 기억';
-      document.getElementById('corridorText').textContent = '시즌 1의 흩어진 사진들이 모두 제자리를 찾았습니다. 복도를 지나 다음 방으로 넘어가세요.';
-      document.getElementById('btnStayRoom').textContent = '방에 머무르기';
-      document.getElementById('btnNextRoom').textContent = '스토리 복도로 이동 →';
-    } else {
-      document.getElementById('hudTitle').textContent = `인섭의 옥탑방(인섭의 노트) · ${playerName}`;
+    function getSeasonQuestions(currentLang) {
+      const rawSeason = currentLang === 'ko'
+        ? (window.SEASON_1_DATA_KO || window.SEASON_1_DATA)
+        : (window.SEASON_1_DATA || window.SEASON_1_DATA_KO);
+      const pool = Array.isArray(rawSeason?.questions) ? [...rawSeason.questions] : [];
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      return pool.slice(0, 10);
     }
-    updateMuteButton();
 
-    const rawSeason = isKo ? window.SEASON_1_DATA_KO : window.SEASON_1_DATA;
-    const pool = Array.isArray(rawSeason?.questions) ? [...rawSeason.questions] : [];
-    for (let i = pool.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [pool[i], pool[j]] = [pool[j], pool[i]];
-    }
-    const questions = pool.slice(0, 10);
-    const totalQuestions = questions.length || 10;
+    let questions = getSeasonQuestions(lang);
+    let totalQuestions = questions.length || 10;
     const solved = new Set();
     let completedAnnounced = false;
     let corridorUnlocked = false;
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setClearColor(0x000000, 0);
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -391,7 +254,7 @@ And if you cast fire into me, I will carry you in my blood as well.</div>
     const loader = new THREE.TextureLoader();
     const roomPlane = new THREE.Mesh(
       new THREE.PlaneGeometry(12, 8),
-      new THREE.MeshBasicMaterial({ color: 0xf7f5f0, transparent: true, alphaTest: 0.05 })
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, alphaTest: 0.05 })
     );
 
     function removeOuterWhiteBorder(img) {
@@ -400,13 +263,16 @@ And if you cast fire into me, I will carry you in my blood as well.</div>
       c.height = img.naturalHeight || img.height;
       const rctx = c.getContext('2d');
       rctx.drawImage(img, 0, 0);
+
       const imgData = rctx.getImageData(0, 0, c.width, c.height);
       const d = imgData.data;
-      const w = c.width, h = c.height;
+      const w = c.width;
+      const h = c.height;
 
       const visited = new Uint8Array(w * h);
       const queue = new Int32Array(w * h);
-      let head = 0, tail = 0;
+      let head = 0;
+      let tail = 0;
 
       const isNearWhite = (idx) => {
         const r = d[idx], g = d[idx + 1], b = d[idx + 2];
@@ -414,6 +280,7 @@ And if you cast fire into me, I will carry you in my blood as well.</div>
         const maxDiff = Math.max(r, g, b) - minCh;
         return minCh >= 218 && maxDiff <= 26;
       };
+
       const pushSeed = (x, y) => {
         if (x < 0 || x >= w || y < 0 || y >= h) return;
         const p = y * w + x;
@@ -444,8 +311,8 @@ And if you cast fire into me, I will carry you in my blood as well.</div>
       for (let p = 0; p < w * h; p++) {
         if (visited[p]) d[p * 4 + 3] = 0;
       }
-      rctx.putImageData(imgData, 0, 0);
 
+      rctx.putImageData(imgData, 0, 0);
       const tex = new THREE.CanvasTexture(c);
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.magFilter = THREE.LinearFilter;
@@ -461,34 +328,20 @@ And if you cast fire into me, I will carry you in my blood as well.</div>
       roomPlane.material.needsUpdate = true;
     });
     roomGroup.add(roomPlane);
-
-    const backPlate = new THREE.Mesh(
-      new THREE.PlaneGeometry(12, 8),
-      new THREE.MeshBasicMaterial({ color: 0x242030, side: THREE.BackSide })
-    );
-    roomGroup.add(backPlate);
     scene.add(roomGroup);
 
     const FLOOR_POLYGON = [
-      { x: -1.85, y: -2.45 },
-      { x: -0.75, y: -1.85 },
-      { x:  0.10, y: -1.10 },
-      { x:  1.95, y: -0.15 },
-      { x:  3.55, y: -1.15 },
-      { x:  2.75, y: -2.10 },
-      { x:  1.35, y: -2.75 },
-      { x:  0.65, y: -2.45 },
-      { x:  0.15, y: -2.85 },
+      { x: -1.85, y: -2.45 }, { x: -0.75, y: -1.85 }, { x: 0.10, y: -1.10 },
+      { x: 1.95, y: -0.15 },  { x: 3.55, y: -1.15 },  { x: 2.75, y: -2.10 },
+      { x: 1.35, y: -2.75 },  { x: 0.65, y: -2.45 },  { x: 0.15, y: -2.85 },
       { x: -0.95, y: -3.25 }
     ];
 
     function pointInPolygon(x, y, poly) {
       let inside = false;
       for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-        const xi = poly[i].x, yi = poly[i].y;
-        const xj = poly[j].x, yj = poly[j].y;
-        const intersect = ((yi > y) !== (yj > y)) &&
-          (x < ((xj - xi) * (y - yi)) / ((yj - yi) || 1e-6) + xi);
+        const xi = poly[i].x, yi = poly[i].y, xj = poly[j].x, yj = poly[j].y;
+        const intersect = ((yi > y) !== (yj > y)) && (x < ((xj - xi) * (y - yi)) / ((yj - yi) || 1e-6) + xi);
         if (intersect) inside = !inside;
       }
       return inside;
@@ -503,11 +356,9 @@ And if you cast fire into me, I will carry you in my blood as well.</div>
 
     function clampToFloorPolygon(pos) {
       if (pointInPolygon(pos.x, pos.y, FLOOR_POLYGON)) return;
-      let best = FLOOR_POLYGON[0];
-      let bestDist = Infinity;
+      let best = FLOOR_POLYGON[0], bestDist = Infinity;
       for (let i = 0; i < FLOOR_POLYGON.length; i++) {
-        const a = FLOOR_POLYGON[i];
-        const b = FLOOR_POLYGON[(i + 1) % FLOOR_POLYGON.length];
+        const a = FLOOR_POLYGON[i], b = FLOOR_POLYGON[(i + 1) % FLOOR_POLYGON.length];
         const cp = closestPointOnSegment(pos.x, pos.y, a.x, a.y, b.x, b.y);
         const d = Math.hypot(pos.x - cp.x, pos.y - cp.y);
         if (d < bestDist) { bestDist = d; best = cp; }
@@ -531,30 +382,16 @@ And if you cast fire into me, I will carry you in my blood as well.</div>
 
     function makePhotoCardTexture(index, spot, titleText) {
       const c = document.createElement('canvas');
-      c.width = 160;
-      c.height = 120;
+      c.width = 160; c.height = 120;
       const pctx = c.getContext('2d');
-      pctx.fillStyle = 'rgba(0,0,0,0.24)';
-      pctx.fillRect(10, 12, 144, 102);
-      pctx.fillStyle = '#fffdf8';
-      pctx.fillRect(4, 4, 144, 102);
-      pctx.strokeStyle = '#6c584c';
-      pctx.lineWidth = 3;
-      pctx.strokeRect(4, 4, 144, 102);
-      pctx.fillStyle = spot.tint;
-      pctx.fillRect(12, 12, 128, 68);
-      pctx.fillStyle = spot.accent;
-      pctx.fillRect(22, 24, 36, 36);
-      pctx.fillStyle = '#f6c959';
-      pctx.beginPath();
-      pctx.arc(108, 40, 16, 0, Math.PI * 2);
-      pctx.fill();
-      pctx.fillStyle = '#2c241d';
-      pctx.fillRect(12, 66, 128, 14);
-      pctx.fillStyle = '#2c241d';
-      pctx.font = '900 18px sans-serif';
-      pctx.textAlign = 'center';
-      pctx.textBaseline = 'middle';
+      pctx.fillStyle = 'rgba(0,0,0,0.24)'; pctx.fillRect(10, 12, 144, 102);
+      pctx.fillStyle = '#fffdf8'; pctx.fillRect(4, 4, 144, 102);
+      pctx.strokeStyle = '#6c584c'; pctx.lineWidth = 3; pctx.strokeRect(4, 4, 144, 102);
+      pctx.fillStyle = spot.tint; pctx.fillRect(12, 12, 128, 68);
+      pctx.fillStyle = spot.accent; pctx.fillRect(22, 24, 36, 36);
+      pctx.fillStyle = '#f6c959'; pctx.beginPath(); pctx.arc(108, 40, 16, 0, Math.PI * 2); pctx.fill();
+      pctx.fillStyle = '#2c241d'; pctx.fillRect(12, 66, 128, 14);
+      pctx.fillStyle = '#2c241d'; pctx.font = '900 16px sans-serif'; pctx.textAlign = 'center'; pctx.textBaseline = 'middle';
       pctx.fillText(`Q${index + 1} · ${titleText.slice(0, 5)}`, 76, 93);
       const tex = new THREE.CanvasTexture(c);
       tex.colorSpace = THREE.SRGBColorSpace;
@@ -569,17 +406,24 @@ And if you cast fire into me, I will carry you in my blood as well.</div>
     const photoCards = [];
     const fadingCards = [];
 
+    function refreshPhotoCardLabels() {
+      photoCards.forEach((mesh, qIdx) => {
+        const spot = PHOTO_SPOTS[qIdx];
+        const qData = questions[qIdx];
+        const label = qData?.itemName || (isKoLang() ? `기억 ${qIdx + 1}` : `線索 ${qIdx + 1}`);
+        mesh.userData.label = label;
+        if (mesh.material.map) mesh.material.map.dispose();
+        mesh.material.map = makePhotoCardTexture(qIdx, spot, label);
+        mesh.material.needsUpdate = true;
+      });
+    }
+
     PHOTO_SPOTS.forEach((spot, qIdx) => {
       const clampedSpot = { x: spot.x, y: spot.y };
       clampToFloorPolygon(clampedSpot);
       const qData = questions[qIdx];
-      const label = qData?.itemName || (isKo ? `기억 ${qIdx + 1}` : `線索 ${qIdx + 1}`);
-      const mat = new THREE.MeshBasicMaterial({
-        map: makePhotoCardTexture(qIdx, spot, label),
-        transparent: true,
-        opacity: 1,
-        depthWrite: false
-      });
+      const label = qData?.itemName || (isKoLang() ? `기억 ${qIdx + 1}` : `線索 ${qIdx + 1}`);
+      const mat = new THREE.MeshBasicMaterial({ map: makePhotoCardTexture(qIdx, spot, label), transparent: true, opacity: 1, depthWrite: false });
       topZCounter += 0.015;
       const mesh = new THREE.Mesh(new THREE.PlaneGeometry(baseCardW, baseCardH), mat);
       mesh.position.set(clampedSpot.x, clampedSpot.y, topZCounter);
@@ -598,23 +442,11 @@ And if you cast fire into me, I will carry you in my blood as well.</div>
 
     const corridorArrowGroup = new THREE.Group();
     const arrowShape = new THREE.Shape();
-    arrowShape.moveTo(-0.34, -0.14);
-    arrowShape.lineTo(0.08, -0.14);
-    arrowShape.lineTo(0.08, -0.32);
-    arrowShape.lineTo(0.46, 0.0);
-    arrowShape.lineTo(0.08, 0.32);
-    arrowShape.lineTo(0.08, 0.14);
-    arrowShape.lineTo(-0.34, 0.14);
-    arrowShape.closePath();
-
-    const arrowMesh = new THREE.Mesh(
-      new THREE.ShapeGeometry(arrowShape),
-      new THREE.MeshBasicMaterial({ color: 0xe63946, transparent: true, opacity: 0.95, depthWrite: false })
-    );
-    const arrowOutline = new THREE.Mesh(
-      new THREE.ShapeGeometry(arrowShape),
-      new THREE.MeshBasicMaterial({ color: 0xfff3b0, transparent: true, opacity: 0.45, depthWrite: false })
-    );
+    arrowShape.moveTo(-0.34, -0.14); arrowShape.lineTo(0.08, -0.14); arrowShape.lineTo(0.08, -0.32);
+    arrowShape.lineTo(0.46, 0.0); arrowShape.lineTo(0.08, 0.32); arrowShape.lineTo(0.08, 0.14);
+    arrowShape.lineTo(-0.34, 0.14); arrowShape.closePath();
+    const arrowMesh = new THREE.Mesh(new THREE.ShapeGeometry(arrowShape), new THREE.MeshBasicMaterial({ color: 0xe63946, transparent: true, opacity: 0.95, depthWrite: false }));
+    const arrowOutline = new THREE.Mesh(new THREE.ShapeGeometry(arrowShape), new THREE.MeshBasicMaterial({ color: 0xfff3b0, transparent: true, opacity: 0.45, depthWrite: false }));
     arrowOutline.scale.setScalar(1.18);
     arrowOutline.position.z = -0.01;
     corridorArrowGroup.add(arrowOutline, arrowMesh);
@@ -624,81 +456,107 @@ And if you cast fire into me, I will carry you in my blood as well.</div>
     corridorArrowGroup.visible = false;
     roomGroup.add(corridorArrowGroup);
 
-    function createAvatar3DGroup(avatarKey, size = 1.52) {
+    function createAvatar3DGroup(avatarMeta) {
+      const rig = avatarMeta.rig3d || {};
+      const size = rig.spriteSize ?? 1.52;
       const group = new THREE.Group();
-      const url = AVATAR_3D_MAP[String(avatarKey)] || AVATAR_3D_MAP['1'];
-      const tex = loader.load(url);
+      const tex = loader.load(avatarMeta.imageUrl);
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.minFilter = THREE.LinearFilter;
       tex.magFilter = THREE.LinearFilter;
-
-      const avatarMesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(size, size),
-        new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.08, depthWrite: false })
-      );
-      const baseY = size * 0.34;
+      const avatarMesh = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.08, depthWrite: false }));
+      const baseY = size * (rig.baseYRatio ?? 0.34);
       avatarMesh.position.set(0, baseY, 0.04);
       avatarMesh.userData.baseY = baseY;
       avatarMesh.name = 'avatarMesh';
       group.add(avatarMesh);
 
       const shadowCanvas = document.createElement('canvas');
-      shadowCanvas.width = 64;
-      shadowCanvas.height = 64;
+      shadowCanvas.width = 64; shadowCanvas.height = 64;
       const sctx = shadowCanvas.getContext('2d');
       const grad = sctx.createRadialGradient(32, 32, 4, 32, 32, 28);
-      grad.addColorStop(0, 'rgba(24, 18, 14, 0.42)');
-      grad.addColorStop(1, 'rgba(24, 18, 14, 0)');
-      sctx.fillStyle = grad;
-      sctx.fillRect(0, 0, 64, 64);
+      grad.addColorStop(0, 'rgba(24, 18, 14, 0.42)'); grad.addColorStop(1, 'rgba(24, 18, 14, 0)');
+      sctx.fillStyle = grad; sctx.fillRect(0, 0, 64, 64);
       const shadowTex = new THREE.CanvasTexture(shadowCanvas);
       shadowTex.colorSpace = THREE.SRGBColorSpace;
-
-      const shadowMesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(size * 0.58, size * 0.22),
-        new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false })
-      );
+      const shadowMesh = new THREE.Mesh(new THREE.PlaneGeometry(size * (rig.shadowWidthRatio ?? 0.58), size * (rig.shadowHeightRatio ?? 0.22)), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }));
       shadowMesh.position.set(0, -size * 0.14, 0.01);
+      shadowMesh.name = 'shadowMesh';
       group.add(shadowMesh);
       return group;
     }
 
-    const player = createAvatar3DGroup(avatarIdParam, 1.52);
+    const player = createAvatar3DGroup(selectedAvatar);
     const playerAvatarMesh = player.getObjectByName('avatarMesh');
     const playerBaseY = playerAvatarMesh?.userData?.baseY ?? 0.52;
+    const walkHopAmp = selectedAvatar.rig3d?.walkHopAmp ?? 0.06;
+    const moveSpeed = selectedAvatar.rig3d?.walkSpeed ?? 0.045;
     player.position.set(0.35, -2.05, 0.35);
     player.renderOrder = 999;
     roomGroup.add(player);
 
-    const targetMarker = new THREE.Mesh(
-      new THREE.RingGeometry(0.09, 0.15, 16),
-      new THREE.MeshBasicMaterial({ color: 0xf6c959, transparent: true, opacity: 0.85, depthWrite: false })
-    );
+    function applyLocale() {
+      const isKo = isKoLang();
+      const charLabel = isKo ? selectedAvatar.nameKo : selectedAvatar.nameZh;
+      const displayName = playerNickname || charLabel;
+
+      document.documentElement.lang = isKo ? 'ko' : 'zh-Hant';
+      document.title = isKo ? `인섭의 옥탑방(${displayName})` : `仁涉的屋塔房(${displayName})`;
+
+      document.getElementById('btnLobby').textContent = isKo ? '🏠 로비' : '🏠 大廳';
+      document.getElementById('uiTitle').textContent = isKo
+        ? `인섭의 옥탑방(${displayName})`
+        : `仁涉的屋塔房(${displayName})`;
+      document.getElementById('uiHint').textContent = isKo
+        ? '바닥 클릭 이동 | 겹친 사진은 맨 위만 열림 | WASD 미세조정 | 드래그 시점'
+        : '點擊地板走動｜點照片只開最上層｜WASD 微調｜拖曳轉視角';
+      document.getElementById('uiProgLabel').textContent = isKo ? '해결한 퀴즈' : '已解題數';
+      document.getElementById('btnResetView').textContent = isKo ? '시점 초기화' : '重置視角';
+      document.getElementById('completeBanner').textContent = isKo
+        ? '✨ 모두 정답! 빨간 화살표를 따라 스토리 복도로 이동해 다음 방으로 가세요!'
+        : '✨ 全部答對！請沿著紅色箭頭前往劇情走廊，再進入下一間房間！';
+      document.getElementById('btnCorridor').textContent = isKo ? '➡️ 스토리 복도로 이동 [Space]' : '➡️ 前往劇情走廊 [Space]';
+      document.getElementById('corridorTitle').textContent = isKo ? '스토리 복도: 이어지는 기억' : '劇情走廊：未完的餘韻';
+      document.getElementById('corridorText').textContent = isKo
+        ? '시즌 1의 흩어진 사진들이 모두 제자리를 찾았습니다. 복도를 지나 다음 방으로 넘어가세요.'
+        : '房間裡的散落照片逐一拼齊了第一季的記憶。穿過這道走廊，光影正指向下一間房間的門扉——準備好迎接第二季的線索了嗎？';
+      document.getElementById('btnStayRoom').textContent = isKo ? '방에 머무르기' : '留在房間';
+      document.getElementById('btnNextRoom').textContent = isKo ? '스토리 복도로 이동 →' : '前往劇情走廊 →';
+      document.getElementById('btnCloseQuiz').textContent = isKo ? '✕ 닫기' : '✕ 關閉';
+
+      updateMuteButton();
+      updateLinksForLang();
+      document.getElementById('uiProg').textContent = `${solved.size} / ${totalQuestions}`;
+      refreshPhotoCardLabels();
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'pixel_gallery_lang' && e.newValue) {
+        const nextLang = normalizeLang(e.newValue);
+        if (nextLang !== lang) {
+          lang = nextLang;
+          questions = getSeasonQuestions(lang);
+          totalQuestions = questions.length || 10;
+          applyLocale();
+        }
+      }
+    });
+
+    const targetMarker = new THREE.Mesh(new THREE.RingGeometry(0.09, 0.15, 16), new THREE.MeshBasicMaterial({ color: 0xf6c959, transparent: true, opacity: 0.85, depthWrite: false }));
     targetMarker.visible = false;
     targetMarker.renderOrder = 990;
     roomGroup.add(targetMarker);
 
     const keys = {};
-    let nearestHotspot = null;
-    let nearCorridor = false;
-    let camYaw = 0;
-    let isDragging = false, lastX = 0, clickDown = { x: 0, y: 0 };
-    let moveTarget = null;
-    let pendingQuizIdx = null;
-    let pendingCorridor = false;
-    let walkPhase = 0;
-    let arrowPulse = 0;
+    let nearestHotspot = null, nearCorridor = false, camYaw = 0, isDragging = false, lastX = 0, clickDown = { x: 0, y: 0 };
+    let moveTarget = null, pendingQuizIdx = null, pendingCorridor = false, walkPhase = 0, arrowPulse = 0;
 
     function anyModalOpen() {
-      return !document.getElementById('quizModal').classList.contains('hidden')
-        || !document.getElementById('corridorModal').classList.contains('hidden');
+      return !document.getElementById('quizModal').classList.contains('hidden') || !document.getElementById('corridorModal').classList.contains('hidden');
     }
 
     function openCorridorModal() {
-      sfx.click();
-      moveTarget = null;
-      pendingCorridor = false;
-      targetMarker.visible = false;
+      sfx.click(); moveTarget = null; pendingCorridor = false; targetMarker.visible = false;
       document.getElementById('corridorModal').classList.remove('hidden');
     }
 
@@ -711,11 +569,8 @@ And if you cast fire into me, I will carry you in my blood as well.</div>
         sfx.click();
         const dest = { x: CORRIDOR_EXIT.x, y: CORRIDOR_EXIT.y };
         clampToFloorPolygon(dest);
-        moveTarget = dest;
-        pendingQuizIdx = null;
-        pendingCorridor = true;
-        targetMarker.position.set(dest.x, dest.y, 0.45);
-        targetMarker.visible = true;
+        moveTarget = dest; pendingQuizIdx = null; pendingCorridor = true;
+        targetMarker.position.set(dest.x, dest.y, 0.45); targetMarker.visible = true;
       }
     };
 
@@ -735,43 +590,31 @@ And if you cast fire into me, I will carry you in my blood as well.</div>
 
     renderer.domElement.addEventListener('pointerdown', e => {
       if (e.button !== 0 || anyModalOpen()) return;
-      isDragging = true;
-      lastX = e.clientX;
-      clickDown = { x: e.clientX, y: e.clientY };
+      isDragging = true; lastX = e.clientX; clickDown = { x: e.clientX, y: e.clientY };
     });
 
     window.addEventListener('pointermove', e => {
       if (!isDragging || anyModalOpen()) return;
-      const dx = e.clientX - lastX;
-      lastX = e.clientX;
+      const dx = e.clientX - lastX; lastX = e.clientX;
       if (Math.hypot(e.clientX - clickDown.x, e.clientY - clickDown.y) > 6) {
         camYaw = Math.max(-MAX_CAM_YAW, Math.min(MAX_CAM_YAW, camYaw - dx * 0.0035));
       }
     });
 
     window.addEventListener('pointerup', e => {
-      const wasDragging = isDragging;
-      isDragging = false;
-      if (!wasDragging || anyModalOpen()) return;
-      if (Math.hypot(e.clientX - clickDown.x, e.clientY - clickDown.y) > 6) return;
-
+      const wasDragging = isDragging; isDragging = false;
+      if (!wasDragging || anyModalOpen() || Math.hypot(e.clientX - clickDown.x, e.clientY - clickDown.y) > 6) return;
       pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
       pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
 
-      if (corridorUnlocked) {
-        const arrowHits = raycaster.intersectObjects([arrowMesh, arrowOutline], false);
-        if (arrowHits.length > 0) {
-          sfx.click();
-          const dest = { x: CORRIDOR_EXIT.x, y: CORRIDOR_EXIT.y };
-          clampToFloorPolygon(dest);
-          moveTarget = dest;
-          pendingQuizIdx = null;
-          pendingCorridor = true;
-          targetMarker.position.set(dest.x, dest.y, 0.45);
-          targetMarker.visible = true;
-          return;
-        }
+      if (corridorUnlocked && raycaster.intersectObjects([arrowMesh, arrowOutline], false).length > 0) {
+        sfx.click();
+        const dest = { x: CORRIDOR_EXIT.x, y: CORRIDOR_EXIT.y };
+        clampToFloorPolygon(dest);
+        moveTarget = dest; pendingQuizIdx = null; pendingCorridor = true;
+        targetMarker.position.set(dest.x, dest.y, 0.45); targetMarker.visible = true;
+        return;
       }
 
       const cardHits = raycaster.intersectObjects(photoCards, false)
@@ -784,11 +627,8 @@ And if you cast fire into me, I will carry you in my blood as well.</div>
         bringCardToTop(topCard);
         const dest = { x: topCard.position.x, y: topCard.position.y };
         clampToFloorPolygon(dest);
-        moveTarget = dest;
-        pendingQuizIdx = topCard.userData.qIdx;
-        pendingCorridor = false;
-        targetMarker.position.set(dest.x, dest.y, topCard.position.z + 0.01);
-        targetMarker.visible = true;
+        moveTarget = dest; pendingQuizIdx = topCard.userData.qIdx; pendingCorridor = false;
+        targetMarker.position.set(dest.x, dest.y, topCard.position.z + 0.01); targetMarker.visible = true;
         return;
       }
 
@@ -796,55 +636,45 @@ And if you cast fire into me, I will carry you in my blood as well.</div>
         sfx.click();
         const dest = { x: hitPoint.x, y: hitPoint.y };
         clampToFloorPolygon(dest);
-        moveTarget = dest;
-        pendingQuizIdx = null;
-        pendingCorridor = false;
-        targetMarker.position.set(dest.x, dest.y, 0.25);
-        targetMarker.visible = true;
+        moveTarget = dest; pendingQuizIdx = null; pendingCorridor = false;
+        targetMarker.position.set(dest.x, dest.y, 0.25); targetMarker.visible = true;
       }
     });
 
     function checkAllSolved() {
       if (solved.size >= totalQuestions) {
-        corridorUnlocked = true;
-        corridorArrowGroup.visible = true;
+        corridorUnlocked = true; corridorArrowGroup.visible = true;
         document.getElementById('completeBanner').classList.remove('hidden');
         if (!completedAnnounced) { completedAnnounced = true; sfx.complete(); }
       }
     }
 
     function openQuiz(qIdx) {
-      const q = questions[qIdx] || {
-        itemName: isKo ? `기억 ${qIdx + 1}` : `線索 ${qIdx + 1}`,
-        question: isKo ? '퀴즈 데이터를 찾을 수 없습니다.' : '尚未載入此題目資料。',
-        options: ['A', 'B', 'C', 'D'], answer: 0, explanation: ''
-      };
+      const isKo = isKoLang();
+      const q = questions[qIdx] || { itemName: isKo ? `기억 ${qIdx + 1}` : `線索 ${qIdx + 1}`, question: '', options: ['A', 'B', 'C', 'D'], answer: 0, explanation: '' };
       document.getElementById('qTag').textContent = `Q${qIdx + 1}` + (solved.has(qIdx) ? ' ✔' : '');
       document.getElementById('qItem').textContent = q.itemName;
       document.getElementById('qText').textContent = q.question;
-      const opts = document.getElementById('qOpts');
-      opts.innerHTML = '';
-      const fb = document.getElementById('qFeedback');
-      fb.classList.add('hidden');
-
+      const opts = document.getElementById('qOpts'); opts.innerHTML = '';
+      const fb = document.getElementById('qFeedback'); fb.classList.add('hidden');
       q.options.forEach((txt, idx) => {
         const b = document.createElement('button');
+        b.type = 'button';
         b.className = 'w-full text-left p-2.5 rounded border-2 border-[#9e8c6c] bg-white hover:bg-[#fff3d6] font-bold text-sm';
         b.textContent = `${['A', 'B', 'C', 'D'][idx]}. ${txt}`;
         b.onclick = () => {
           if (idx === q.answer) {
-            sfx.correct();
-            solved.add(qIdx);
+            sfx.correct(); solved.add(qIdx);
             document.getElementById('uiProg').textContent = `${solved.size} / ${totalQuestions}`;
             const card = photoCards[qIdx];
             if (card && !fadingCards.some(f => f.mesh === card)) fadingCards.push({ mesh: card });
             fb.className = 'mt-3 p-3 rounded border-2 bg-[#d8f3dc] border-[#2d6a4f] text-[#1b4332] text-sm font-bold';
-            fb.textContent = (isKo ? '정답입니다! ' : '答對了！') + (q.explanation || '');
+            fb.textContent = (isKoLang() ? '정답입니다! ' : '答對了！') + (q.explanation || '');
             checkAllSolved();
           } else {
             sfx.wrong();
             fb.className = 'mt-3 p-3 rounded border-2 bg-[#ffe5ec] border-[#c9184a] text-[#800f2f] text-sm font-bold';
-            fb.textContent = isKo ? '오답입니다. 다시 시도해 보세요.' : '再試試看～';
+            fb.textContent = isKoLang() ? '오답입니다. 다시 시도해 보세요.' : '再試試看～';
           }
           fb.classList.remove('hidden');
         };
@@ -856,68 +686,51 @@ And if you cast fire into me, I will carry you in my blood as well.</div>
     document.getElementById('btnCloseQuiz').onclick = () => { sfx.click(); document.getElementById('quizModal').classList.add('hidden'); };
     document.getElementById('btnInteract').onclick = () => { if (nearestHotspot) { sfx.click(); openQuiz(nearestHotspot.userData.qIdx); } };
 
+    applyLocale();
+
     function animate() {
       requestAnimationFrame(animate);
-
       for (let i = fadingCards.length - 1; i >= 0; i--) {
         const item = fadingCards[i];
         item.mesh.material.opacity = Math.max(0, item.mesh.material.opacity - 0.06);
         item.mesh.scale.setScalar(0.85 + item.mesh.material.opacity * 0.15);
-        if (item.mesh.material.opacity <= 0.01) {
-          item.mesh.visible = false;
-          fadingCards.splice(i, 1);
-        }
+        if (item.mesh.material.opacity <= 0.01) { item.mesh.visible = false; fadingCards.splice(i, 1); }
       }
-
       if (corridorArrowGroup.visible) {
         arrowPulse += 0.08;
         corridorArrowGroup.scale.setScalar(1 + Math.sin(arrowPulse) * 0.12);
         corridorArrowGroup.position.z = topZCounter + 0.12 + Math.sin(arrowPulse) * 0.04;
       }
-
       if (!anyModalOpen()) {
         let kx = 0, ky = 0;
         if (keys['d'] || keys['arrowright']) kx += 1;
         if (keys['a'] || keys['arrowleft'])  kx -= 1;
         if (keys['w'] || keys['arrowup'])    ky += 1;
         if (keys['s'] || keys['arrowdown'])  ky -= 1;
-
         let moving = false, moveDirX = 0;
-        const speed = 0.045;
-
         if (kx || ky) {
           moveTarget = null; pendingQuizIdx = null; pendingCorridor = false; targetMarker.visible = false;
-          const len = Math.hypot(kx, ky);
-          moveDirX = kx / len;
-          player.position.x += moveDirX * speed;
-          player.position.y += (ky / len) * speed;
-          clampToFloorPolygon(player.position);
-          moving = true;
+          const len = Math.hypot(kx, ky); moveDirX = kx / len;
+          player.position.x += moveDirX * moveSpeed; player.position.y += (ky / len) * moveSpeed;
+          clampToFloorPolygon(player.position); moving = true;
         } else if (moveTarget) {
-          const dx = moveTarget.x - player.position.x;
-          const dy = moveTarget.y - player.position.y;
-          const dist = Math.hypot(dx, dy);
+          const dx = moveTarget.x - player.position.x, dy = moveTarget.y - player.position.y, dist = Math.hypot(dx, dy);
           if (dist > 0.08) {
-            const step = Math.min(speed, dist);
-            moveDirX = dx / dist;
-            player.position.x += (dx / dist) * step;
-            player.position.y += (dy / dist) * step;
-            clampToFloorPolygon(player.position);
-            moving = true;
+            const step = Math.min(moveSpeed, dist); moveDirX = dx / dist;
+            player.position.x += (dx / dist) * step; player.position.y += (dy / dist) * step;
+            clampToFloorPolygon(player.position); moving = true;
           } else {
-            player.position.x = moveTarget.x; player.position.y = moveTarget.y;
-            moveTarget = null; targetMarker.visible = false;
-            if (pendingQuizIdx !== null && !solved.has(pendingQuizIdx)) {
-              const qIdx = pendingQuizIdx; pendingQuizIdx = null; openQuiz(qIdx);
-            } else if (pendingCorridor && corridorUnlocked) openCorridorModal();
+            player.position.x = moveTarget.x; player.position.y = moveTarget.y; moveTarget = null; targetMarker.visible = false;
+            if (pendingQuizIdx !== null && !solved.has(pendingQuizIdx)) { const qIdx = pendingQuizIdx; pendingQuizIdx = null; openQuiz(qIdx); }
+            else if (pendingCorridor && corridorUnlocked) openCorridorModal();
           }
         }
-
         if (moving) {
           walkPhase += 0.2;
+          const hop = Math.abs(Math.sin(walkPhase)) * walkHopAmp;
           player.position.z = topZCounter + 0.05;
           if (playerAvatarMesh) {
-            playerAvatarMesh.position.y = playerBaseY + Math.abs(Math.sin(walkPhase)) * 0.06;
+            playerAvatarMesh.position.y = playerBaseY + hop;
             if (moveDirX < -0.05) playerAvatarMesh.scale.x = -Math.abs(playerAvatarMesh.scale.x);
             if (moveDirX >  0.05) playerAvatarMesh.scale.x =  Math.abs(playerAvatarMesh.scale.x);
           }
@@ -926,38 +739,29 @@ And if you cast fire into me, I will carry you in my blood as well.</div>
             camYaw += (targetYaw - camYaw) * 0.04;
           }
         } else {
-          walkPhase = 0;
-          player.position.z = topZCounter + 0.05;
+          walkPhase = 0; player.position.z = topZCounter + 0.05;
           if (playerAvatarMesh) playerAvatarMesh.position.y = playerBaseY;
         }
       }
-
       const dist = 10.6;
       camera.position.lerp(new THREE.Vector3(Math.sin(camYaw) * dist, 0.3, Math.cos(camYaw) * dist), 0.1);
       camera.lookAt(player.position.x * 0.18, player.position.y * 0.18, 0);
 
       nearestHotspot = null;
       let minD = 0.9;
-      photoCards
-        .filter(card => card.visible && !solved.has(card.userData.qIdx))
-        .sort((a, b) => b.position.z - a.position.z)
-        .forEach(card => {
-          if (nearestHotspot) return;
-          const d = Math.hypot(card.position.x - player.position.x, card.position.y - player.position.y);
-          if (d < minD) nearestHotspot = card;
-        });
-
-      nearCorridor = corridorUnlocked
-        && Math.hypot(CORRIDOR_EXIT.x - player.position.x, CORRIDOR_EXIT.y - player.position.y) < 0.95;
+      photoCards.filter(card => card.visible && !solved.has(card.userData.qIdx)).sort((a, b) => b.position.z - a.position.z).forEach(card => {
+        if (nearestHotspot) return;
+        if (Math.hypot(card.position.x - player.position.x, card.position.y - player.position.y) < minD) nearestHotspot = card;
+      });
+      nearCorridor = corridorUnlocked && Math.hypot(CORRIDOR_EXIT.x - player.position.x, CORRIDOR_EXIT.y - player.position.y) < 0.95;
 
       const prompt = document.getElementById('prompt');
-      document.getElementById('btnInteract').classList.toggle('hidden', !nearestHotspot);
-      if (nearestHotspot) {
-        document.getElementById('btnInteract').textContent = `🔍 ${nearestHotspot.userData.label} (Q${nearestHotspot.userData.qIdx + 1}) [Space]`;
-      }
-      document.getElementById('btnCorridor').classList.toggle('hidden', !corridorUnlocked);
+      const btnInteract = document.getElementById('btnInteract');
+      const btnCorridor = document.getElementById('btnCorridor');
+      btnInteract.classList.toggle('hidden', !nearestHotspot);
+      if (nearestHotspot) btnInteract.textContent = `🔍 ${nearestHotspot.userData.label} (Q${nearestHotspot.userData.qIdx + 1}) [Space]`;
+      btnCorridor.classList.toggle('hidden', !corridorUnlocked);
       prompt.classList.toggle('hidden', anyModalOpen() || (!nearestHotspot && !corridorUnlocked));
-
       renderer.render(scene, camera);
     }
     animate();

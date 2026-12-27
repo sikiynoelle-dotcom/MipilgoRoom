@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>第一季 3D 房間 — 去白邊、地板散落照片（75%）</title>
+  <title>第一季 3D 房間 — 仁涉的屋塔房</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
   <style>
@@ -21,11 +21,10 @@
   <div id="hud">
     <div class="hud-card flex flex-wrap items-center gap-1.5">
       <a id="btnLobby" href="./index.html" class="px-2 py-1 rounded bg-[#52796f] text-white font-bold text-xs">🏠 大廳</a>
-      <a id="btn2d" href="./LoveHistoryCausedbyWillful%20Negligence.html" class="px-2 py-1 rounded bg-[#3a334e] text-white font-bold text-xs">2D 展間</a>
       <button id="btnResetView" type="button" class="px-2 py-1 rounded bg-[#496a81] text-white font-bold text-xs">重置視角</button>
       <button id="btnMute" type="button" class="px-2 py-1 rounded bg-[#6d597a] text-white font-bold text-xs">🔊 音效：開</button>
       <div class="pl-1">
-        <div id="uiTitle" class="font-black text-[#f6c959]">SEASON 01 ‧ 3D 貼圖房間</div>
+        <div id="uiTitle" class="font-black text-[#f6c959]">仁涉的屋塔房</div>
         <div id="uiHint" class="text-[11px] text-[#cbbba0]">點擊地板走動｜點照片只開最上層｜WASD 微調｜拖曳轉視角</div>
       </div>
     </div>
@@ -91,12 +90,40 @@
     const CORRIDOR_EXIT = { x: 0.92, y: -1.18 };
 
     const params = new URLSearchParams(window.location.search);
-    const lang = params.get('lang') || (() => {
-      try { return localStorage.getItem('pixel_gallery_lang') || 'zh'; } catch (e) { return 'zh'; }
+
+    function normalizeLang(raw) {
+      return String(raw || '').toLowerCase().startsWith('ko') ? 'ko' : 'zh';
+    }
+
+    function readSavedLang() {
+      const qLang = params.get('lang');
+      if (qLang) return normalizeLang(qLang);
+      try {
+        const saved = localStorage.getItem('pixel_gallery_lang');
+        if (saved) return normalizeLang(saved);
+      } catch (e) {}
+      return 'zh';
+    }
+
+    let lang = readSavedLang();
+    try { localStorage.setItem('pixel_gallery_lang', lang); } catch (e) {}
+
+    function readPlayerNickname() {
+      const fromUrl = (params.get('name') || params.get('nickname') || params.get('playerName') || '').trim();
+      if (fromUrl) return fromUrl;
+      for (const k of ['pixel_gallery_3d_nickname', 'pixel_gallery_player_name', 'pixel_gallery_nickname']) {
+        try {
+          const val = (localStorage.getItem(k) || '').trim();
+          if (val) return val;
+        } catch (e) {}
+      }
+      return '';
+    }
+
+    const playerNickname = readPlayerNickname();
+    const avatarIdParam = params.get('avatarId') ?? (() => {
+      try { return localStorage.getItem('pixel_gallery_3d_avatar_id') || '0'; } catch (e) { return '0'; }
     })();
-    const isKo = lang === 'ko';
-    const playerName = (params.get('name') || '').trim() || (isKo ? '방문객' : '訪客');
-    const avatarIdParam = params.get('avatarId') ?? '0';
 
     const selectedAvatar = window.getAvatar3DByKey
       ? window.getAvatar3DByKey(avatarIdParam)
@@ -109,18 +136,26 @@
           rig3d: { spriteSize: 1.52, baseYRatio: 0.34, shadowWidthRatio: 0.58, shadowHeightRatio: 0.22, walkHopAmp: 0.06, walkSpeed: 0.045 }
         };
 
-    const queryStr = new URLSearchParams({ lang, name: playerName, avatarId: selectedAvatar.avatarId }).toString();
-    const corridorQuery = new URLSearchParams({ lang, name: playerName, avatarId: selectedAvatar.avatarId, from: 'season1' }).toString();
-
-    document.getElementById('btnLobby').href = `./index.html?lang=${encodeURIComponent(lang)}`;
-    document.getElementById('btn2d').href = `./LoveHistoryCausedbyWillful%20Negligence.html?${queryStr}`;
-    document.getElementById('btnNextRoom').href = `./corridor_s1_s2.html?${corridorQuery}`;
-
     let audioCtx = null;
     let soundMuted = false;
     const btnMute = document.getElementById('btnMute');
 
+    function isKoLang() { return lang === 'ko'; }
+
+    function updateLinksForLang() {
+      const corridorQuery = new URLSearchParams({
+        lang,
+        ...(playerNickname ? { name: playerNickname } : {}),
+        avatarId: selectedAvatar.avatarId,
+        from: 'season1'
+      }).toString();
+
+      document.getElementById('btnLobby').href = `./index.html?lang=${encodeURIComponent(lang)}`;
+      document.getElementById('btnNextRoom').href = `./corridor_s1_s2.html?${corridorQuery}`;
+    }
+
     function updateMuteButton() {
+      const isKo = isKoLang();
       btnMute.textContent = soundMuted
         ? (isKo ? '🔇 소리: 꺼짐' : '🔇 音效：關')
         : (isKo ? '🔊 소리: 켜짐' : '🔊 音效：開');
@@ -168,32 +203,20 @@
     window.addEventListener('pointerdown', () => ensureAudioContext(), { passive: true });
     window.addEventListener('keydown', () => ensureAudioContext(), { passive: true });
 
-    const charLabel = isKo ? selectedAvatar.nameKo : selectedAvatar.nameZh;
-    if (isKo) {
-      document.documentElement.lang = 'ko';
-      document.getElementById('uiTitle').textContent = `SEASON 01 ‧ 3D 텍스처 방 (${playerName} · ${charLabel})`;
-      document.getElementById('uiHint').textContent = '바닥 클릭 이동 | 겹친 사진은 맨 위만 열림 | WASD 미세조정 | 드래그 시점';
-      document.getElementById('uiProgLabel').textContent = '해결한 퀴즈';
-      document.getElementById('btnResetView').textContent = '시점 초기화';
-      document.getElementById('completeBanner').textContent = '✨ 모두 정답! 빨간 화살표를 따라 스토리 복도로 이동해 다음 방으로 가세요!';
-      document.getElementById('btnCorridor').textContent = '➡️ 스토리 복도로 이동 [Space]';
-      document.getElementById('corridorTitle').textContent = '스토리 복도: 이어지는 기억';
-      document.getElementById('corridorText').textContent = '시즌 1의 흩어진 사진들이 모두 제자리를 찾았습니다. 복도를 지나 다음 방으로 넘어가세요.';
-      document.getElementById('btnStayRoom').textContent = '방에 머무르기';
-      document.getElementById('btnNextRoom').textContent = '스토리 복도로 이동 →';
-    } else {
-      document.getElementById('uiTitle').textContent = `SEASON 01 ‧ 3D 貼圖房間（${playerName} · ${charLabel}）`;
+    function getSeasonQuestions(currentLang) {
+      const rawSeason = currentLang === 'ko'
+        ? (window.SEASON_1_DATA_KO || window.SEASON_1_DATA)
+        : (window.SEASON_1_DATA || window.SEASON_1_DATA_KO);
+      const pool = Array.isArray(rawSeason?.questions) ? [...rawSeason.questions] : [];
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      return pool.slice(0, 10);
     }
-    updateMuteButton();
 
-    const rawSeason = isKo ? window.SEASON_1_DATA_KO : window.SEASON_1_DATA;
-    const pool = Array.isArray(rawSeason?.questions) ? [...rawSeason.questions] : [];
-    for (let i = pool.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [pool[i], pool[j]] = [pool[j], pool[i]];
-    }
-    const questions = pool.slice(0, 10);
-    const totalQuestions = questions.length || 10;
+    let questions = getSeasonQuestions(lang);
+    let totalQuestions = questions.length || 10;
     const solved = new Set();
     let completedAnnounced = false;
     let corridorUnlocked = false;
@@ -372,11 +395,23 @@
     const photoCards = [];
     const fadingCards = [];
 
+    function refreshPhotoCardLabels() {
+      photoCards.forEach((mesh, qIdx) => {
+        const spot = PHOTO_SPOTS[qIdx];
+        const qData = questions[qIdx];
+        const label = qData?.itemName || (isKoLang() ? `기억 ${qIdx + 1}` : `線索 ${qIdx + 1}`);
+        mesh.userData.label = label;
+        if (mesh.material.map) mesh.material.map.dispose();
+        mesh.material.map = makePhotoCardTexture(qIdx, spot, label);
+        mesh.material.needsUpdate = true;
+      });
+    }
+
     PHOTO_SPOTS.forEach((spot, qIdx) => {
       const clampedSpot = { x: spot.x, y: spot.y };
       clampToFloorPolygon(clampedSpot);
       const qData = questions[qIdx];
-      const label = qData?.itemName || (isKo ? `기억 ${qIdx + 1}` : `線索 ${qIdx + 1}`);
+      const label = qData?.itemName || (isKoLang() ? `기억 ${qIdx + 1}` : `線索 ${qIdx + 1}`);
       const mat = new THREE.MeshBasicMaterial({ map: makePhotoCardTexture(qIdx, spot, label), transparent: true, opacity: 1, depthWrite: false });
       topZCounter += 0.015;
       const mesh = new THREE.Mesh(new THREE.PlaneGeometry(baseCardW, baseCardH), mat);
@@ -448,6 +483,53 @@
     player.position.set(0.35, -2.05, 0.35);
     player.renderOrder = 999;
     roomGroup.add(player);
+
+    function applyLocale() {
+      const isKo = isKoLang();
+      const charLabel = isKo ? selectedAvatar.nameKo : selectedAvatar.nameZh;
+      const displayName = playerNickname || charLabel;
+
+      document.documentElement.lang = isKo ? 'ko' : 'zh-Hant';
+      document.title = isKo ? `인섭의 옥탑방(${displayName})` : `仁涉的屋塔房(${displayName})`;
+
+      document.getElementById('btnLobby').textContent = isKo ? '🏠 로비' : '🏠 大廳';
+      document.getElementById('uiTitle').textContent = isKo
+        ? `인섭의 옥탑방(${displayName})`
+        : `仁涉的屋塔房(${displayName})`;
+      document.getElementById('uiHint').textContent = isKo
+        ? '바닥 클릭 이동 | 겹친 사진은 맨 위만 열림 | WASD 미세조정 | 드래그 시점'
+        : '點擊地板走動｜點照片只開最上層｜WASD 微調｜拖曳轉視角';
+      document.getElementById('uiProgLabel').textContent = isKo ? '해결한 퀴즈' : '已解題數';
+      document.getElementById('btnResetView').textContent = isKo ? '시점 초기화' : '重置視角';
+      document.getElementById('completeBanner').textContent = isKo
+        ? '✨ 모두 정답! 빨간 화살표를 따라 스토리 복도로 이동해 다음 방으로 가세요!'
+        : '✨ 全部答對！請沿著紅色箭頭前往劇情走廊，再進入下一間房間！';
+      document.getElementById('btnCorridor').textContent = isKo ? '➡️ 스토리 복도로 이동 [Space]' : '➡️ 前往劇情走廊 [Space]';
+      document.getElementById('corridorTitle').textContent = isKo ? '스토리 복도: 이어지는 기억' : '劇情走廊：未完的餘韻';
+      document.getElementById('corridorText').textContent = isKo
+        ? '시즌 1의 흩어진 사진들이 모두 제자리를 찾았습니다. 복도를 지나 다음 방으로 넘어가세요.'
+        : '房間裡的散落照片逐一拼齊了第一季的記憶。穿過這道走廊，光影正指向下一間房間的門扉——準備好迎接第二季的線索了嗎？';
+      document.getElementById('btnStayRoom').textContent = isKo ? '방에 머무르기' : '留在房間';
+      document.getElementById('btnNextRoom').textContent = isKo ? '스토리 복도로 이동 →' : '前往劇情走廊 →';
+      document.getElementById('btnCloseQuiz').textContent = isKo ? '✕ 닫기' : '✕ 關閉';
+
+      updateMuteButton();
+      updateLinksForLang();
+      document.getElementById('uiProg').textContent = `${solved.size} / ${totalQuestions}`;
+      refreshPhotoCardLabels();
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'pixel_gallery_lang' && e.newValue) {
+        const nextLang = normalizeLang(e.newValue);
+        if (nextLang !== lang) {
+          lang = nextLang;
+          questions = getSeasonQuestions(lang);
+          totalQuestions = questions.length || 10;
+          applyLocale();
+        }
+      }
+    });
 
     const targetMarker = new THREE.Mesh(new THREE.RingGeometry(0.09, 0.15, 16), new THREE.MeshBasicMaterial({ color: 0xf6c959, transparent: true, opacity: 0.85, depthWrite: false }));
     targetMarker.visible = false;
@@ -557,6 +639,7 @@
     }
 
     function openQuiz(qIdx) {
+      const isKo = isKoLang();
       const q = questions[qIdx] || { itemName: isKo ? `기억 ${qIdx + 1}` : `線索 ${qIdx + 1}`, question: '', options: ['A', 'B', 'C', 'D'], answer: 0, explanation: '' };
       document.getElementById('qTag').textContent = `Q${qIdx + 1}` + (solved.has(qIdx) ? ' ✔' : '');
       document.getElementById('qItem').textContent = q.itemName;
@@ -575,12 +658,12 @@
             const card = photoCards[qIdx];
             if (card && !fadingCards.some(f => f.mesh === card)) fadingCards.push({ mesh: card });
             fb.className = 'mt-3 p-3 rounded border-2 bg-[#d8f3dc] border-[#2d6a4f] text-[#1b4332] text-sm font-bold';
-            fb.textContent = (isKo ? '정답입니다! ' : '答對了！') + (q.explanation || '');
+            fb.textContent = (isKoLang() ? '정답입니다! ' : '答對了！') + (q.explanation || '');
             checkAllSolved();
           } else {
             sfx.wrong();
             fb.className = 'mt-3 p-3 rounded border-2 bg-[#ffe5ec] border-[#c9184a] text-[#800f2f] text-sm font-bold';
-            fb.textContent = isKo ? '오답입니다. 다시 시도해 보세요.' : '再試試看～';
+            fb.textContent = isKoLang() ? '오답입니다. 다시 시도해 보세요.' : '再試試看～';
           }
           fb.classList.remove('hidden');
         };
@@ -591,6 +674,8 @@
 
     document.getElementById('btnCloseQuiz').onclick = () => { sfx.click(); document.getElementById('quizModal').classList.add('hidden'); };
     document.getElementById('btnInteract').onclick = () => { if (nearestHotspot) { sfx.click(); openQuiz(nearestHotspot.userData.qIdx); } };
+
+    applyLocale();
 
     function animate() {
       requestAnimationFrame(animate);

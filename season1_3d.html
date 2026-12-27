@@ -43,7 +43,7 @@
       <button id="btnMute" type="button" class="px-2 py-1 rounded bg-[#6d597a] text-white font-bold text-xs">🔊 音效：開</button>
       <div class="pl-1">
         <div id="uiTitle" class="font-black text-[#f6c959]">仁涉的屋塔房</div>
-        <div id="uiHint" class="text-[11px] text-[#cbbba0]">點擊地板走動｜點照片只開最上層｜WASD 微調｜拖曳轉視角</div>
+        <div id="uiHint" class="text-[11px] text-[#cbbba0]">點擊地板走動｜點照片觀看題目</div>
       </div>
     </div>
     <div class="hud-card text-center min-w-[96px]">
@@ -508,8 +508,8 @@
         ? `인섭의 옥탑방(${displayName})`
         : `仁涉的屋塔房(${displayName})`;
       document.getElementById('uiHint').textContent = isKo
-        ? '바닥 클릭 이동 | 겹친 사진은 맨 위만 열림 | WASD 미세조정 | 드래그 시점'
-        : '點擊地板走動｜點照片只開最上層｜WASD 微調｜拖曳轉視角';
+        ? '바닥 클릭 이동｜사진 클릭으로 문제 보기'
+        : '點擊地板走動｜點照片觀看題目';
       document.getElementById('uiProgLabel').textContent = isKo ? '해결한 퀴즈' : '已解題數';
       document.getElementById('btnResetView').textContent = isKo ? '시점 초기화' : '重置視角';
       document.getElementById('completeBanner').textContent = isKo

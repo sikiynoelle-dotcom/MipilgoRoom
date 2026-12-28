@@ -6,7 +6,7 @@
 
 window.SEASON_2_DATA = {
   season: 2,
-  roomTitle: '第二季小房間',
+  roomTitle: '李偶然的房間',
   roomSubtitle: '揭開的面具與舊日傷痕',
   theme: {
     wallTop: '#242942',

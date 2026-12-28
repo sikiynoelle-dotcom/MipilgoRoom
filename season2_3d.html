@@ -8,7 +8,26 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; user-select: none; }
-    body { margin: 0; overflow: hidden; background: #f5f2eb; color: #f7f2e7; font-family: 'Noto Sans TC', 'Noto Sans KR', sans-serif; }
+    body {
+      position: relative;
+      margin: 0;
+      overflow: hidden;
+      background: #f5f2eb;
+      color: #f7f2e7;
+      font-family: 'Noto Sans TC', 'Noto Sans KR', sans-serif;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background-image: url('./img/season2_bg.jpeg');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      opacity: 0.5;
+      pointer-events: none;
+    }
     #hud { position: fixed; top: 12px; left: 12px; right: 12px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; align-items: center; pointer-events: none; z-index: 20; }
     .hud-card { pointer-events: auto; background: rgba(30,26,41,0.92); border: 2px solid #e7d3a3; border-radius: 8px; padding: 7px 12px; font-size: 13px; }
     #prompt { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 20; display: flex; gap: 10px; }
@@ -22,11 +41,11 @@
     <div class="hud-card flex flex-wrap items-center gap-1.5">
       <a id="btnLobby" href="./index.html" class="px-2 py-1 rounded bg-[#52796f] text-white font-bold text-xs">🏠 大廳</a>
       <a id="btnCorridorBack" href="./corridor_s1_s2.html" class="px-2 py-1 rounded bg-[#3a334e] text-white font-bold text-xs">← 劇情走廊</a>
-      <button id="btnResetView" class="px-2 py-1 rounded bg-[#496a81] text-white font-bold text-xs">重置視角</button>
-      <button id="btnMute" class="px-2 py-1 rounded bg-[#6d597a] text-white font-bold text-xs">🔊 音效：開</button>
+      <button id="btnResetView" type="button" class="px-2 py-1 rounded bg-[#496a81] text-white font-bold text-xs">重置視角</button>
+      <button id="btnMute" type="button" class="px-2 py-1 rounded bg-[#6d597a] text-white font-bold text-xs">🔊 音效：開</button>
       <div class="pl-1">
         <div id="uiTitle" class="font-black text-[#f6c959]">SEASON 02 ‧ 3D 貼圖房間</div>
-        <div id="uiHint" class="text-[11px] text-[#cbbba0]">點擊地板走動｜點照片只開最上層｜WASD 微調｜拖曳轉視角</div>
+        <div id="uiHint" class="text-[11px] text-[#cbbba0]">點擊地板走動｜點照片觀看題目</div>
       </div>
     </div>
     <div class="hud-card text-center min-w-[96px]">
@@ -36,12 +55,12 @@
   </div>
 
   <div id="completeBanner" class="hidden hud-card bg-[#1b4332]/95 border-[#80cbc4] text-[#d8f3dc] font-black text-sm px-5 py-2 shadow-xl">
-    ✨ 全部答對！請點選下方「前往劇情走廊」進入下一段！
+    Complete！請前往劇情走廊，再進入下一間房間！
   </div>
 
   <div id="prompt" class="hidden">
-    <button id="btnInteract" class="px-5 py-2.5 rounded-lg bg-[#f6c959] text-[#1a1510] font-black border-2 border-[#1a1510] shadow-lg">🔍 調查 [Space]</button>
-    <button id="btnCorridor" class="hidden px-5 py-2.5 rounded-lg bg-[#e63946] text-white font-black border-2 border-[#1a1510] shadow-lg">前往劇情走廊</button>
+    <button id="btnInteract" type="button" class="px-5 py-2.5 rounded-lg bg-[#f6c959] text-[#1a1510] font-black border-2 border-[#1a1510] shadow-lg">🔍 調查 [Space]</button>
+    <button id="btnCorridor" type="button" class="hidden px-5 py-2.5 rounded-lg bg-[#e63946] text-white font-black border-2 border-[#1a1510] shadow-lg">前往劇情走廊</button>
   </div>
 
   <div id="quizModal" class="hidden fixed inset-0 bg-black/75 z-30 flex items-center justify-center p-4">
@@ -51,7 +70,7 @@
           <div id="qTag" class="text-xs font-black text-[#9e4747]">Q1</div>
           <h3 id="qItem" class="text-lg font-black">物件名稱</h3>
         </div>
-        <button id="btnCloseQuiz" class="px-3 py-1 bg-[#d9cbb5] rounded font-bold text-xs">✕ 關閉</button>
+        <button id="btnCloseQuiz" type="button" class="px-3 py-1 bg-[#d9cbb5] rounded font-bold text-xs">✕ 關閉</button>
       </div>
       <p id="qText" class="text-sm font-bold bg-[#f3e8d2] border border-[#bfa986] rounded p-3 mb-3 leading-relaxed"></p>
       <div id="qOpts" class="space-y-2"></div>
@@ -67,7 +86,7 @@
         第二季房間的線索已全數拼齊。穿過這道劇情走廊，迎向最終章的考驗吧！
       </p>
       <div class="flex justify-end gap-2.5">
-        <button id="btnStayRoom" class="px-4 py-2 rounded bg-[#3a334e] text-white font-bold text-sm">留在房間</button>
+        <button id="btnStayRoom" type="button" class="px-4 py-2 rounded bg-[#3a334e] text-white font-bold text-sm">留在房間</button>
         <a id="btnNextCorridor" href="./corridor_s2_s3.html" class="px-5 py-2 rounded bg-[#e63946] hover:bg-[#ff4d5a] text-white font-black text-sm">前往劇情走廊 →</a>
       </div>
     </div>
@@ -179,11 +198,11 @@
     if (isKo) {
       document.documentElement.lang = 'ko';
       document.getElementById('uiTitle').textContent = `SEASON 02 ‧ 3D 텍스처 방 (${playerName})`;
-      document.getElementById('uiHint').textContent = '바닥 클릭 이동 | 겹친 사진은 맨 위만 열림 | WASD 미세조정 | 드래그 시점';
+      document.getElementById('uiHint').textContent = '點擊地板走動｜點照片觀看題目';
       document.getElementById('uiProgLabel').textContent = '해결한 퀴즈';
       document.getElementById('btnResetView').textContent = '시점 초기화';
-      document.getElementById('completeBanner').textContent = '✨ 모두 정답! 아래 "스토리 복도로 이동"을 눌러 다음으로 이동하세요!';
-      document.getElementById('btnCorridor').textContent = '스토리 복도로 이동';
+      document.getElementById('completeBanner').textContent = 'Complete！請前往劇情走廊，再進入下一間房間！';
+      document.getElementById('btnCorridor').textContent = '前往劇情走廊';
       document.getElementById('corridorTitle').textContent = '스토리 복도: 시즌 2 → 시즌 3';
       document.getElementById('corridorText').textContent = '시즌 2의 단서를 모두 모았습니다. 스토리 복도로 이동해 다음 장을 열어보세요.';
       document.getElementById('btnStayRoom').textContent = '방에 머무르기';
@@ -205,13 +224,13 @@
     let corridorUnlocked = false;
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setClearColor(0x000000, 0);
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     document.body.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#f5f2eb');
 
     const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
     scene.add(new THREE.AmbientLight(0xffffff, 1.0));
@@ -221,7 +240,7 @@
     const loader = new THREE.TextureLoader();
     const roomPlane = new THREE.Mesh(
       new THREE.PlaneGeometry(12.4 * ROOM_IMAGE_SCALE, 7.2 * ROOM_IMAGE_SCALE),
-      new THREE.MeshBasicMaterial({ color: 0xf5f2eb, transparent: true, alphaTest: 0.05 })
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, alphaTest: 0.05 })
     );
     roomPlane.position.z = -0.05;
 
@@ -591,6 +610,7 @@
 
       q.options.forEach((txt, idx) => {
         const b = document.createElement('button');
+        b.type = 'button';
         b.className = 'w-full text-left p-2.5 rounded border-2 border-[#9e8c6c] bg-white hover:bg-[#fff3d6] font-bold text-sm';
         b.textContent = `${['A', 'B', 'C', 'D'][idx]}. ${txt}`;
         b.onclick = () => {

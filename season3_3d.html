@@ -203,7 +203,6 @@
       ? window.getAvatar3DByKey(avatarId)
       : { imageUrl: "./img/avatar_wooyeon.png", rig3d: { walkSpeed: 0.045 } };
 
-    // 串接參數到 大廳 與 corridor_s3end.html
     const queryStr = new URLSearchParams({ lang, name: playerName, avatarId }).toString();
     const lobbyUrl = `./index.html?lang=${encodeURIComponent(lang)}`;
     const endingCorridorUrl = `./corridor_s3end.html?${queryStr}&from=season3_3d`;
@@ -220,6 +219,7 @@
       document.getElementById("btnAudioToggle").textContent = "🔊 파도 소리: 켜짐";
       document.getElementById("btnGoEndingHud").textContent = "🚪 엔딩 복도로 →";
       document.getElementById("btnGoEndingPrompt").textContent = "🚪 엔딩 복도로 →";
+      document.getElementById("btnDevToggle").textContent = "🛠️ 가이드라인: 켜짐";
       document.getElementById("uiTitle").textContent = `SEASON 03 ‧ 2D 해변 (${playerName})`;
       document.getElementById("uiHint").textContent = "해변 이동 | 입수 금지 | WASD / 방향키";
       document.getElementById("uiProgLabel").textContent = "해결한 문제";
@@ -239,6 +239,8 @@
           answer: 0,
           explanation: ""
         }));
+
+    document.getElementById("uiProg").textContent = `0 / ${questions.length}`;
 
     const solved = new Set();
     let endingUnlocked = false;
@@ -474,8 +476,9 @@
     }
 
     function openQuiz(idx) {
-      oceanAudio.unlock();
       const q = questions[idx];
+      if (!q) return;
+      oceanAudio.unlock();
       document.getElementById("qTag").textContent = `Q${idx + 1}`;
       document.getElementById("qItem").textContent = q.itemName;
       document.getElementById("qText").textContent = q.question;
@@ -483,7 +486,7 @@
       const fb = document.getElementById("qFeedback");
       opts.innerHTML = "";
       fb.classList.add("hidden");
-      q.options.forEach((txt, i) => {
+      (q.options || []).forEach((txt, i) => {
         const b = document.createElement("button");
         b.className = "opt-btn";
         b.textContent = `${["A", "B", "C", "D"][i]}. ${txt}`;
@@ -528,7 +531,9 @@
     btnDevToggle.onclick = (e) => {
       if (!isDebugMode) return;
       devMode = !devMode;
-      e.target.textContent = devMode ? "🛠️ 輔助線：開" : "🛠️ 輔助線：關";
+      e.target.textContent = isKo
+        ? (devMode ? "🛠️ 가이드라인: 켜짐" : "🛠️ 가이드라인: 꺼짐")
+        : (devMode ? "🛠️ 輔助線：開" : "🛠️ 輔助線：關");
       devCoordHUD.classList.toggle("hidden", !devMode);
     };
 

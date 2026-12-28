@@ -6,7 +6,7 @@
 
 window.SEASON_3_DATA = {
   season: 3,
-  roomTitle: '第三季小房間',
+  roomTitle: '夏威夷沙灘',
   roomSubtitle: '確定故意的真心與並肩前行',
   theme: {
     wallTop: '#5e3447',

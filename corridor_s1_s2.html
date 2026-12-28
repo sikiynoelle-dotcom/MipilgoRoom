@@ -10,7 +10,7 @@
     * { box-sizing: border-box; user-select: none; }
     body { margin: 0; overflow: hidden; background: #f5f2eb; color: #f7f2e7; font-family: 'Noto Sans TC', 'Noto Sans KR', sans-serif; }
 
-    /* 背景：縮小 50% 往兩側拉伸 + 刷淡 50% */
+    /* 背景：維持原尺寸 + 刷淡 50% */
     #corridorBg {
       position: fixed;
       inset: 0;
@@ -19,7 +19,7 @@
       background-image: url('./img/corridor_s1_s2_bg.jpeg');
       background-position: center center;
       background-repeat: no-repeat;
-      background-size: 150% 50%;
+      background-size: auto;
       opacity: 0.5;
     }
 
@@ -72,8 +72,8 @@
     <div class="hud-card flex flex-wrap items-center gap-1.5">
       <a id="btnLobby" href="./index.html" class="px-2 py-1 rounded bg-[#52796f] text-white font-bold text-xs">🏠 大廳</a>
       <a id="btnPrevRoom" href="./season1_3d.html" class="px-2 py-1 rounded bg-[#3a334e] text-white font-bold text-xs">← 第一季房間</a>
-      <button id="btnResetView" class="px-2 py-1 rounded bg-[#496a81] text-white font-bold text-xs">重置視角</button>
-      <button id="btnMute" class="px-2 py-1 rounded bg-[#6d597a] text-white font-bold text-xs">🔊 音效：開</button>
+      <button id="btnResetView" type="button" class="px-2 py-1 rounded bg-[#496a81] text-white font-bold text-xs">重置視角</button>
+      <button id="btnMute" type="button" class="px-2 py-1 rounded bg-[#6d597a] text-white font-bold text-xs">🔊 音效：開</button>
       <div class="pl-1">
         <div id="uiTitle" class="font-black text-[#f6c959]">STORY CORRIDOR ‧ S01 → S02</div>
         <div id="uiHint" class="text-[11px] text-[#cbbba0]">點擊地板走動｜靠近牆壁的畫作觀賞劇情回顧</div>
@@ -90,8 +90,8 @@
   </div>
 
   <div id="prompt" class="hidden">
-    <button id="btnMemory" class="hidden px-4 py-2 rounded-lg bg-[#f6c959] text-[#1a1510] font-black border-2 border-[#1a1510] shadow-lg whitespace-nowrap">🖼️ 劇情回顧 [Space]</button>
-    <button id="btnEnterS2" class="hidden px-4 py-2 rounded-lg bg-[#e63946] text-white font-black border-2 border-[#1a1510] shadow-lg whitespace-nowrap">🚪 進入第2季房間</button>
+    <button id="btnMemory" type="button" class="hidden px-4 py-2 rounded-lg bg-[#f6c959] text-[#1a1510] font-black border-2 border-[#1a1510] shadow-lg whitespace-nowrap">🖼️ 劇情回顧 [Space]</button>
+    <button id="btnEnterS2" type="button" class="hidden px-4 py-2 rounded-lg bg-[#e63946] text-white font-black border-2 border-[#1a1510] shadow-lg whitespace-nowrap">🚪 進入第2季房間</button>
   </div>
 
   <div id="memoryModal" class="hidden fixed inset-0 bg-black/75 z-30 flex items-center justify-center p-4">
@@ -101,13 +101,13 @@
           <div id="mTag" class="text-xs font-black text-[#9e4747]">SCENE 01</div>
           <h3 id="mTitle" class="text-lg font-black">劇情回顧</h3>
         </div>
-        <button id="btnCloseMemory" class="px-3 py-1 bg-[#d9cbb5] rounded font-bold text-xs">✕ 關閉</button>
+        <button id="btnCloseMemory" type="button" class="px-3 py-1 bg-[#d9cbb5] rounded font-bold text-xs">✕ 關閉</button>
       </div>
       <p id="mBody" class="text-sm font-bold bg-[#f3e8d2] border border-[#bfa986] rounded p-4 leading-relaxed whitespace-pre-line"></p>
       <div class="flex justify-between items-center mt-4">
-        <button id="btnPrevScene" class="px-3 py-1.5 rounded bg-[#e6dcc8] text-[#2c241d] font-bold text-xs">← 上一幕</button>
+        <button id="btnPrevScene" type="button" class="px-3 py-1.5 rounded bg-[#e6dcc8] text-[#2c241d] font-bold text-xs">← 上一幕</button>
         <div id="mCounter" class="text-xs font-bold text-[#6c584c]">1 / 3</div>
-        <button id="btnNextScene" class="px-3 py-1.5 rounded bg-[#4a3b2c] text-white font-bold text-xs">下一幕 →</button>
+        <button id="btnNextScene" type="button" class="px-3 py-1.5 rounded bg-[#4a3b2c] text-white font-bold text-xs">下一幕 →</button>
       </div>
     </div>
   </div>
@@ -120,7 +120,7 @@
         你已完成第一季的劇情回顧。確定要進入第2季房間嗎？
       </p>
       <div class="flex justify-end gap-2.5">
-        <button id="btnStayCorridor" class="px-4 py-2 rounded bg-[#3a334e] text-white font-bold text-sm">留在走廊</button>
+        <button id="btnStayCorridor" type="button" class="px-4 py-2 rounded bg-[#3a334e] text-white font-bold text-sm">留在走廊</button>
         <a id="btnGoSeason2" href="./season2_3d.html" class="px-5 py-2 rounded bg-[#e63946] hover:bg-[#ff4d5a] text-white font-black text-sm">進入第2季房間 →</a>
       </div>
     </div>
@@ -226,7 +226,6 @@
     window.addEventListener('pointerdown', () => ensureAudioContext(), { passive: true });
     window.addEventListener('keydown', () => ensureAudioContext(), { passive: true });
 
-    // 播放 opening_s2.mp4 後再進入 season2_3d.html
     function playOpeningAndEnterSeason2(nextUrl = season2Url) {
       if (isTransitioningToS2) return;
       isTransitioningToS2 = true;
@@ -305,9 +304,9 @@
     updateMuteButton();
 
     const PAINTING_SPECS = [
-      { id: 0, x: -3.62, y:  0.42, w: 0.78, h: 1.24, rotY:  0.34, standX: -2.25, standY: -1.18, accent: '#b55239', tone: '#f3d9b1' },
-      { id: 1, x: -2.06, y:  0.18, w: 0.56, h: 0.94, rotY:  0.34, standX: -0.75, standY: -1.55, accent: '#4a5d6e', tone: '#e6dcc8' },
-      { id: 2, x:  3.48, y:  0.46, w: 0.62, h: 1.12, rotY: -0.36, standX:  1.15, standY: -0.82, accent: '#2b2623', tone: '#f2e3c6' }
+      { id: 0, x: -3.62, y:  0.42, w: 0.78, h: 1.24, rotY:  0.34, standX: -2.25, standY: -1.18 },
+      { id: 1, x: -2.06, y:  0.18, w: 0.56, h: 0.94, rotY:  0.34, standX: -0.75, standY: -1.55 },
+      { id: 2, x:  3.48, y:  0.46, w: 0.62, h: 1.12, rotY: -0.36, standX:  1.15, standY: -0.82 }
     ];
 
     const readScenes = new Set();
@@ -322,7 +321,6 @@
     document.body.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-
     const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
     scene.add(new THREE.AmbientLight(0xffffff, 1.0));
 
@@ -432,49 +430,12 @@
       return pos;
     }
 
-    function makeScenePaintingTexture(spec, sceneObj, isRead) {
-      const c = document.createElement('canvas');
-      c.width = 200;
-      c.height = 320;
-      const ctx = c.getContext('2d');
-
-      ctx.fillStyle = spec.tone;
-      ctx.fillRect(0, 0, 200, 320);
-
-      ctx.fillStyle = spec.accent;
-      ctx.beginPath();
-      ctx.arc(100, 108, 46, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = 'rgba(44, 36, 29, 0.22)';
-      ctx.fillRect(28, 152, 144, 68);
-
-      ctx.fillStyle = 'rgba(30, 26, 41, 0.9)';
-      ctx.fillRect(14, 236, 172, 68);
-
-      ctx.fillStyle = isRead ? '#80cbc4' : '#f6c959';
-      ctx.font = '900 18px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(`S0${spec.id + 1}${isRead ? ' ✔' : ''}`, 100, 263);
-
-      ctx.fillStyle = '#f7f2e7';
-      ctx.font = '700 14px sans-serif';
-      const shortTitle = (sceneObj?.title || '').replace(/^名場面\s*[I]+\s*[：:]\s*/, '').slice(0, 9);
-      ctx.fillText(shortTitle, 100, 289);
-
-      const tex = new THREE.CanvasTexture(c);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      tex.magFilter = THREE.NearestFilter;
-      tex.minFilter = THREE.NearestFilter;
-      return tex;
-    }
-
+    // 透明點擊感應區（不蓋住走廊底圖原本的畫作）
     const paintingMeshes = PAINTING_SPECS.map((spec) => {
       clampToFloor({ x: spec.standX, y: spec.standY });
       const mat = new THREE.MeshBasicMaterial({
-        map: makeScenePaintingTexture(spec, rawScenes[spec.id], false),
         transparent: true,
-        opacity: 0.92,
+        opacity: 0,
         depthWrite: false
       });
       const mesh = new THREE.Mesh(new THREE.PlaneGeometry(spec.w, spec.h), mat);
@@ -485,14 +446,6 @@
       roomGroup.add(mesh);
       return mesh;
     });
-
-    function refreshPaintingTexture(specId) {
-      const mesh = paintingMeshes[specId];
-      if (!mesh) return;
-      const spec = PAINTING_SPECS[specId];
-      mesh.material.map = makeScenePaintingTexture(spec, rawScenes[specId], readScenes.has(specId));
-      mesh.material.needsUpdate = true;
-    }
 
     function createAvatar3DGroup(avatarKey, size = 1.52) {
       const group = new THREE.Group();
@@ -572,7 +525,6 @@
       activeSceneIndex = (idx + rawScenes.length) % rawScenes.length;
       const sc = rawScenes[activeSceneIndex];
       readScenes.add(activeSceneIndex);
-      refreshPaintingTexture(activeSceneIndex);
       syncProgressUI();
       document.getElementById('mTag').textContent = `SCENE 0${activeSceneIndex + 1}`;
       document.getElementById('mTitle').textContent = sc?.title || '劇情回顧';

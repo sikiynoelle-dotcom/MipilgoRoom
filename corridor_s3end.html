@@ -9,11 +9,22 @@
   <style>
     * { box-sizing: border-box; user-select: none; }
     body { margin: 0; overflow: hidden; background: #f5f2eb; color: #f7f2e7; font-family: 'Noto Sans TC', 'Noto Sans KR', sans-serif; }
+    #bgLayer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image: url('./img/corridor_s3_end_bg.jpeg');
+      background-position: center center;
+      background-size: contain;
+      background-repeat: no-repeat;
+      opacity: 0.5;
+    }
     #hud { position: fixed; top: 12px; left: 12px; right: 12px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; align-items: center; pointer-events: none; z-index: 20; }
     .hud-card { pointer-events: auto; background: rgba(30,26,41,0.92); border: 2px solid #e7d3a3; border-radius: 8px; padding: 7px 12px; font-size: 13px; }
     #prompt { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 25; display: flex; flex-wrap: nowrap; gap: 10px; }
     #storyBanner { position: fixed; top: 76px; left: 50%; transform: translateX(-50%); z-index: 20; max-width: 92vw; }
-    canvas { display: block; image-rendering: pixelated; }
+    canvas { display: block; image-rendering: pixelated; position: relative; z-index: 1; }
 
     /* 第三季結局動畫全螢幕遮罩 */
     #endingVideoOverlay {
@@ -52,6 +63,8 @@
   </style>
 </head>
 <body>
+
+  <div id="bgLayer" aria-hidden="true"></div>
 
   <div id="hud">
     <div class="hud-card flex flex-wrap items-center gap-1.5">
@@ -127,7 +140,7 @@
   <script type="module">
     import * as THREE from 'three';
 
-    const CORRIDOR_TEXTURE_URL = './img/corridor_s3_end.jpeg';
+    const CORRIDOR_TEXTURE_URL = './img/corridor_s3_end_2.jpeg';
     const ENDING_VIDEO_URL = './video/ending.mp4';
     const MAX_CAM_YAW = 0.55;
     const EXIT_SPOT = { x: -1.35, y: -0.68 };
@@ -345,11 +358,12 @@
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    renderer.setClearColor(0x000000, 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     document.body.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#f5f2eb');
+    scene.background = null;
 
     const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
     scene.add(new THREE.AmbientLight(0xffffff, 1.0));
@@ -358,7 +372,7 @@
     const loader = new THREE.TextureLoader();
     const roomPlane = new THREE.Mesh(
       new THREE.PlaneGeometry(12.6, 7.1),
-      new THREE.MeshBasicMaterial({ color: 0xf5f2eb, transparent: true, alphaTest: 0.05 })
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, alphaTest: 0.05 })
     );
 
     function removeOuterWhiteBorder(img) {
@@ -415,6 +429,7 @@
       const cleanedTex = tex.image ? removeOuterWhiteBorder(tex.image) : tex;
       roomPlane.material.map = cleanedTex;
       roomPlane.material.color.setHex(0xffffff);
+      roomPlane.material.opacity = 1;
       roomPlane.material.needsUpdate = true;
     });
     roomGroup.add(roomPlane);

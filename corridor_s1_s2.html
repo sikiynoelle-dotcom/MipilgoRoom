@@ -10,27 +10,24 @@
     * { box-sizing: border-box; user-select: none; }
     body { margin: 0; overflow: hidden; background: #f5f2eb; color: #f7f2e7; font-family: 'Noto Sans TC', 'Noto Sans KR', sans-serif; }
 
-    /* 全螢幕背景圖（刷淡 50%） */
-    #pageBg {
+    /* 背景：縮小 50% 往兩側拉伸 + 刷淡 50% */
+    #corridorBg {
       position: fixed;
       inset: 0;
       z-index: 0;
-      background: url('./img/corridor_s1_s2_bg.jpeg') center / cover no-repeat;
-      opacity: 0.5;
       pointer-events: none;
-    }
-
-    canvas {
-      position: relative;
-      z-index: 1;
-      display: block;
-      image-rendering: pixelated;
+      background-image: url('./img/corridor_s1_s2_bg.jpeg');
+      background-position: center center;
+      background-repeat: no-repeat;
+      background-size: 150% 50%;
+      opacity: 0.5;
     }
 
     #hud { position: fixed; top: 12px; left: 12px; right: 12px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; align-items: center; pointer-events: none; z-index: 20; }
     .hud-card { pointer-events: auto; background: rgba(30,26,41,0.92); border: 2px solid #e7d3a3; border-radius: 8px; padding: 7px 12px; font-size: 13px; }
     #prompt { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 25; display: flex; flex-wrap: nowrap; gap: 10px; }
     #storyBanner { position: fixed; top: 76px; left: 50%; transform: translateX(-50%); z-index: 20; max-width: 92vw; }
+    canvas { position: relative; z-index: 1; display: block; image-rendering: pixelated; }
 
     /* S02 開場影片全螢幕遮罩 */
     #s2VideoOverlay {
@@ -69,9 +66,7 @@
   </style>
 </head>
 <body>
-
-  <!-- 背景層 -->
-  <div id="pageBg" aria-hidden="true"></div>
+  <div id="corridorBg" aria-hidden="true"></div>
 
   <div id="hud">
     <div class="hud-card flex flex-wrap items-center gap-1.5">
@@ -81,7 +76,7 @@
       <button id="btnMute" class="px-2 py-1 rounded bg-[#6d597a] text-white font-bold text-xs">🔊 音效：開</button>
       <div class="pl-1">
         <div id="uiTitle" class="font-black text-[#f6c959]">STORY CORRIDOR ‧ S01 → S02</div>
-        <div id="uiHint" class="text-[11px] text-[#cbbba0]">靠近牆壁的畫作觀賞劇情回顧</div>
+        <div id="uiHint" class="text-[11px] text-[#cbbba0]">點擊地板走動｜靠近牆壁的畫作觀賞劇情回顧</div>
       </div>
     </div>
     <div class="hud-card text-center min-w-[108px]">
@@ -91,7 +86,7 @@
   </div>
 
   <div id="storyBanner" class="hud-card bg-[#231f2e]/95 border-[#e7d3a3] text-[#f7f2e7] font-bold text-xs sm:text-sm px-4 py-2 shadow-xl">
-    🕯️ 靠近牆壁的畫作觀賞劇情回顧
+    🕯️ 靠近牆壁的畫作觀賞劇情回顧，完成全部回顧後即可進入第2季房間。
   </div>
 
   <div id="prompt" class="hidden">
@@ -122,7 +117,7 @@
       <div class="text-xs font-black text-[#ff758f] tracking-wider mb-1">NEXT CHAPTER ‧ SEASON 02</div>
       <h3 id="gateTitle" class="text-xl font-black text-[#f6c959] mb-3">推開第二季 3D 房間</h3>
       <p id="gateDesc" class="text-sm leading-relaxed text-[#ece4d5] bg-[#181520] border border-[#4a3f5c] rounded p-4 mb-5">
-        你已完成所有劇情回顧。確定要帶著第一季的記憶進入第2季房間嗎？
+        你已完成第一季的劇情回顧。確定要進入第2季房間嗎？
       </p>
       <div class="flex justify-end gap-2.5">
         <button id="btnStayCorridor" class="px-4 py-2 rounded bg-[#3a334e] text-white font-bold text-sm">留在走廊</button>
@@ -266,9 +261,7 @@
 
       const playPromise = video.play();
       if (playPromise && typeof playPromise.catch === 'function') {
-        playPromise.catch(() => {
-          // 若瀏覽器仍擋自動播放，保留 controls 與「跳過」按鈕讓使用者手動播放或略過
-        });
+        playPromise.catch(() => {});
       }
     }
 
@@ -294,13 +287,13 @@
     if (isKo) {
       document.documentElement.lang = 'ko';
       document.getElementById('uiTitle').textContent = `STORY CORRIDOR ‧ S01 → S02 (${playerName})`;
-      document.getElementById('uiHint').textContent = '벽면 그림 가까이 다가가 스토리 회고 감상';
+      document.getElementById('uiHint').textContent = '바닥 클릭 이동 | 벽면 그림 가까이서 스토리 회고';
       document.getElementById('uiProgLabel').textContent = '스토리 회고';
-      document.getElementById('storyBanner').textContent = '🕯️ 벽면 그림 가까이 다가가 스토리 회고 감상';
+      document.getElementById('storyBanner').textContent = '🕯️ 벽면 그림 가까이 가서 스토리 회고를 마친 뒤 시즌 2 방으로 입장하세요.';
       document.getElementById('btnMemory').textContent = '🖼️ 스토리 회고 [Space]';
       document.getElementById('btnEnterS2').textContent = '🚪 시즌 2 방 입장';
       document.getElementById('gateTitle').textContent = '시즌 2 3D 방으로 이동';
-      document.getElementById('gateDesc').textContent = '모든 스토리 회고를 완료했습니다. 오프닝 영상 후 시즌 2 방으로 들어갈까요?';
+      document.getElementById('gateDesc').textContent = '스토리 회고를 완료했습니다. 오프닝 영상 후 시즌 2 방으로 들어갈까요?';
       document.getElementById('btnStayCorridor').textContent = '복도에 머무르기';
       document.getElementById('btnGoSeason2').textContent = '시즌 2 방 입장 →';
       document.getElementById('btnPrevScene').textContent = '← 이전 장면';
@@ -319,15 +312,16 @@
 
     const readScenes = new Set();
     let activeSceneIndex = 0;
+    let isReviewCompleted = false;
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.setClearColor(0x000000, 0);
     document.body.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = null; // 透明，顯示 #pageBg 背景圖
 
     const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
     scene.add(new THREE.AmbientLight(0xffffff, 1.0));
@@ -336,12 +330,7 @@
     const loader = new THREE.TextureLoader();
     const roomPlane = new THREE.Mesh(
       new THREE.PlaneGeometry(12.6, 7.1),
-      new THREE.MeshBasicMaterial({
-        color: 0xffffff,
-        transparent: true,
-        opacity: 0.5, // 走廊圖片刷淡 50%
-        alphaTest: 0.05
-      })
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, alphaTest: 0.05 })
     );
 
     function removeOuterWhiteBorder(img) {
@@ -398,7 +387,6 @@
       const cleanedTex = tex.image ? removeOuterWhiteBorder(tex.image) : tex;
       roomPlane.material.map = cleanedTex;
       roomPlane.material.color.setHex(0xffffff);
-      roomPlane.material.opacity = 0.5;
       roomPlane.material.needsUpdate = true;
     });
     roomGroup.add(roomPlane);
@@ -564,14 +552,20 @@
     let moveTarget = null, pendingSceneId = null;
     let nearestPainting = null, walkPhase = 0;
 
-    function allScenesCompleted() {
-      return readScenes.size >= rawScenes.length;
-    }
-
     function anyModalOpen() {
       return isTransitioningToS2
         || !document.getElementById('memoryModal').classList.contains('hidden')
         || !document.getElementById('gateModal').classList.contains('hidden');
+    }
+
+    function syncProgressUI() {
+      document.getElementById('uiProg').textContent = `${readScenes.size} / ${rawScenes.length}`;
+      if (readScenes.size >= rawScenes.length && !isReviewCompleted) {
+        isReviewCompleted = true;
+        document.getElementById('storyBanner').textContent = isKo
+          ? '✨ 스토리 회고를 모두 마쳤습니다! 아래 [시즌 2 방 입장] 버튼으로 이동하세요.'
+          : '✨ 已完成全部劇情回顧！可點擊下方「進入第2季房間」。';
+      }
     }
 
     function renderSceneModal(idx) {
@@ -579,7 +573,7 @@
       const sc = rawScenes[activeSceneIndex];
       readScenes.add(activeSceneIndex);
       refreshPaintingTexture(activeSceneIndex);
-      document.getElementById('uiProg').textContent = `${readScenes.size} / ${rawScenes.length}`;
+      syncProgressUI();
       document.getElementById('mTag').textContent = `SCENE 0${activeSceneIndex + 1}`;
       document.getElementById('mTitle').textContent = sc?.title || '劇情回顧';
       document.getElementById('mBody').textContent = sc?.body || '';
@@ -603,14 +597,13 @@
     document.getElementById('btnNextScene').onclick = () => { sfx.click(); renderSceneModal(activeSceneIndex + 1); };
     document.getElementById('btnStayCorridor').onclick = () => { sfx.click(); document.getElementById('gateModal').classList.add('hidden'); };
     document.getElementById('btnMemory').onclick = () => { if (nearestPainting) openSceneModal(nearestPainting.userData.spec.id); };
-    document.getElementById('btnEnterS2').onclick = () => { if (allScenesCompleted()) openGate(); };
+    document.getElementById('btnEnterS2').onclick = () => { if (isReviewCompleted) openGate(); };
 
     window.addEventListener('keydown', e => {
       keys[e.key.toLowerCase()] = true;
       if (e.key === ' ' && !anyModalOpen()) {
         e.preventDefault();
         if (nearestPainting) openSceneModal(nearestPainting.userData.spec.id);
-        else if (allScenesCompleted()) openGate();
       }
     });
     window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
@@ -736,13 +729,12 @@
         }
       });
 
-      const doneReview = allScenesCompleted();
       const prompt = document.getElementById('prompt');
       const btnMem = document.getElementById('btnMemory');
       const btnEnter = document.getElementById('btnEnterS2');
       btnMem.classList.toggle('hidden', !nearestPainting);
-      btnEnter.classList.toggle('hidden', !doneReview);
-      prompt.classList.toggle('hidden', anyModalOpen() || (!nearestPainting && !doneReview));
+      btnEnter.classList.toggle('hidden', !isReviewCompleted);
+      prompt.classList.toggle('hidden', anyModalOpen() || (!nearestPainting && !isReviewCompleted));
 
       renderer.render(scene, camera);
     }

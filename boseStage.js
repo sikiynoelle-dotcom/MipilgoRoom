@@ -73,7 +73,7 @@ window.BOSS_STAGE_DATA = {
       question: `給仁涉
 聽說聖誕老人只會去找乖孩子，所以呢，如果今天那傢伙不來話—我就親自去找你吧^^
 Merry Christmas
-其中，???是下列哪一個`
+其中，???是下列哪一個`,
       options: [
         '乖孩子',
         '好孩子',

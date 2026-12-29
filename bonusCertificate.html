@@ -5,7 +5,548 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" href="data:," />
   <title>Bonus Certificate — 《確定故意的戀愛史》</title>
+  <script src="https://cdn.tailwindcss.com"></script><!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>Bonus Certificate — 《確定故意的戀愛史》</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; user-select: none; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background: #fdeef2;
+      color: #4a2c38;
+      font-family: 'Noto Sans TC', 'Noto Sans KR', sans-serif;
+      position: relative;
+    }
+    .hidden { display: none !important; }
+
+    /* 房間前景：保留原始清晰度，用 multiply 濾掉純白底色融入淡粉背景 */
+    #roomStage {
+      position: fixed;
+      inset: 0;
+      background-color: transparent;
+      background-image: url('./img/bounsRoom.jpeg');
+      background-position: center center;
+      background-size: contain;
+      background-repeat: no-repeat;
+      mix-blend-mode: multiply;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* 床上的照片提示按鈕（縮小為精巧尺寸） */
+    #bedPhotoSpot {
+      position: fixed;
+      left: 31%;
+      top: 41%;
+      transform: translate(-50%, -50%);
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      background: transparent;
+      border: none;
+      padding: 0;
+    }
+    .bed-photo-card {
+      width: 24px;
+      height: 18px;
+      border-radius: 4px;
+      border: 1.5px solid #fff7fa;
+      outline: 1px solid #d97b93;
+      background: linear-gradient(135deg, #ffe5ec 0%, #f8c8d8 100%);
+      box-shadow: 0 3px 8px rgba(176, 78, 108, 0.38);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      line-height: 1;
+      animation: photoPulse 2.2s ease-in-out infinite;
+      transition: transform 0.15s ease;
+    }
+    #bedPhotoSpot:hover .bed-photo-card {
+      transform: scale(1.2);
+    }
+    .bed-photo-tip {
+      background: rgba(122, 48, 74, 0.92);
+      color: #fff5f8;
+      border: 1px solid #ffd6e2;
+      border-radius: 999px;
+      padding: 1.5px 6px;
+      font-size: 9px;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(122, 48, 74, 0.25);
+    }
+    @keyframes photoPulse {
+      0%, 100% { box-shadow: 0 2px 8px rgba(217, 123, 147, 0.45); }
+      50% { box-shadow: 0 2px 14px rgba(235, 110, 148, 0.9); }
+    }
+
+    /* 頂部列 */
+    #topBar {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .pill-btn {
+      pointer-events: auto;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: rgba(255, 245, 248, 0.94);
+      border: 2px solid #e3a6b8;
+      color: #7a304a;
+      font-weight: 900;
+      font-size: 12px;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(150, 72, 98, 0.14);
+    }
+    .pill-btn:hover { background: #ffe4ec; }
+
+    /* 卷軸式證書容器（往上對齊、可捲動且不截斷底部） */
+    #scrollOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 52px 14px 28px;
+      pointer-events: none;
+      overflow-y: auto;
+    }
+    .scroll-wrapper {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 520px;
+      transform-origin: top center;
+      transition: max-height 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .scroll-wrapper.collapsed {
+      max-height: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .scroll-wrapper.expanded {
+      max-height: 1800px;
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .scroll-roller {
+      height: 18px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #d993a8 0%, #ffe6ee 35%, #e59eb3 70%, #c97d95 100%);
+      border: 2px solid #a85c75;
+      box-shadow: 0 4px 10px rgba(138, 63, 88, 0.25);
+    }
+
+    .bonus-cert-sheet {
+      background-color: #fff6f9;
+      background-image: url('./img/Certificate/bouns.jpeg');
+      background-size: 100% 100%;
+      background-repeat: no-repeat;
+      border-left: 3px solid #eab3c3;
+      border-right: 3px solid #eab3c3;
+      padding: 24px 26px 20px;
+      text-align: center;
+      color: #4a2c38;
+      box-shadow: 0 18px 40px rgba(145, 65, 92, 0.24);
+    }
+    .bonus-inner-card {
+      background: rgba(255, 245, 249, 0.93);
+      border: 2px solid #f0bfd0;
+      border-radius: 14px;
+      padding: 14px 14px;
+      margin-top: 10px;
+    }
+    .bonus-avatar-box {
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 8px;
+      border-radius: 14px;
+      border: 3px solid #e08ca6;
+      background: #fff0f5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .bonus-avatar-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      image-rendering: pixelated;
+    }
+    .bonus-badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+      margin-top: 10px;
+    }
+    .bonus-badge {
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 900;
+      color: #fff;
+    }
+    .bonus-quote {
+      margin-top: 10px;
+      background: rgba(255, 245, 249, 0.94);
+      border: 2px solid #f0bfd0;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: #5c3746;
+      text-align: left;
+    }
+    .bonus-video-btn {
+      margin-top: 12px;
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 2px solid #9e4b67;
+      background: linear-gradient(180deg, #f48fb1 0%, #d8648c 100%);
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #9e4b67;
+      transition: transform 0.08s ease, filter 0.12s ease;
+    }
+    .bonus-video-btn:hover { filter: brightness(1.04); transform: translateY(-1px); }
+    .bonus-video-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #9e4b67; }
+
+    /* Bonus 特別影片遮罩 */
+    #bonusVideoOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(34, 15, 23, 0.96);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      gap: 16px;
+    }
+    #bonusVideoOverlay.active { display: flex; }
+    #bonusVideo {
+      width: 100%;
+      max-width: 960px;
+      max-height: 76vh;
+      border-radius: 12px;
+      border: 3px solid #f7bfd0;
+      background: #000;
+    }
+    #videoActions {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .video-action-btn {
+      padding: 11px 22px;
+      border-radius: 10px;
+      border: 2px solid #ffd6e4;
+      background: #d8648c;
+      color: #fff;
+      font-weight: 900;
+      font-size: 14px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .video-action-btn.secondary {
+      background: rgba(255, 240, 246, 0.18);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="roomStage" aria-hidden="true"></div>
+
+  <!-- 頂部控制列 -->
+  <div id="topBar">
+    <div class="flex gap-2">
+      <a id="btnLobby" href="./index.html" class="pill-btn">🏠 大廳</a>
+      <button id="btnToggleScroll" type="button" class="pill-btn hidden">📜 收合卷軸</button>
+    </div>
+    <button id="btnLangToggle" type="button" class="pill-btn">中 / 한</button>
+  </div>
+
+  <!-- 床上的照片提示按鈕（點擊領取證書） -->
+  <button id="bedPhotoSpot" type="button" aria-label="點擊床上的照片領取證書">
+    <div class="bed-photo-card">💌</div>
+    <div id="bedPhotoTip" class="bed-photo-tip">點擊床上的照片領取 Bonus 證書</div>
+  </button>
+
+  <!-- 卷軸式 Bonus 證書（預設隱藏，收合時完全收起不留殘影） -->
+  <div id="scrollOverlay" class="hidden">
+    <div id="scrollWrapper" class="scroll-wrapper collapsed">
+      <div class="scroll-roller"></div>
+
+      <div class="bonus-cert-sheet">
+        <div class="text-[11px] font-black tracking-[0.16em] text-[#b85476]">
+          BONUS EDITION ✦ EXHIBITION COMPLETE
+        </div>
+        <h1 id="certTitle" class="text-xl sm:text-2xl font-black text-[#5c2c3d] leading-snug mt-1">
+          《確定故意的戀愛史》<br>Bonus 記憶展間通關紀念證書
+        </h1>
+        <div class="w-36 h-[2px] bg-[#e5a6ba] mx-auto mt-2"></div>
+
+        <div class="bonus-inner-card">
+          <div class="bonus-avatar-box">
+            <img id="certAvatarImg" src="./img/avatar_inseop.png" alt="玩家選擇角色" />
+          </div>
+
+          <div id="certHonor" class="text-xs font-bold text-[#9c5a70]">榮譽觀展人</div>
+          <div id="certGuardian" class="text-xl sm:text-2xl font-black text-[#4a2332] mt-0.5">
+            仁涉的筆記本守護者
+          </div>
+          <div id="certAvatarLine" class="text-xs sm:text-sm font-black text-[#b85476] mt-1">
+            化身：崔仁涉 (一般通關挑戰)
+          </div>
+
+          <div class="bonus-badges">
+            <span id="badgeS1" class="bonus-badge bg-[#4f8a74]">✔ S1 秘密試探</span>
+            <span id="badgeS2" class="bonus-badge bg-[#6b8cae]">✔ S2 舊日真相</span>
+            <span id="badgeS3" class="bonus-badge bg-[#c46a87]">✔ S3 確定故意</span>
+          </div>
+        </div>
+
+        <div id="certQuote" class="bonus-quote">
+          「從最初懷抱著各自秘密的『未必故意』，到看清彼此心意後明知故犯的『確定故意』——感謝你陪著李偶然與崔仁涉走過這三季的喜怒哀樂，見證小彼得與菲利浦跨越多年的雙向奔赴！」
+        </div>
+
+        <button id="btnWatchBonusVideo" type="button" class="bonus-video-btn">
+          🎬 觀看 bonus 特別影片
+        </button>
+      </div>
+
+      <div class="scroll-roller"></div>
+    </div>
+  </div>
+
+  <!-- Bonus 特別影片播放遮罩 -->
+  <div id="bonusVideoOverlay" role="dialog" aria-modal="true">
+    <video id="bonusVideo" src="./video/bounsending.mp4" playsinline preload="auto" controls></video>
+    <div id="videoActions">
+      <button id="btnSkipBonusVideo" type="button" class="video-action-btn secondary">跳過 →</button>
+      <a id="btnBackLobbyAfterVideo" href="./index.html" class="video-action-btn hidden">🏠 回到大廳</a>
+    </div>
+  </div>
+
+  <script src="./avatars_3d.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    let lang = params.get('lang') || (() => {
+      try { return localStorage.getItem('pixel_gallery_lang') || 'zh'; } catch (e) { return 'zh'; }
+    })();
+
+    const playerName = (params.get('name') || (() => {
+      try { return localStorage.getItem('pixel_gallery_3d_nickname') || ''; } catch (e) { return ''; }
+    })() || (lang === 'ko' ? '인섭의 노트' : '仁涉的筆記本')).trim();
+
+    const avatarIdParam = params.get('avatarId') ?? (() => {
+      try { return localStorage.getItem('pixel_gallery_3d_avatar_id') || '1'; } catch (e) { return '1'; }
+    })();
+
+    const modeParam = params.get('mode') || '';
+    const isBossCleared = modeParam === 'boss' || (() => {
+      try { return sessionStorage.getItem('mipilgo_boss_cleared') === '1'; } catch (e) { return false; }
+    })();
+
+    const FALLBACK_CHARS = {
+      '0': { nameZh: '李偶然', nameKo: '이우연', img: './img/avatar_wooyeon.png' },
+      '1': { nameZh: '崔仁涉', nameKo: '최인섭', img: './img/avatar_inseop.png' },
+      '2': { nameZh: '菲利浦', nameKo: '필립',   img: './img/avatar_philip.png' },
+      '3': { nameZh: '小彼得', nameKo: '피터',   img: './img/avatar_peter.png' }
+    };
+
+    function resolveCharacter(isKo) {
+      const key = String(avatarIdParam);
+      if (Array.isArray(window.AVATAR_3D_POOL)) {
+        const hit = window.AVATAR_3D_POOL.find(c => String(c.avatarId) === key || c.id === key);
+        if (hit) {
+          const cleanZh = (hit.nameZh || '').replace(/^(大明星|經紀人)\s*/, '');
+          return {
+            name: isKo ? (hit.nameKo || cleanZh) : cleanZh,
+            img: hit.directions?.front || hit.imageUrl || './img/avatar_inseop.png'
+          };
+        }
+      }
+      const fb = FALLBACK_CHARS[key] || FALLBACK_CHARS[
+        { wooyeon: '0', inseop: '1', philip: '2', peter: '3' }[key] || '1'
+      ];
+      return { name: isKo ? fb.nameKo : fb.nameZh, img: fb.img };
+    }
+
+    let isOpen = false;
+    let isCollapsed = true;
+    let hideTimer = null;
+
+    function applyLanguage() {
+      const isKo = lang === 'ko';
+      const charInfo = resolveCharacter(isKo);
+      const lobbyUrl = `./index.html?lang=${encodeURIComponent(lang)}`;
+
+      document.documentElement.lang = isKo ? 'ko' : 'zh-Hant';
+      document.title = isKo
+        ? 'Bonus 수료증 — 《확실한 고의의 연애사》'
+        : 'Bonus Certificate — 《確定故意的戀愛史》';
+
+      document.getElementById('btnLobby').href = lobbyUrl;
+      document.getElementById('btnBackLobbyAfterVideo').href = lobbyUrl;
+      document.getElementById('btnLangToggle').textContent = isKo ? '中文' : '한국어';
+
+      document.getElementById('bedPhotoTip').textContent = isKo
+        ? '침대 위 사진을 눌러 Bonus 수료증 받기'
+        : '點擊床上的照片領取 Bonus 證書';
+
+      document.getElementById('certTitle').innerHTML = isKo
+        ? '《확실한 고의의 연애사》<br>Bonus 기억 전시관 완주 수료증'
+        : '《確定故意的戀愛史》<br>Bonus 記憶展間通關紀念證書';
+
+      document.getElementById('certHonor').textContent = isKo ? '명예 관람객' : '榮譽觀展人';
+      document.getElementById('certGuardian').textContent = isKo
+        ? `${playerName} 수호자`
+        : `${playerName}守護者`;
+
+      const modeText = isBossCleared
+        ? (isKo ? '보스 퀴즈 클리어' : '魔王挑戰通關')
+        : (isKo ? '일반 통관 도전' : '一般通關挑戰');
+      document.getElementById('certAvatarLine').textContent = isKo
+        ? `아바타 : ${charInfo.name} (${modeText})`
+        : `化身：${charInfo.name} (${modeText})`;
+
+      document.getElementById('badgeS1').textContent = isKo ? '✔ S1 비밀 탐색' : '✔ S1 秘密試探';
+      document.getElementById('badgeS2').textContent = isKo ? '✔ S2 과거 진실' : '✔ S2 舊日真相';
+      document.getElementById('badgeS3').textContent = isKo ? '✔ S3 확실한 고의' : '✔ S3 確定故意';
+
+      document.getElementById('certQuote').textContent = isKo
+        ? '「각자의 비밀을 품었던 『필연적이지 않았던 연애사』에서 서로의 마음을 확인한 뒤 일부러 선택한 『확실한 고의』까지——이우연과 최인섭의 사계절을 함께해 주시고, 꼬마 피터와 필립이 이어 온 오랜 쌍방향 진심을 지켜봐 주셔서 감사합니다!」'
+        : '「從最初懷抱著各自秘密的『未必故意』，到看清彼此心意後明知故犯的『確定故意』——感謝你陪著李偶然與崔仁涉走過這三季的喜怒哀樂，見證小彼得與菲利浦跨越多年的雙向奔赴！」';
+
+      document.getElementById('btnWatchBonusVideo').textContent = isKo
+        ? '🎬 bonus 특별 영상 보기'
+        : '🎬 觀看 bonus 特別影片';
+
+      document.getElementById('btnSkipBonusVideo').textContent = isKo ? '건너뛰기 →' : '跳過 →';
+      document.getElementById('btnBackLobbyAfterVideo').textContent = isKo ? '🏠 로비로 돌아가기' : '🏠 回到大廳';
+
+      const toggleBtn = document.getElementById('btnToggleScroll');
+      toggleBtn.textContent = isCollapsed
+        ? (isKo ? '📜 두루마리 펼치기' : '📜 展開卷軸')
+        : (isKo ? '📜 두루마리 접기' : '📜 收合卷軸');
+
+      const avatarImg = document.getElementById('certAvatarImg');
+      avatarImg.src = charInfo.img;
+      avatarImg.alt = charInfo.name;
+    }
+
+    function openScrollCertificate() {
+      if (hideTimer) {
+        clearTimeout(hideTimer);
+        hideTimer = null;
+      }
+      const overlay = document.getElementById('scrollOverlay');
+      const wrapper = document.getElementById('scrollWrapper');
+      const toggleBtn = document.getElementById('btnToggleScroll');
+      overlay.classList.remove('hidden');
+      toggleBtn.classList.remove('hidden');
+      isOpen = true;
+      isCollapsed = false;
+      requestAnimationFrame(() => {
+        wrapper.classList.remove('collapsed');
+        wrapper.classList.add('expanded');
+      });
+      applyLanguage();
+    }
+
+    function toggleScrollCollapse() {
+      if (!isOpen) return;
+      const overlay = document.getElementById('scrollOverlay');
+      const wrapper = document.getElementById('scrollWrapper');
+      if (hideTimer) {
+        clearTimeout(hideTimer);
+        hideTimer = null;
+      }
+      isCollapsed = !isCollapsed;
+      if (isCollapsed) {
+        wrapper.classList.remove('expanded');
+        wrapper.classList.add('collapsed');
+        hideTimer = setTimeout(() => {
+          overlay.classList.add('hidden');
+        }, 480);
+      } else {
+        overlay.classList.remove('hidden');
+        requestAnimationFrame(() => {
+          wrapper.classList.remove('collapsed');
+          wrapper.classList.add('expanded');
+        });
+      }
+      applyLanguage();
+    }
+
+    document.getElementById('bedPhotoSpot').onclick = openScrollCertificate;
+    document.getElementById('btnToggleScroll').onclick = toggleScrollCollapse;
+    document.getElementById('btnLangToggle').onclick = () => {
+      lang = lang === 'ko' ? 'zh' : 'ko';
+      try { localStorage.setItem('pixel_gallery_lang', lang); } catch (e) {}
+      applyLanguage();
+    };
+
+    const videoOverlay = document.getElementById('bonusVideoOverlay');
+    const bonusVideo = document.getElementById('bonusVideo');
+    const btnSkipVideo = document.getElementById('btnSkipBonusVideo');
+    const btnBackLobbyAfterVideo = document.getElementById('btnBackLobbyAfterVideo');
+
+    function onBonusVideoFinished() {
+      btnSkipVideo.classList.add('hidden');
+      btnBackLobbyAfterVideo.classList.remove('hidden');
+    }
+
+    document.getElementById('btnWatchBonusVideo').onclick = () => {
+      btnSkipVideo.classList.remove('hidden');
+      btnBackLobbyAfterVideo.classList.add('hidden');
+      videoOverlay.classList.add('active');
+      bonusVideo.currentTime = 0;
+      const p = bonusVideo.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    };
+
+    bonusVideo.addEventListener('ended', onBonusVideoFinished);
+    btnSkipVideo.onclick = () => {
+      try { bonusVideo.pause(); } catch (e) {}
+      onBonusVideoFinished();
+    };
+
+    applyLanguage();
+  </script>
+</body>
+</html>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; user-select: none; }

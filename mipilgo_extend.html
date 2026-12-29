@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>《未必故意的戀愛史》特別篇 — 通關證書與魔王挑戰</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; user-select: none; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #312944 0%, #1b1726 65%, #120f1a 100%);
+      color: #f7f2e7;
+      font-family: 'Noto Sans TC', 'Noto Sans KR', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .panel {
+      width: 100%;
+      max-width: 760px;
+      background: #231f2e;
+      border: 4px solid #e7d3a3;
+      border-radius: 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      padding: 28px;
+    }
+    .hidden { display: none !important; }
+
+    /* 證書卡片本體（套用隨機 4 擇 1 花邊底圖） */
+    .cert-sheet {
+      position: relative;
+      width: 100%;
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 46px 40px 38px;
+      border-radius: 10px;
+      background-color: #fbf6ec;
+      background-size: 100% 100%;
+      background-repeat: no-repeat;
+      color: #2c241d;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+      text-align: center;
+    }
+    .cert-inner-card {
+      background: rgba(251, 244, 226, 0.94);
+      border: 2px solid #d4b98c;
+      border-radius: 12px;
+      padding: 22px 20px;
+      margin-top: 14px;
+    }
+    .cert-avatar-frame {
+      width: 128px;
+      height: 128px;
+      margin: 0 auto 12px;
+      border-radius: 14px;
+      border: 4px solid #c99a48;
+      background: #1b1826;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
+    }
+    .cert-avatar-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      image-rendering: pixelated;
+    }
+    .cert-badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .cert-badge {
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: 0.02em;
+    }
+    .cert-quote-box {
+      margin-top: 14px;
+      background: rgba(251, 244, 226, 0.94);
+      border: 2px solid #d4b98c;
+      border-radius: 12px;
+      padding: 16px 18px;
+      font-size: 13.5px;
+      line-height: 1.75;
+      color: #3a2f25;
+      text-align: left;
+    }
+    .cert-replay-btn {
+      margin-top: 18px;
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 10px;
+      border: 3px solid #2b2118;
+      background: linear-gradient(180deg, #e5ad4c 0%, #c88a2b 100%);
+      color: #1f1710;
+      font-weight: 900;
+      font-size: 16px;
+      box-shadow: 0 5px 0 #4d3514;
+      cursor: pointer;
+      transition: transform 0.08s ease, filter 0.12s ease;
+    }
+    .cert-replay-btn:hover {
+      filter: brightness(1.05);
+      transform: translateY(-1px);
+    }
+    .cert-replay-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #4d3514;
+    }
+
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 2px solid #6b5d82;
+      background: #2f2940;
+      color: #f7f2e7;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .opt-btn:hover {
+      border-color: #f6c959;
+      background: #3d3554;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 頂部快速返回 -->
+  <div class="fixed top-3 left-3 flex gap-2 z-20">
+    <a id="btnLobby" href="./index.html" class="px-3 py-1.5 rounded-lg bg-[#52796f] hover:bg-[#618d82] text-white font-bold text-xs shadow">🏠 大廳</a>
+    <a id="btnBackCorridor" href="./corridor_s3end.html" class="px-3 py-1.5 rounded-lg bg-[#3a334e] hover:bg-[#4c4366] text-white font-bold text-xs shadow">← 結局走廊</a>
+  </div>
+
+  <!-- 1. 初始選擇對話框 -->
+  <div id="choiceModal" class="panel text-center">
+    <div class="text-xs font-black tracking-widest text-[#ff758f] mb-2">CONGRATULATIONS ‧ ALL CLEAR</div>
+    <h1 id="choiceTitle" class="text-2xl sm:text-3xl font-black text-[#f6c959] mb-3">恭喜走完全三季記憶長廊！</h1>
+    <p id="choiceDesc" class="text-sm text-[#ddd3c0] mb-6 leading-relaxed">
+      所有的「未必故意」，最終都成了「確定故意」。<br>請選擇你接下來要前往的選項：
+    </p>
+    <div class="flex flex-col sm:flex-row gap-4 justify-center">
+      <button id="btnChooseCert" type="button"
+        class="flex-1 px-6 py-4 rounded-xl bg-[#f6c959] hover:bg-[#ffd670] text-[#1f1a14] font-black text-base border-2 border-[#1f1a14] shadow-lg transition">
+        📜 領取完成證書
+      </button>
+      <button id="btnChooseBoss" type="button"
+        class="flex-1 px-6 py-4 rounded-xl bg-[#e63946] hover:bg-[#ff4d5a] text-white font-black text-base border-2 border-[#1f1a14] shadow-lg transition">
+        🔥 魔王問題挑戰
+      </button>
+    </div>
+  </div>
+
+  <!-- 2. 完成證書區 -->
+  <div id="certPanel" class="panel hidden">
+    <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
+      <div>
+        <div id="certBorderTag" class="text-xs font-black text-[#f6c959]">BORDER: RANDOM</div>
+        <h2 id="certHeading" class="text-xl font-black">全三季記憶展間通關紀念證書</h2>
+      </div>
+      <div class="flex gap-2">
+        <button id="btnRerollBorder" type="button" class="px-3 py-1.5 rounded bg-[#52796f] hover:bg-[#618d82] text-white font-bold text-xs">🎲 換花邊</button>
+        <button id="btnDownloadCert" type="button" class="px-3 py-1.5 rounded bg-[#2a9d8f] hover:bg-[#34b3a4] text-white font-bold text-xs">⬇️ 下載 PNG</button>
+        <button id="btnCertBack" type="button" class="px-3 py-1.5 rounded bg-[#3a334e] text-white font-bold text-xs">← 返回選擇</button>
+      </div>
+    </div>
+
+    <div id="certSheet" class="cert-sheet">
+      <div class="text-[11px] font-black tracking-[0.18em] text-[#9e4747] leading-snug">
+        UNINTENTIONAL LOVE STORY ✦ EXHIBITION COMPLETE
+      </div>
+      <h3 class="text-2xl sm:text-[28px] font-black text-[#1d1814] leading-tight mt-1.5">
+        《確定故意的戀愛史》<br>全三季記憶展間通關紀念證書
+      </h3>
+      <div class="w-44 h-[2px] bg-[#cbb086] mx-auto mt-3"></div>
+
+      <div class="cert-inner-card">
+        <div class="cert-avatar-frame">
+          <img id="certAvatarImg" src="./img/avatar_inseop.png" alt="玩家選擇角色" />
+        </div>
+
+        <div class="text-xs font-bold text-[#7c6650] mb-0.5">榮譽觀展人</div>
+        <div id="certPlayerName" class="text-2xl font-black text-[#1d1814]">仁涉的筆記本</div>
+        <div id="certAvatarLine" class="text-xs sm:text-sm font-black text-[#9e4747] mt-1">
+          化身：崔仁涉 (一般通關挑戰)
+        </div>
+
+        <div class="cert-badges">
+          <span class="cert-badge bg-[#2d6a4f]">✔ S1 秘密試探</span>
+          <span class="cert-badge bg-[#3d5a80]">✔ S2 舊日真相</span>
+          <span class="cert-badge bg-[#9e4747]">✔ S3 確定故意</span>
+        </div>
+      </div>
+
+      <div class="cert-quote-box">
+        「從最初懷抱著各自秘密的『未必故意』，到看清彼此心意後明知故犯的『確定故意』——感謝你陪著李偶然與崔仁涉走過這三季的喜怒哀樂，見證小彼得與菲利浦跨越多年的雙向奔赴！」
+      </div>
+
+      <button id="btnReplayFromCert" type="button" class="cert-replay-btn">
+        🎲 重新抽選像素化身再玩一次
+      </button>
+    </div>
+  </div>
+
+  <!-- 3. 魔王問題挑戰區 -->
+  <div id="bossPanel" class="panel hidden">
+    <div class="flex flex-wrap justify-between items-center gap-2 border-b border-[#4a3f5c] pb-3 mb-4">
+      <div>
+        <div id="bossTag" class="text-xs font-black text-[#ff758f]">BOSS STAGE ‧ Q1 / 3</div>
+        <h2 id="bossHeading" class="text-xl font-black text-[#f6c959]">魔王問題挑戰</h2>
+      </div>
+      <button id="btnBossBack" type="button" class="px-3 py-1.5 rounded bg-[#3a334e] text-white font-bold text-xs">← 返回選擇</button>
+    </div>
+    <div id="bossQuizBody">
+      <p id="bossQuestion" class="bg-[#181520] border border-[#4a3f5c] rounded-lg p-4 text-base font-bold leading-relaxed mb-4"></p>
+      <div id="bossOptions" class="flex flex-col gap-2.5"></div>
+      <div id="bossFeedback" class="hidden mt-4 p-3 rounded-lg text-sm font-bold"></div>
+      <div class="flex justify-end mt-4">
+        <button id="btnBossNext" type="button" class="hidden px-5 py-2 rounded-lg bg-[#f6c959] text-[#1f1a14] font-black text-sm">下一題 →</button>
+      </div>
+    </div>
+    <div id="bossResult" class="hidden text-center py-4">
+      <div class="text-3xl mb-2">👑</div>
+      <h3 id="bossResultTitle" class="text-2xl font-black text-[#f6c959] mb-2">魔王挑戰完成！</h3>
+      <p id="bossResultDesc" class="text-sm text-[#ddd3c0] mb-6"></p>
+      <div class="flex justify-center gap-3">
+        <button id="btnBossRetry" type="button" class="px-4 py-2 rounded-lg bg-[#3a334e] text-white font-bold text-sm">重新挑戰</button>
+        <button id="btnResultCert" type="button" class="px-5 py-2 rounded-lg bg-[#f6c959] text-[#1f1a14] font-black text-sm">📜 領取完成證書</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./avatars_3d.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const lang = params.get('lang') || (() => {
+      try { return localStorage.getItem('pixel_gallery_lang') || 'zh'; } catch (e) { return 'zh'; }
+    })();
+    const isKo = lang === 'ko';
+
+    const playerName = (params.get('name') || (() => {
+      try { return localStorage.getItem('pixel_gallery_3d_nickname') || ''; } catch (e) { return ''; }
+    })() || (isKo ? '방문객' : '訪客')).trim();
+
+    const avatarIdParam = params.get('avatarId') ?? (() => {
+      try { return localStorage.getItem('pixel_gallery_3d_avatar_id') || '1'; } catch (e) { return '1'; }
+    })();
+
+    const modeParam = params.get('mode') || 'normal';
+    const isBossCleared = modeParam === 'boss' || sessionStorage.getItem('mipilgo_boss_cleared') === '1';
+
+    const queryStr = new URLSearchParams({ lang, name: playerName, avatarId: String(avatarIdParam) }).toString();
+    const lobbyUrl = `./index.html?lang=${encodeURIComponent(lang)}`;
+    document.getElementById('btnLobby').href = lobbyUrl;
+    document.getElementById('btnBackCorridor').href = `./corridor_s3end.html?${queryStr}`;
+
+    // 四邊花邊隨機 4 擇 1
+    const BORDER_POOL = [
+      { key: 'green',  label: '花邊 1（綠）', url: './img/Certificate/green.jpeg' },
+      { key: 'orange', label: '花邊 2（橘）', url: './img/Certificate/orange.jpeg' },
+      { key: 'pink',   label: '花邊 3（粉）', url: './img/Certificate/pink.jpeg' },
+      { key: 'yellow', label: '花邊 4（黃）', url: './img/Certificate/yellow.jpeg' }
+    ];
+    let currentBorder = BORDER_POOL[Math.floor(Math.random() * BORDER_POOL.length)];
+
+    // 角色對照（優先吃 avatars_3d.js，再 fallback 內建 4 人）
+    const FALLBACK_CHARS = {
+      '0': { id: 'wooyeon', nameZh: '李偶然', nameKo: '이우연', img: './img/avatar_wooyeon.png' },
+      '1': { id: 'inseop',  nameZh: '崔仁涉', nameKo: '최인섭', img: './img/avatar_inseop.png' },
+      '2': { id: 'philip',  nameZh: '菲利浦', nameKo: '필립',   img: './img/avatar_philip.png' },
+      '3': { id: 'peter',   nameZh: '小彼得', nameKo: '피터',   img: './img/avatar_peter.png' }
+    };
+
+    function resolveSelectedCharacter() {
+      const key = String(avatarIdParam);
+      if (Array.isArray(window.AVATAR_3D_POOL)) {
+        const hit = window.AVATAR_3D_POOL.find(c => String(c.avatarId) === key || c.id === key);
+        if (hit) {
+          const cleanZh = (hit.nameZh || '').replace(/^(大明星|經紀人)\s*/, '');
+          return {
+            name: isKo ? (hit.nameKo || cleanZh) : cleanZh,
+            img: hit.directions?.front || hit.imageUrl || './img/avatar_inseop.png'
+          };
+        }
+      }
+      const fb = FALLBACK_CHARS[key] || FALLBACK_CHARS[
+        { wooyeon: '0', inseop: '1', philip: '2', peter: '3' }[key] || '1'
+      ];
+      return { name: isKo ? fb.nameKo : fb.nameZh, img: fb.img };
+    }
+
+    const selectedChar = resolveSelectedCharacter();
+
+    function applyCertificateView() {
+      const sheet = document.getElementById('certSheet');
+      sheet.style.backgroundImage = `url("${currentBorder.url}")`;
+      document.getElementById('certBorderTag').textContent = `BORDER: ${currentBorder.label}`;
+
+      const avatarImg = document.getElementById('certAvatarImg');
+      avatarImg.src = selectedChar.img;
+      avatarImg.alt = selectedChar.name;
+
+      document.getElementById('certPlayerName').textContent = playerName;
+
+      const modeText = isBossCleared
+        ? (isKo ? '보스 퀴즈 클리어' : '魔王挑戰通關')
+        : (isKo ? '일반 클리어 도전' : '一般通關挑戰');
+      document.getElementById('certAvatarLine').textContent = isKo
+        ? `아바타 : ${selectedChar.name} (${modeText})`
+        : `化身：${selectedChar.name} (${modeText})`;
+    }
+
+    function rerollBorder() {
+      const candidates = BORDER_POOL.filter(b => b.key !== currentBorder.key);
+      currentBorder = candidates[Math.floor(Math.random() * candidates.length)] || BORDER_POOL[0];
+      applyCertificateView();
+    }
+
+    // 面板切換
+    const choiceModal = document.getElementById('choiceModal');
+    const certPanel = document.getElementById('certPanel');
+    const bossPanel = document.getElementById('bossPanel');
+
+    function showPanel(target) {
+      choiceModal.classList.toggle('hidden', target !== 'choice');
+      certPanel.classList.toggle('hidden', target !== 'cert');
+      bossPanel.classList.toggle('hidden', target !== 'boss');
+      if (target === 'cert') applyCertificateView();
+      if (target === 'boss') startBossQuiz();
+    }
+
+    document.getElementById('btnChooseCert').onclick = () => showPanel('cert');
+    document.getElementById('btnChooseBoss').onclick = () => showPanel('boss');
+    document.getElementById('btnCertBack').onclick = () => showPanel('choice');
+    document.getElementById('btnBossBack').onclick = () => showPanel('choice');
+    document.getElementById('btnResultCert').onclick = () => showPanel('cert');
+    document.getElementById('btnRerollBorder').onclick = rerollBorder;
+
+    document.getElementById('btnReplayFromCert').onclick = () => {
+      window.location.href = lobbyUrl;
+    };
+
+    // 下載證書 PNG（將花邊底圖 + 角色頭像 + 文字合成到 Canvas）
+    document.getElementById('btnDownloadCert').onclick = async () => {
+      const W = 1080, H = 1520;
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      const loadImg = (src) => new Promise((resolve) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = src;
+      });
+
+      const [borderImg, avatarImg] = await Promise.all([
+        loadImg(currentBorder.url),
+        loadImg(selectedChar.img)
+      ]);
+
+      ctx.fillStyle = '#fbf6ec';
+      ctx.fillRect(0, 0, W, H);
+      if (borderImg) ctx.drawImage(borderImg, 0, 0, W, H);
+
+      // 內卡
+      ctx.fillStyle = 'rgba(251, 244, 226, 0.95)';
+      ctx.strokeStyle = '#d4b98c';
+      ctx.lineWidth = 4;
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#9e4747';
+      ctx.font = '900 22px "Noto Sans TC", "Noto Sans KR", sans-serif';
+      ctx.fillText('UNINTENTIONAL LOVE STORY ✦ EXHIBITION COMPLETE', W / 2, 165);
+
+      ctx.fillStyle = '#1d1814';
+      ctx.font = '900 54px "Noto Sans TC", "Noto Sans KR", sans-serif';
+      ctx.fillText('《確定故意的戀愛史》', W / 2, 238);
+      ctx.fillText('全三季記憶展間通關紀念證書', W / 2, 304);
+
+      ctx.fillRect(140, 355, 800, 620);
+      ctx.strokeRect(140, 355, 800, 620);
+
+      if (avatarImg) {
+        ctx.fillStyle = '#1b1826';
+        ctx.fillRect(W / 2 - 120, 392, 240, 240);
+        ctx.strokeStyle = '#c99a48';
+        ctx.lineWidth = 8;
+        ctx.strokeRect(W / 2 - 120, 392, 240, 240);
+        ctx.drawImage(avatarImg, W / 2 - 112, 400, 224, 224);
+      }
+
+      ctx.fillStyle = '#7c6650';
+      ctx.font = '700 26px "Noto Sans TC", "Noto Sans KR", sans-serif';
+      ctx.fillText('榮譽觀展人', W / 2, 682);
+
+      ctx.fillStyle = '#1d1814';
+      ctx.font = '900 52px "Noto Sans TC", "Noto Sans KR", sans-serif';
+      ctx.fillText(playerName, W / 2, 745);
+
+      ctx.fillStyle = '#9e4747';
+      ctx.font = '900 32px "Noto Sans TC", "Noto Sans KR", sans-serif';
+      const modeLabel = isBossCleared ? '魔王挑戰通關' : '一般通關挑戰';
+      ctx.fillText(`化身：${selectedChar.name} (${modeLabel})`, W / 2, 802);
+
+      const badges = [
+        { text: '✔ S1 秘密試探', color: '#2d6a4f', x: 310 },
+        { text: '✔ S2 舊日真相', color: '#3d5a80', x: 540 },
+        { text: '✔ S3 確定故意', color: '#9e4747', x: 770 }
+      ];
+      badges.forEach((b) => {
+        ctx.fillStyle = b.color;
+        ctx.fillRect(b.x - 95, 855, 190, 56);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 22px "Noto Sans TC", "Noto Sans KR", sans-serif';
+        ctx.fillText(b.text, b.x, 891);
+      });
+
+      ctx.fillStyle = 'rgba(251, 244, 226, 0.95)';
+      ctx.strokeStyle = '#d4b98c';
+      ctx.lineWidth = 4;
+      ctx.fillRect(140, 1005, 800, 210);
+      ctx.strokeRect(140, 1005, 800, 210);
+
+      ctx.fillStyle = '#3a2f25';
+      ctx.font = '700 28px "Noto Sans TC", "Noto Sans KR", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('「從最初懷抱著各自秘密的『未必故意』，到看清彼此心意', 175, 1068);
+      ctx.fillText('後明知故犯的『確定故意』——感謝你陪著李偶然與崔仁涉', 175, 1114);
+      ctx.fillText('走過這三季的喜怒哀樂，見證小彼得與菲利浦跨越多年的', 175, 1160);
+      ctx.fillText('雙向奔赴！」', 175, 1202);
+
+      const link = document.createElement('a');
+      link.download = `certificate_${currentBorder.key}_${playerName}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    };
+
+    // 魔王問題挑戰（簡化保留）
+    const BOSS_QUESTIONS = [
+      {
+        q: '從夏威夷回韓國的車上，李偶然兌現賭約叫金代表什麼？',
+        opts: ['社長大人', '爸爸', '代表', '哥哥'],
+        ans: 1,
+        exp: '李偶然先前打賭如果跟仁涉交往就要叫金代表「爸爸」。'
+      },
+      {
+        q: '李偶然在轉交給崔仁涉的照片背面寫了哪句話？',
+        opts: ['I love you', 'Enjoy your vacation', 'Keep a memory green', 'See you soon'],
+        ans: 1,
+        exp: '照片背面寫的是溫柔的「Enjoy your vacation」。'
+      },
+      {
+        q: '崔仁涉當初是為了取回什麼才回到屋塔房？',
+        opts: ['向日葵', '含羞草', '玫瑰花', '薰衣草'],
+        ans: 1,
+        exp: '他是為了取回心愛的含羞草才回去的。'
+      }
+    ];
+    let bossIdx = 0, bossScore = 0, bossAnswered = false;
+
+    function startBossQuiz() {
+      bossIdx = 0; bossScore = 0;
+      document.getElementById('bossQuizBody').classList.remove('hidden');
+      document.getElementById('bossResult').classList.add('hidden');
+      renderBossQuestion();
+    }
+
+    function renderBossQuestion() {
+      bossAnswered = false;
+      const item = BOSS_QUESTIONS[bossIdx];
+      document.getElementById('bossTag').textContent = `BOSS STAGE ‧ Q${bossIdx + 1} / ${BOSS_QUESTIONS.length}`;
+      document.getElementById('bossQuestion').textContent = item.q;
+      const optsEl = document.getElementById('bossOptions');
+      const fbEl = document.getElementById('bossFeedback');
+      const nextBtn = document.getElementById('btnBossNext');
+      optsEl.innerHTML = ''; fbEl.classList.add('hidden'); nextBtn.classList.add('hidden');
+
+      item.opts.forEach((label, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'opt-btn';
+        b.textContent = `${['A', 'B', 'C', 'D'][i]}. ${label}`;
+        b.onclick = () => {
+          if (bossAnswered) return;
+          bossAnswered = true;
+          fbEl.classList.remove('hidden');
+          if (i === item.ans) {
+            bossScore++;
+            fbEl.style.background = '#1b4332'; fbEl.style.color = '#d8f3dc';
+            fbEl.textContent = '答對了！' + item.exp;
+          } else {
+            fbEl.style.background = '#5c162e'; fbEl.style.color = '#ffd6e0';
+            fbEl.textContent = '答錯了！正確答案是 ' + ['A', 'B', 'C', 'D'][item.ans] + ' — ' + item.exp;
+          }
+          nextBtn.textContent = bossIdx + 1 < BOSS_QUESTIONS.length ? '下一題 →' : '查看結果 →';
+          nextBtn.classList.remove('hidden');
+        };
+        optsEl.appendChild(b);
+      });
+    }
+
+    document.getElementById('btnBossNext').onclick = () => {
+      if (bossIdx + 1 < BOSS_QUESTIONS.length) {
+        bossIdx++; renderBossQuestion();
+      } else {
+        if (bossScore === BOSS_QUESTIONS.length) {
+          sessionStorage.setItem('mipilgo_boss_cleared', '1');
+        }
+        document.getElementById('bossQuizBody').classList.add('hidden');
+        document.getElementById('bossResult').classList.remove('hidden');
+        document.getElementById('bossResultDesc').textContent = `你在 ${BOSS_QUESTIONS.length} 道魔王題中答對了 ${bossScore} 題！`;
+      }
+    };
+    document.getElementById('btnBossRetry').onclick = startBossQuiz;
+  </script>
+</body>
+</html>

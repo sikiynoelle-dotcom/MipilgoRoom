@@ -20,21 +20,21 @@
     }
     .hidden { display: none !important; }
 
-    /* 房間背景（淡粉色系疊加，無玩家化身走位） */
+    /* 房間前景：保留原始清晰度，用 multiply 濾掉純白底色融入淡粉背景 */
     #roomStage {
       position: fixed;
       inset: 0;
-      background-color: #fdeef2;
-      background-image:
-        linear-gradient(180deg, rgba(255, 240, 245, 0.72) 0%, rgba(251, 224, 233, 0.78) 100%),
-        url('./img/bounsRoom.jpeg');
+      background-color: transparent;
+      background-image: url('./img/bounsRoom.jpeg');
       background-position: center center;
       background-size: contain;
       background-repeat: no-repeat;
-      z-index: 0;
+      mix-blend-mode: multiply;
+      z-index: 1;
+      pointer-events: none;
     }
 
-    /* 床上的照片提示按鈕 */
+    /* 床上的照片提示按鈕（縮小為精巧尺寸） */
     #bedPhotoSpot {
       position: fixed;
       left: 31%;
@@ -44,44 +44,45 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
+      gap: 3px;
       cursor: pointer;
       background: transparent;
       border: none;
       padding: 0;
     }
     .bed-photo-card {
-      width: 82px;
-      height: 60px;
-      border-radius: 8px;
-      border: 3px solid #fff7fa;
-      outline: 2px solid #d97b93;
+      width: 24px;
+      height: 18px;
+      border-radius: 4px;
+      border: 1.5px solid #fff7fa;
+      outline: 1px solid #d97b93;
       background: linear-gradient(135deg, #ffe5ec 0%, #f8c8d8 100%);
-      box-shadow: 0 8px 22px rgba(176, 78, 108, 0.35);
+      box-shadow: 0 3px 8px rgba(176, 78, 108, 0.38);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 26px;
+      font-size: 10px;
+      line-height: 1;
       animation: photoPulse 2.2s ease-in-out infinite;
       transition: transform 0.15s ease;
     }
     #bedPhotoSpot:hover .bed-photo-card {
-      transform: scale(1.08);
+      transform: scale(1.2);
     }
     .bed-photo-tip {
-      background: rgba(122, 48, 74, 0.94);
+      background: rgba(122, 48, 74, 0.92);
       color: #fff5f8;
-      border: 1.5px solid #ffd6e2;
+      border: 1px solid #ffd6e2;
       border-radius: 999px;
-      padding: 4px 12px;
-      font-size: 11.5px;
-      font-weight: 900;
+      padding: 1.5px 6px;
+      font-size: 9px;
+      font-weight: 700;
       white-space: nowrap;
-      box-shadow: 0 4px 12px rgba(122, 48, 74, 0.25);
+      box-shadow: 0 2px 6px rgba(122, 48, 74, 0.25);
     }
     @keyframes photoPulse {
-      0%, 100% { box-shadow: 0 8px 22px rgba(217, 123, 147, 0.4); }
-      50% { box-shadow: 0 8px 30px rgba(235, 110, 148, 0.8); }
+      0%, 100% { box-shadow: 0 2px 8px rgba(217, 123, 147, 0.45); }
+      50% { box-shadow: 0 2px 14px rgba(235, 110, 148, 0.9); }
     }
 
     /* 頂部列 */
@@ -112,34 +113,36 @@
     }
     .pill-btn:hover { background: #ffe4ec; }
 
-    /* 卷軸式證書容器（不蓋滿全屏，置中展開/收合） */
+    /* 卷軸式證書容器（收合時完全隱藏，不留殘影） */
     #scrollOverlay {
-      position: relative;
+      position: fixed;
+      inset: 0;
       z-index: 15;
-      min-height: 100vh;
-      width: 100%;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       padding: 68px 16px 36px;
       pointer-events: none;
+      overflow-y: auto;
     }
     .scroll-wrapper {
       pointer-events: auto;
       width: 100%;
       max-width: 540px;
-      transform-origin: top center;
-      transition: max-height 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+      transform-origin: center center;
+      transition: max-height 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
       overflow: hidden;
     }
     .scroll-wrapper.collapsed {
-      max-height: 64px;
-      opacity: 0.96;
+      max-height: 0;
+      opacity: 0;
+      pointer-events: none;
     }
     .scroll-wrapper.expanded {
       max-height: 1400px;
       opacity: 1;
+      pointer-events: auto;
     }
 
     .scroll-roller {
@@ -291,7 +294,7 @@
     <div id="bedPhotoTip" class="bed-photo-tip">點擊床上的照片領取 Bonus 證書</div>
   </button>
 
-  <!-- 卷軸式 Bonus 證書（預設收合未顯示，點擊床照後展開） -->
+  <!-- 卷軸式 Bonus 證書（預設隱藏，收合時完全收起不留殘影） -->
   <div id="scrollOverlay" class="hidden">
     <div id="scrollWrapper" class="scroll-wrapper collapsed">
       <div class="scroll-roller"></div>
@@ -393,7 +396,8 @@
     }
 
     let isOpen = false;
-    let isCollapsed = false;
+    let isCollapsed = true;
+    let hideTimer = null;
 
     function applyLanguage() {
       const isKo = lang === 'ko';
@@ -455,6 +459,10 @@
     }
 
     function openScrollCertificate() {
+      if (hideTimer) {
+        clearTimeout(hideTimer);
+        hideTimer = null;
+      }
       const overlay = document.getElementById('scrollOverlay');
       const wrapper = document.getElementById('scrollWrapper');
       const toggleBtn = document.getElementById('btnToggleScroll');
@@ -471,10 +479,26 @@
 
     function toggleScrollCollapse() {
       if (!isOpen) return;
+      const overlay = document.getElementById('scrollOverlay');
       const wrapper = document.getElementById('scrollWrapper');
+      if (hideTimer) {
+        clearTimeout(hideTimer);
+        hideTimer = null;
+      }
       isCollapsed = !isCollapsed;
-      wrapper.classList.toggle('collapsed', isCollapsed);
-      wrapper.classList.toggle('expanded', !isCollapsed);
+      if (isCollapsed) {
+        wrapper.classList.remove('expanded');
+        wrapper.classList.add('collapsed');
+        hideTimer = setTimeout(() => {
+          overlay.classList.add('hidden');
+        }, 480);
+      } else {
+        overlay.classList.remove('hidden');
+        requestAnimationFrame(() => {
+          wrapper.classList.remove('collapsed');
+          wrapper.classList.add('expanded');
+        });
+      }
       applyLanguage();
     }
 

@@ -167,6 +167,7 @@
     const queryStr = new URLSearchParams({ lang, name: playerName, avatarId: avatarIdParam }).toString();
     const lobbyUrl = `./index.html?lang=${encodeURIComponent(lang)}`;
     const season3Url = `./season3_3d.html?${queryStr}&from=corridor_s3end`;
+    const extendUrl = `./mipilgo_extend.html?${queryStr}&from=corridor_s3end`;
 
     document.getElementById('btnLobby').href = lobbyUrl;
     document.getElementById('btnPrevRoom').href = season3Url;
@@ -175,6 +176,7 @@
     let soundMuted = false;
     let isPlayingEnding = false;
     let endingFinished = false;
+    let endingNavigated = false;
     const btnMute = document.getElementById('btnMute');
 
     function updateMuteButton() {
@@ -226,7 +228,7 @@
     window.addEventListener('keydown', () => ensureAudioContext(), { passive: true });
 
     function playEndingVideo() {
-      if (isPlayingEnding) return;
+      if (isPlayingEnding || endingNavigated) return;
       isPlayingEnding = true;
 
       document.getElementById('gateModal').classList.add('hidden');
@@ -238,8 +240,9 @@
       let fallbackTimer = null;
 
       const finishEnding = () => {
-        if (cleaned) return;
+        if (cleaned || endingNavigated) return;
         cleaned = true;
+        endingNavigated = true;
         endingFinished = true;
         if (fallbackTimer) {
           clearTimeout(fallbackTimer);
@@ -248,27 +251,15 @@
         video.removeEventListener('ended', finishEnding);
         video.removeEventListener('error', finishEnding);
         video.removeEventListener('loadedmetadata', armFallbackTimer);
-        try { video.pause(); } catch (e) {}
+        try {
+          video.pause();
+          video.removeAttribute('src');
+          video.load();
+        } catch (e) {}
         overlay.classList.remove('active');
         isPlayingEnding = false;
 
-        document.getElementById('gateTitle').textContent = isKo ? '시즌 3 최종 엔딩 완료' : '第三季最終結局已落幕';
-        document.getElementById('gateDesc').textContent = isKo
-          ? '엔딩 영상 감상을 마쳤습니다. 로비로 돌아가거나 다시 재생할 수 있습니다.'
-          : '感謝你走完這段走廊。你可以再次播放結局動畫，或返回大廳重新探索。';
-        const stayBtn = document.getElementById('btnStayCorridor');
-        const confirmBtn = document.getElementById('btnConfirmEnding');
-        stayBtn.textContent = isKo ? '다시 재생' : '重新播放';
-        confirmBtn.textContent = isKo ? '로비로 이동 →' : '返回大廳 →';
-        stayBtn.onclick = () => {
-          endingFinished = false;
-          document.getElementById('gateModal').classList.add('hidden');
-          playEndingVideo();
-        };
-        confirmBtn.onclick = () => {
-          window.location.href = lobbyUrl;
-        };
-        document.getElementById('gateModal').classList.remove('hidden');
+        window.location.replace(extendUrl);
       };
 
       const armFallbackTimer = () => {
@@ -299,8 +290,8 @@
     }
 
     document.getElementById('btnConfirmEnding').addEventListener('click', () => {
-      if (endingFinished) {
-        window.location.href = lobbyUrl;
+      if (endingFinished || endingNavigated) {
+        window.location.replace(extendUrl);
         return;
       }
       playEndingVideo();
@@ -534,7 +525,7 @@
     let nearestZone = null, nearGate = false, walkPhase = 0;
 
     function anyModalOpen() {
-      return isPlayingEnding
+      return isPlayingEnding || endingNavigated
         || !document.getElementById('memoryModal').classList.contains('hidden')
         || !document.getElementById('gateModal').classList.contains('hidden');
     }

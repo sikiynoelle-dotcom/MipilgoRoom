@@ -10,7 +10,7 @@ window.BOSS_STAGE_DATA = {
   questions: [
     {
       id: 'Q1',
-      question: '在仁涉的屋塔房出現的詩句是什麼?',
+      question: '在仁涉的屋塔房(Season 1挑戰)背景出現的詩句出處?',
       options: [
         'Das Stunden-Buch (Rainer Maria Rilke)',
         'The Wind Among the Reeds (W. B. Yeats)',
@@ -20,43 +20,96 @@ window.BOSS_STAGE_DATA = {
     },
     {
       id: 'Q2',
-      question: '從夏威夷回韓國的車上，李偶然兌現賭約叫金代表什麼?',
+      question: '在李偶然的房間(Season 2挑戰)背景出現的詩句出處?',
       options: [
-        '社長大人',
-        '爸爸',
-        '代表'
+        'Das Buch der Bilder (Rainer Maria Rilke)',
+        'Verses About the Beautiful Lady (Alexander Blok)',
+        'Album de vers anciens (Paul Valéry)'
       ],
-      answer: 1
+      answer: 0
     },
     {
       id: 'Q3',
-      question: '李偶然在轉交給崔仁涉的照片背面寫了哪句話?',
+      question: '在仁涉的屋塔房(Season 1挑戰)背景出現的詩句，出自哪一個周邊',
       options: [
-        'I love you',
-        'Enjoy your vacation',
-        'Keep a memory green'
+        'ACO廣播劇',
+        'Mofun聖誕快樂香氛蠟燭',
+        'BNND彼得日記本'
       ],
-      answer: 1
+      answer: 0
     },
     {
       id: 'Q4',
-      question: '崔仁涉為了取回什麼才回到屋塔房?',
+      question: '在李偶然的房間(Season 2挑戰)背景出現的詩句，出自哪一個周邊?',
       options: [
-        '向日葵',
-        '含羞草',
-        '薰衣草'
+        'ACO廣播劇',
+        'Mofun聖誕快樂香氛蠟燭',
+        'BNND彼得日記本'
+      ],
+      answer: 2
+    },
+    {
+      id: 'Q5',
+      question: '下面哪一個是李偶然會聽的歌?',
+      options: [
+        'Dmitri Shostakovich:Waltz No. 2',
+        'Johann Strauss II:An der schönen blauen Donau',
+        'Frédéric Chopin:Minute Waltz'
+      ],
+      answer: 0
+    },
+    {
+      id: 'Q6',
+      question: '偶然和仁涉聖誕快樂香氛蠟燭香調的MIDDLE?',
+      options: [
+        'Bergamot',
+        'Iris, Lily, Rose',
+        'Musk, Cedarwood, Agarwood'
       ],
       answer: 1
     },
     {
-      id: 'Q5',
-      question: '李偶然向崔仁涉坦白自己有什麼性格?',
+      id: 'Q7',
+      question: `給仁涉
+聽說聖誕老人只會去找乖孩子，所以呢，如果今天那傢伙不來話—我就親自去找你吧^^
+Merry Christmas
+其中，???是下列哪一個`
       options: [
-        'APD',
-        'ADHD',
-        'ADSL'
+        '乖孩子',
+        '好孩子',
+        '小朋友'
       ],
-      answer: 0
+      answer: 1
+    },
+    {
+      id: 'Q8',
+      question: 'Enjoy your vacation的MIDDLE?',
+      options: [
+        'Bergamot',
+        'Iris, Lily, Rose',
+        'Musk, Cedarwood, Agarwood'
+      ],
+      answer: 1
+    },
+    {
+      id: 'Q9',
+      question: 'Keep a memory green的MIDDLE?',
+      options: [
+        'Bergamot',
+        'Iris, Lily, Rose',
+        'Musk, Cedarwood, Agarwood'
+      ],
+      answer: 1
+    },
+    {
+      id: 'Q10',
+      question: '?',
+      options: [
+        'Bergamot',
+        'Iris, Lily, Rose',
+        'Musk, Cedarwood, Agarwood'
+      ],
+      answer: 1
     }
     // 你可以在這裡繼續往下加題目，每次進入會隨機抽 5 題
   ]

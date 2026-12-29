@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>魔王問題挑戰 — Boss Stage</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; user-select: none; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #3b1c2a 0%, #1b1526 65%, #110d18 100%);
+      color: #f7f2e7;
+      font-family: 'Noto Sans TC', 'Noto Sans KR', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .panel {
+      width: 100%;
+      max-width: 720px;
+      background: #231d30;
+      border: 4px solid #e7d3a3;
+      border-radius: 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+      padding: 28px;
+    }
+    .hidden { display: none !important; }
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: 10px;
+      border: 2px solid #6b5880;
+      background: #2e263f;
+      color: #f7f2e7;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      transition: transform 0.08s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .opt-btn:hover:not(:disabled) {
+      border-color: #f6c959;
+      background: #3d3354;
+      transform: translateY(-1px);
+    }
+    .opt-btn:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. 規則確認對話框 -->
+  <div id="introModal" class="panel">
+    <div class="text-xs font-black tracking-widest text-[#ff758f] mb-2">BOSS STAGE ‧ SUDDEN DEATH</div>
+    <h1 class="text-2xl sm:text-3xl font-black text-[#f6c959] mb-4">歡迎來到魔王問題挑戰</h1>
+
+    <div class="bg-[#171321] border-2 border-[#7c6650] rounded-xl p-5 mb-6 space-y-3 text-sm sm:text-base leading-relaxed text-[#ece4d5]">
+      <div class="font-black text-[#f6c959]">挑戰規則：</div>
+      <p class="m-0">
+        「魔王問題隨機抽選5題，計時50秒，無提示，計時結束未完成挑戰直接返回大廳喪失領取通關證書資格，需重新遊玩取得...」
+      </p>
+      <ul class="list-disc pl-5 text-xs sm:text-sm text-[#cbbba0] space-y-1 m-0">
+        <li>每次出現 1 題，作答正確才進入下一題，直到完成 5 題。</li>
+        <li>任一題答錯立即判定挑戰失敗並返回大廳，不再出現下一題。</li>
+      </ul>
+    </div>
+
+    <div class="flex flex-col sm:flex-row gap-3 justify-end">
+      <button id="btnReturnCert" type="button"
+        class="px-5 py-3.5 rounded-xl bg-[#3a334e] hover:bg-[#4c4366] text-white font-black text-sm sm:text-base border-2 border-[#cbbba0]/40 cursor-pointer">
+        ← 返回領取通關證書
+      </button>
+      <button id="btnStartBoss" type="button"
+        class="px-6 py-3.5 rounded-xl bg-[#e63946] hover:bg-[#ff4d5a] text-white font-black text-sm sm:text-base border-2 border-[#1a1510] cursor-pointer">
+        🔥 繼續挑戰
+      </button>
+    </div>
+  </div>
+
+  <!-- 2. 魔王作答區 -->
+  <div id="quizPanel" class="panel hidden">
+    <div class="flex flex-wrap justify-between items-center gap-3 border-b-2 border-[#4a3f5c] pb-3 mb-5">
+      <div>
+        <div id="qProgress" class="text-xs font-black tracking-wider text-[#ff758f]">第 1 / 5 題</div>
+        <div id="playerInfo" class="text-xs text-[#cbbba0] mt-0.5"></div>
+      </div>
+      <div class="px-4 py-1.5 rounded-lg bg-[#171321] border-2 border-[#f6c959] text-center">
+        <div class="text-[10px] text-[#cbbba0]">剩餘時間</div>
+        <div id="timerText" class="text-xl font-black text-[#f6c959] tabular-nums">50s</div>
+      </div>
+    </div>
+
+    <h2 id="qText" class="text-lg sm:text-xl font-black leading-relaxed bg-[#171321] border border-[#56486b] rounded-xl p-5 mb-5"></h2>
+    <div id="qOptions" class="flex flex-col gap-3"></div>
+  </div>
+
+  <!-- 3. 失敗 / 結算提示區 -->
+  <div id="endPanel" class="panel hidden text-center">
+    <div id="endBadge" class="text-xs font-black tracking-widest text-[#ff758f] mb-2">CHALLENGE FAILED</div>
+    <h2 id="endTitle" class="text-2xl sm:text-3xl font-black text-[#f6c959] mb-3">挑戰失敗</h2>
+    <p id="endDesc" class="text-sm sm:text-base text-[#ece4d5] bg-[#171321] border border-[#56486b] rounded-xl p-5 mb-5 leading-relaxed"></p>
+    <div id="endRedirectNote" class="text-xs text-[#cbbba0]">正在返回大廳...</div>
+  </div>
+
+  <script src="./boseStage.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const lang = params.get('lang') || (() => {
+      try { return localStorage.getItem('pixel_gallery_lang') || 'zh'; } catch (e) { return 'zh'; }
+    })();
+    const isKo = lang === 'ko';
+    const playerName = (params.get('name') || (() => {
+      try { return localStorage.getItem('pixel_gallery_3d_nickname') || ''; } catch (e) { return ''; }
+    })() || (isKo ? '방문객' : '訪客')).trim();
+    const avatarId = params.get('avatarId') ?? (() => {
+      try { return localStorage.getItem('pixel_gallery_3d_avatar_id') || '0'; } catch (e) { return '0'; }
+    })();
+
+    const baseQuery = new URLSearchParams({ lang, name: playerName, avatarId: String(avatarId) }).toString();
+    const certReturnUrl = `./mipilgo_extend.html?${baseQuery}&open=cert`;
+    const certBossClearedUrl = `./mipilgo_extend.html?${baseQuery}&mode=boss&open=cert`;
+    const lobbyUrl = `./index.html?lang=${encodeURIComponent(lang)}`;
+
+    document.getElementById('playerInfo').textContent = `${playerName}（#${avatarId}）`;
+
+    const data = window.BOSS_STAGE_DATA || {};
+    const timeLimit = Number(data.timeLimitSec) || 50;
+    const targetCount = Number(data.questionCount) || 5;
+    const pool = Array.isArray(data.questions) ? data.questions : [];
+
+    let pickedQuestions = [];
+    let currentIdx = 0;
+    let remainingSec = timeLimit;
+    let timerId = null;
+    let ended = false;
+    let redirectTimerId = null;
+
+    function shuffle(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function pickFiveQuestions() {
+      if (!pool.length) return [];
+      const shuffled = shuffle(pool);
+      const result = [];
+      while (result.length < targetCount) {
+        result.push(...shuffled.slice(0, Math.min(shuffled.length, targetCount - result.length)));
+      }
+      return result;
+    }
+
+    function stopTimer() {
+      if (timerId !== null) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+    }
+
+    function finishWithFailure(reasonText, isTimeout) {
+      if (ended) return;
+      ended = true;
+      stopTimer();
+
+      try { sessionStorage.removeItem('mipilgo_boss_cleared'); } catch (e) {}
+
+      document.getElementById('introModal').classList.add('hidden');
+      document.getElementById('quizPanel').classList.add('hidden');
+      const endPanel = document.getElementById('endPanel');
+      endPanel.classList.remove('hidden');
+
+      document.getElementById('endBadge').textContent = isTimeout ? 'TIME UP' : 'WRONG ANSWER';
+      document.getElementById('endTitle').textContent = '挑戰失敗';
+      document.getElementById('endDesc').textContent = reasonText;
+      document.getElementById('endRedirectNote').textContent = '3 秒後自動返回大廳，需重新遊玩取得通關證書資格...';
+
+      redirectTimerId = setTimeout(() => {
+        window.location.replace(lobbyUrl);
+      }, 3000);
+    }
+
+    function finishWithSuccess() {
+      if (ended) return;
+      ended = true;
+      stopTimer();
+
+      try { sessionStorage.setItem('mipilgo_boss_cleared', '1'); } catch (e) {}
+
+      document.getElementById('introModal').classList.add('hidden');
+      document.getElementById('quizPanel').classList.add('hidden');
+      const endPanel = document.getElementById('endPanel');
+      endPanel.classList.remove('hidden');
+
+      document.getElementById('endBadge').textContent = 'BOSS CLEARED';
+      document.getElementById('endTitle').textContent = '魔王挑戰成功！';
+      document.getElementById('endDesc').textContent = '你已成功通過全部 5 題魔王考驗，正在前往領取通關證書...';
+      document.getElementById('endRedirectNote').textContent = '正在跳轉至證書頁...';
+
+      redirectTimerId = setTimeout(() => {
+        window.location.replace(certBossClearedUrl);
+      }, 1200);
+    }
+
+    function renderQuestion() {
+      const q = pickedQuestions[currentIdx];
+      if (!q) {
+        finishWithSuccess();
+        return;
+      }
+
+      document.getElementById('qProgress').textContent = `第 ${currentIdx + 1} / ${pickedQuestions.length} 題`;
+      document.getElementById('qText').textContent = q.question;
+
+      const optsEl = document.getElementById('qOptions');
+      optsEl.innerHTML = '';
+
+      const labels = ['A', 'B', 'C'];
+      (q.options || []).slice(0, 3).forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'opt-btn';
+        btn.textContent = `${labels[idx]}. ${optText}`;
+        btn.onclick = () => {
+          if (ended) return;
+          // 鎖定所有選項，避免連點
+          optsEl.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+
+          if (idx === q.answer) {
+            currentIdx += 1;
+            if (currentIdx >= pickedQuestions.length) {
+              finishWithSuccess();
+            } else {
+              renderQuestion();
+            }
+          } else {
+            finishWithFailure(
+              `第 ${currentIdx + 1} 題作答錯誤，挑戰失敗！不再出現下一題，將返回大廳並喪失領取通關證書資格。`,
+              false
+            );
+          }
+        };
+        optsEl.appendChild(btn);
+      });
+    }
+
+    function startChallenge() {
+      if (redirectTimerId !== null) {
+        clearTimeout(redirectTimerId);
+        redirectTimerId = null;
+      }
+      ended = false;
+      currentIdx = 0;
+      remainingSec = timeLimit;
+      pickedQuestions = pickFiveQuestions();
+
+      document.getElementById('introModal').classList.add('hidden');
+      document.getElementById('endPanel').classList.add('hidden');
+      document.getElementById('quizPanel').classList.remove('hidden');
+
+      const timerEl = document.getElementById('timerText');
+      timerEl.textContent = `${remainingSec}s`;
+      timerEl.style.color = '#f6c959';
+
+      renderQuestion();
+
+      stopTimer();
+      timerId = setInterval(() => {
+        if (ended) {
+          stopTimer();
+          return;
+        }
+        remainingSec -= 1;
+        const safeSec = Math.max(0, remainingSec);
+        timerEl.textContent = `${safeSec}s`;
+        if (safeSec <= 10) {
+          timerEl.style.color = '#ff758f';
+        }
+        if (remainingSec <= 0) {
+          finishWithFailure(
+            '50 秒計時結束，尚未完成所有題目作答！挑戰失敗，返回大廳並喪失領取通關證書資格，需重新遊玩取得。',
+            true
+          );
+        }
+      }, 1000);
+    }
+
+    document.getElementById('btnReturnCert').onclick = () => {
+      stopTimer();
+      window.location.href = certReturnUrl;
+    };
+    document.getElementById('btnStartBoss').onclick = startChallenge;
+  </script>
+</body>
+</html>

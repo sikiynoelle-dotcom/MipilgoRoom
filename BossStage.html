@@ -58,17 +58,17 @@
 
   <!-- 1. 規則確認對話框 -->
   <div id="introModal" class="panel">
-    <div class="text-xs font-black tracking-widest text-[#ff758f] mb-2">BOSS STAGE ‧ SUDDEN DEATH</div>
-    <h1 class="text-2xl sm:text-3xl font-black text-[#f6c959] mb-4">歡迎來到魔王問題挑戰</h1>
+    <div id="introBadge" class="text-xs font-black tracking-widest text-[#ff758f] mb-2">BOSS STAGE ‧ SUDDEN DEATH</div>
+    <h1 id="introTitle" class="text-2xl sm:text-3xl font-black text-[#f6c959] mb-4">歡迎來到魔王問題挑戰</h1>
 
     <div class="bg-[#171321] border-2 border-[#7c6650] rounded-xl p-5 mb-6 space-y-3 text-sm sm:text-base leading-relaxed text-[#ece4d5]">
-      <div class="font-black text-[#f6c959]">挑戰規則：</div>
-      <p class="m-0">
+      <div id="ruleLabel" class="font-black text-[#f6c959]">挑戰規則：</div>
+      <p id="ruleMain" class="m-0">
         「魔王問題隨機抽選5題，計時50秒，無提示，計時結束未完成挑戰直接返回大廳喪失領取通關證書資格，需重新遊玩取得...」
       </p>
       <ul class="list-disc pl-5 text-xs sm:text-sm text-[#cbbba0] space-y-1 m-0">
-        <li>每次出現 1 題，作答正確才進入下一題，直到完成 5 題。</li>
-        <li>任一題答錯立即判定挑戰失敗並返回大廳，不再出現下一題。</li>
+        <li id="ruleSub1">每次出現 1 題，作答正確才進入下一題，直到完成 5 題。</li>
+        <li id="ruleSub2">任一題答錯立即判定挑戰失敗並返回大廳，不再出現下一題。</li>
       </ul>
     </div>
 
@@ -92,12 +92,12 @@
         <div id="playerInfo" class="text-xs text-[#cbbba0] mt-0.5"></div>
       </div>
       <div class="px-4 py-1.5 rounded-lg bg-[#171321] border-2 border-[#f6c959] text-center">
-        <div class="text-[10px] text-[#cbbba0]">剩餘時間</div>
+        <div id="timerLabel" class="text-[10px] text-[#cbbba0]">剩餘時間</div>
         <div id="timerText" class="text-xl font-black text-[#f6c959] tabular-nums">50s</div>
       </div>
     </div>
 
-    <h2 id="qText" class="text-lg sm:text-xl font-black leading-relaxed bg-[#171321] border border-[#56486b] rounded-xl p-5 mb-5"></h2>
+    <h2 id="qText" class="text-lg sm:text-xl font-black leading-relaxed whitespace-pre-line bg-[#171321] border border-[#56486b] rounded-xl p-5 mb-5"></h2>
     <div id="qOptions" class="flex flex-col gap-3"></div>
   </div>
 
@@ -105,32 +105,90 @@
   <div id="endPanel" class="panel hidden text-center">
     <div id="endBadge" class="text-xs font-black tracking-widest text-[#ff758f] mb-2">CHALLENGE FAILED</div>
     <h2 id="endTitle" class="text-2xl sm:text-3xl font-black text-[#f6c959] mb-3">挑戰失敗</h2>
-    <p id="endDesc" class="text-sm sm:text-base text-[#ece4d5] bg-[#171321] border border-[#56486b] rounded-xl p-5 mb-5 leading-relaxed"></p>
+    <p id="endDesc" class="text-sm sm:text-base text-[#ece4d5] bg-[#171321] border border-[#56486b] rounded-xl p-5 mb-5 leading-relaxed whitespace-pre-line"></p>
     <div id="endRedirectNote" class="text-xs text-[#cbbba0]">正在返回大廳...</div>
   </div>
 
+  <!-- 載入中、韓雙語魔王題庫 -->
   <script src="./boseStage.js"></script>
+  <script src="./boseStage_ko.js"></script>
   <script>
     const params = new URLSearchParams(window.location.search);
     const lang = params.get('lang') || (() => {
       try { return localStorage.getItem('pixel_gallery_lang') || 'zh'; } catch (e) { return 'zh'; }
     })();
     const isKo = lang === 'ko';
+
     const playerName = (params.get('name') || (() => {
       try { return localStorage.getItem('pixel_gallery_3d_nickname') || ''; } catch (e) { return ''; }
     })() || (isKo ? '방문객' : '訪客')).trim();
+
     const avatarId = params.get('avatarId') ?? (() => {
       try { return localStorage.getItem('pixel_gallery_3d_avatar_id') || '0'; } catch (e) { return '0'; }
     })();
 
     const baseQuery = new URLSearchParams({ lang, name: playerName, avatarId: String(avatarId) }).toString();
     const certReturnUrl = `./mipilgo_extend.html?${baseQuery}&open=cert`;
-    const certBossClearedUrl = `./mipilgo_extend.html?${baseQuery}&mode=boss&open=cert`;
+    const bonusCertUrl = `./bonusCertificate.html?${baseQuery}&mode=boss`;
     const lobbyUrl = `./index.html?lang=${encodeURIComponent(lang)}`;
 
+    // 雙語介面文字
+    const UI = isKo ? {
+      docTitle: '보스 문제 도전 — Boss Stage',
+      introTitle: '보스 문제 도전에 오신 것을 환영합니다',
+      ruleLabel: '도전 규칙:',
+      ruleMain: '「보스 문제 5문제가 무작위로 출제됩니다. 제한 시간은 50초이며 힌트는 없습니다. 시간 내에 완료하지 못하면 즉시 로비로 돌아가 수료증 자격이 상실됩니다.」',
+      ruleSub1: '한 번에 1문제씩 출제되며, 정답을 맞혀야 다음 문제로 넘어갑니다 (총 5문제).',
+      ruleSub2: '한 문제라도 틀리면 즉시 도전 실패 처리되어 로비로 돌아갑니다.',
+      btnReturnCert: '← 수료증 받으러 돌아가기',
+      btnStartBoss: '🔥 도전 계속하기',
+      timerLabel: '남은 시간',
+      progress: (cur, total) => `${cur} / ${total} 문제`,
+      failTitle: '도전 실패',
+      wrongDesc: (cur) => `${cur}번 문제 오답으로 도전 실패! 다음 문제는 출제되지 않으며, 곧 로비로 돌아갑니다.`,
+      timeoutDesc: '50초 제한 시간이 종료되었습니다! 모든 문제를 완료하지 못해 도전 실패 처리되며, 로비로 돌아갑니다.',
+      failRedirect: '2.5초 후 로비로 이동합니다. 수료증 자격을 얻으려면 다시 플레이해야 합니다...',
+      clearTitle: '보스 도전 성공!',
+      clearDesc: '5문제를 모두 통과했습니다! 특별 수료증 페이지로 이동합니다...',
+      clearRedirect: '특별 수료증 페이지로 이동 중...'
+    } : {
+      docTitle: '魔王問題挑戰 — Boss Stage',
+      introTitle: '歡迎來到魔王問題挑戰',
+      ruleLabel: '挑戰規則：',
+      ruleMain: '「魔王問題隨機抽選5題，計時50秒，無提示，計時結束未完成挑戰直接返回大廳喪失領取通關證書資格，需重新遊玩取得...」',
+      ruleSub1: '每次出現 1 題，作答正確才進入下一題，直到完成 5 題。',
+      ruleSub2: '任一題答錯立即判定挑戰失敗並返回大廳，不再出現下一題。',
+      btnReturnCert: '← 返回領取通關證書',
+      btnStartBoss: '🔥 繼續挑戰',
+      timerLabel: '剩餘時間',
+      progress: (cur, total) => `第 ${cur} / ${total} 題`,
+      failTitle: '挑戰失敗',
+      wrongDesc: (cur) => `第 ${cur} 題作答錯誤，挑戰失敗！不再出現下一題，即將回到大廳。`,
+      timeoutDesc: '50 秒計時結束，尚未完成所有題目作答！挑戰失敗，即將回到大廳並喪失領取通關證書資格。',
+      failRedirect: '2.5 秒後回到大廳，需重新遊玩取得通關證書資格...',
+      clearTitle: '魔王挑戰成功！',
+      clearDesc: '恭喜通過全部 5 題魔王考驗，正在前往領取特別證書...',
+      clearRedirect: '正在跳轉至特別證書頁...'
+    };
+
+    // 套用初始語系文字
+    document.documentElement.lang = isKo ? 'ko' : 'zh-Hant';
+    document.title = UI.docTitle;
+    document.getElementById('introTitle').textContent = UI.introTitle;
+    document.getElementById('ruleLabel').textContent = UI.ruleLabel;
+    document.getElementById('ruleMain').textContent = UI.ruleMain;
+    document.getElementById('ruleSub1').textContent = UI.ruleSub1;
+    document.getElementById('ruleSub2').textContent = UI.ruleSub2;
+    document.getElementById('btnReturnCert').textContent = UI.btnReturnCert;
+    document.getElementById('btnStartBoss').textContent = UI.btnStartBoss;
+    document.getElementById('timerLabel').textContent = UI.timerLabel;
     document.getElementById('playerInfo').textContent = `${playerName}（#${avatarId}）`;
 
-    const data = window.BOSS_STAGE_DATA || {};
+    // 依語系選擇題庫（含 fallback 防呆）
+    const data = isKo
+      ? (window.BOSS_STAGE_DATA_KO || window.BOSS_STAGE_DATA || {})
+      : (window.BOSS_STAGE_DATA || window.BOSS_STAGE_DATA_KO || {});
+
     const timeLimit = Number(data.timeLimitSec) || 50;
     const targetCount = Number(data.questionCount) || 5;
     const pool = Array.isArray(data.questions) ? data.questions : [];
@@ -177,17 +235,16 @@
 
       document.getElementById('introModal').classList.add('hidden');
       document.getElementById('quizPanel').classList.add('hidden');
-      const endPanel = document.getElementById('endPanel');
-      endPanel.classList.remove('hidden');
+      document.getElementById('endPanel').classList.remove('hidden');
 
       document.getElementById('endBadge').textContent = isTimeout ? 'TIME UP' : 'WRONG ANSWER';
-      document.getElementById('endTitle').textContent = '挑戰失敗';
+      document.getElementById('endTitle').textContent = UI.failTitle;
       document.getElementById('endDesc').textContent = reasonText;
-      document.getElementById('endRedirectNote').textContent = '3 秒後自動返回大廳，需重新遊玩取得通關證書資格...';
+      document.getElementById('endRedirectNote').textContent = UI.failRedirect;
 
       redirectTimerId = setTimeout(() => {
         window.location.replace(lobbyUrl);
-      }, 3000);
+      }, 2500);
     }
 
     function finishWithSuccess() {
@@ -199,17 +256,16 @@
 
       document.getElementById('introModal').classList.add('hidden');
       document.getElementById('quizPanel').classList.add('hidden');
-      const endPanel = document.getElementById('endPanel');
-      endPanel.classList.remove('hidden');
+      document.getElementById('endPanel').classList.remove('hidden');
 
       document.getElementById('endBadge').textContent = 'BOSS CLEARED';
-      document.getElementById('endTitle').textContent = '魔王挑戰成功！';
-      document.getElementById('endDesc').textContent = '你已成功通過全部 5 題魔王考驗，正在前往領取通關證書...';
-      document.getElementById('endRedirectNote').textContent = '正在跳轉至證書頁...';
+      document.getElementById('endTitle').textContent = UI.clearTitle;
+      document.getElementById('endDesc').textContent = UI.clearDesc;
+      document.getElementById('endRedirectNote').textContent = UI.clearRedirect;
 
       redirectTimerId = setTimeout(() => {
-        window.location.replace(certBossClearedUrl);
-      }, 1200);
+        window.location.replace(bonusCertUrl);
+      }, 1000);
     }
 
     function renderQuestion() {
@@ -219,7 +275,7 @@
         return;
       }
 
-      document.getElementById('qProgress').textContent = `第 ${currentIdx + 1} / ${pickedQuestions.length} 題`;
+      document.getElementById('qProgress').textContent = UI.progress(currentIdx + 1, pickedQuestions.length);
       document.getElementById('qText').textContent = q.question;
 
       const optsEl = document.getElementById('qOptions');
@@ -233,7 +289,6 @@
         btn.textContent = `${labels[idx]}. ${optText}`;
         btn.onclick = () => {
           if (ended) return;
-          // 鎖定所有選項，避免連點
           optsEl.querySelectorAll('button').forEach((b) => { b.disabled = true; });
 
           if (idx === q.answer) {
@@ -244,10 +299,7 @@
               renderQuestion();
             }
           } else {
-            finishWithFailure(
-              `第 ${currentIdx + 1} 題作答錯誤，挑戰失敗！不再出現下一題，將返回大廳並喪失領取通關證書資格。`,
-              false
-            );
+            finishWithFailure(UI.wrongDesc(currentIdx + 1), false);
           }
         };
         optsEl.appendChild(btn);
@@ -287,10 +339,7 @@
           timerEl.style.color = '#ff758f';
         }
         if (remainingSec <= 0) {
-          finishWithFailure(
-            '50 秒計時結束，尚未完成所有題目作答！挑戰失敗，返回大廳並喪失領取通關證書資格，需重新遊玩取得。',
-            true
-          );
+          finishWithFailure(UI.timeoutDesc, true);
         }
       }, 1000);
     }

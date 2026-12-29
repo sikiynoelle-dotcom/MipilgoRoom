@@ -83,33 +83,33 @@ Merry Christmas
     },
     {
       id: 'Q8',
-      question: 'Enjoy your vacation的MIDDLE?',
+      question: '香水Enjoy your vacation香調的MIDDLE?',
       options: [
-        'Bergamot',
-        'Iris, Lily, Rose',
-        'Musk, Cedarwood, Agarwood'
+        'Pink Pepper, Aldehydes',
+        'Peony, Violet, Orange Flower',
+        'Musk, Sandalwood'
       ],
       answer: 1
     },
     {
       id: 'Q9',
-      question: 'Keep a memory green的MIDDLE?',
+      question: '香水Keep a memory green香調的MIDDLE?',
       options: [
-        'Bergamot',
-        'Iris, Lily, Rose',
-        'Musk, Cedarwood, Agarwood'
+        'Bergamot, Cardamom, Clove',
+        'Neroli, Jasmine, Rose',
+        'Cedarwood, Sandalwood'
       ],
       answer: 1
     },
     {
       id: 'Q10',
-      question: '?',
+      question: '仁涉進JN娛樂的個人資料中，多益幾分?',
       options: [
-        'Bergamot',
-        'Iris, Lily, Rose',
-        'Musk, Cedarwood, Agarwood'
+        '800',
+        '850',
+        '990'
       ],
-      answer: 1
+      answer: 0
     }
     // 你可以在這裡繼續往下加題目，每次進入會隨機抽 5 題
   ]

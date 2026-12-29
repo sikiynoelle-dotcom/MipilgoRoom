@@ -71,7 +71,7 @@ window.BOSS_STAGE_DATA = {
     {
       id: 'Q7',
       question: `給仁涉
-聽說聖誕老人只會去找乖孩子，所以呢，如果今天那傢伙不來話—我就親自去找你吧^^
+聽說聖誕老人只會去找???，所以呢，如果今天那傢伙不來話—我就親自去找你吧^^
 Merry Christmas
 其中，???是下列哪一個`,
       options: [
@@ -79,7 +79,7 @@ Merry Christmas
         '好孩子',
         '小朋友'
       ],
-      answer: 1
+      answer: 0
     },
     {
       id: 'Q8',

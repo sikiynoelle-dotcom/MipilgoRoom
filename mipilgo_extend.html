@@ -274,21 +274,7 @@
       try { return localStorage.getItem('pixel_gallery_3d_avatar_id') || '1'; } catch (e) { return '1'; }
     })();
 
-    const modeParam = params.get('mode') || '';
     const openParam = params.get('open') || '';
-
-    let isBossCleared = false;
-    try {
-      if (modeParam === 'boss') {
-        sessionStorage.setItem('mipilgo_boss_cleared', '1');
-        isBossCleared = true;
-      } else if (modeParam === 'fail') {
-        sessionStorage.removeItem('mipilgo_boss_cleared');
-        isBossCleared = false;
-      } else {
-        isBossCleared = sessionStorage.getItem('mipilgo_boss_cleared') === '1';
-      }
-    } catch (e) {}
 
     // 四邊花邊隨機 4 擇 1
     const BORDER_POOL = [
@@ -378,7 +364,7 @@
       document.getElementById('btnChooseCert').textContent = isKo ? '📜 수료증 받기' : '📜 領取完成證書';
       document.getElementById('btnChooseBoss').textContent = isKo ? '🔥 보스 문제 도전' : '🔥 魔王問題挑戰';
 
-      // 證書頁
+      // 證書頁（固定為一般通關挑戰）
       document.getElementById('certBorderTag').textContent = `BORDER: ${isKo ? currentBorder.labelKo : currentBorder.labelZh}`;
       document.getElementById('certHeading').textContent = isKo
         ? '전 시즌 기억 전시관 완주 기념 수료증'
@@ -396,9 +382,7 @@
       document.getElementById('certHonorLabel').textContent = isKo ? '명예 관람객' : '榮譽觀展人';
       document.getElementById('certPlayerName').textContent = playerName;
 
-      const modeText = isBossCleared
-        ? (isKo ? '보스 퀴즈 클리어' : '魔王挑戰通關')
-        : (isKo ? '일반 클리어 도전' : '一般通關挑戰');
+      const modeText = isKo ? '일반 클리어 도전' : '一般通關挑戰';
       document.getElementById('certAvatarLine').textContent = isKo
         ? `아바타 : ${selectedChar.name} (${modeText})`
         : `化身：${selectedChar.name} (${modeText})`;

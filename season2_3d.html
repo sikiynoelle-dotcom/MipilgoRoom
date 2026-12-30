@@ -43,7 +43,6 @@
       <a id="btnCorridorBack" href="./corridor_s1_s2.html" class="px-2 py-1 rounded bg-[#3a334e] text-white font-bold text-xs">← 劇情走廊</a>
       <button id="btnResetView" type="button" class="px-2 py-1 rounded bg-[#496a81] text-white font-bold text-xs">重置視角</button>
       <button id="btnMute" type="button" class="px-2 py-1 rounded bg-[#6d597a] text-white font-bold text-xs">🔊 音效：開</button>
-      <button id="btnLangToggle" type="button" class="px-2 py-1 rounded bg-[#f6c959] text-[#1a1510] font-black text-xs cursor-pointer">한국어</button>
       <div class="pl-1">
         <div id="uiTitle" class="font-black text-[#f6c959]">SEASON 02 ‧ 3D 貼圖房間</div>
         <div id="uiHint" class="text-[11px] text-[#cbbba0]">點擊地板走動｜點照片觀看題目</div>
@@ -94,6 +93,8 @@
   </div>
 
   <script src="./avatars.js"></script>
+  <script src="./season2.js"></script>
+  <script src="./season2_ko.js"></script>
 
   <script type="importmap">
     { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
@@ -119,41 +120,12 @@
     };
 
     const params = new URLSearchParams(window.location.search);
-    let lang = params.get('lang') || (() => {
+    const lang = params.get('lang') || (() => {
       try { return localStorage.getItem('pixel_gallery_lang') || 'zh'; } catch (e) { return 'zh'; }
     })();
-    let isKo = lang === 'ko';
+    const isKo = lang === 'ko';
     const playerName = params.get('name') || (isKo ? '방문객' : '訪客');
     const avatarIdParam = params.get('avatarId') ?? '0';
-
-    function loadScriptOnce(src) {
-      return new Promise((resolve) => {
-        const existing = document.querySelector(`script[data-lang-src="${src}"]`);
-        if (existing) {
-          if (existing.dataset.loaded === '1') return resolve(true);
-          existing.addEventListener('load', () => resolve(true), { once: true });
-          existing.addEventListener('error', () => resolve(false), { once: true });
-          return;
-        }
-        const s = document.createElement('script');
-        s.src = src;
-        s.dataset.langSrc = src;
-        s.onload = () => { s.dataset.loaded = '1'; resolve(true); };
-        s.onerror = () => resolve(false);
-        document.head.appendChild(s);
-      });
-    }
-
-    async function loadSeasonData(targetLang) {
-      if (targetLang === 'ko') {
-        if (window.SEASON_2_DATA_KO) return window.SEASON_2_DATA_KO;
-        await loadScriptOnce(`./season2_ko.js?v=${Date.now()}`);
-        return window.SEASON_2_DATA_KO || window.SEASON_2_DATA;
-      }
-      if (window.SEASON_2_DATA_ZH) return window.SEASON_2_DATA_ZH;
-      await loadScriptOnce(`./season2.js?v=${Date.now()}`);
-      return window.SEASON_2_DATA_ZH || window.SEASON_2_DATA;
-    }
 
     const queryStr = new URLSearchParams({ lang, name: playerName, avatarId: avatarIdParam }).toString();
     document.getElementById('btnLobby').href = `./index.html?lang=${encodeURIComponent(lang)}`;
@@ -221,54 +193,30 @@
     window.addEventListener('pointerdown', () => { ensureAudioContext(); }, { passive: true });
     window.addEventListener('keydown', () => { ensureAudioContext(); }, { passive: true });
 
-    const rawSeason = await loadSeasonData(lang);
+    // 避免 season2_ko.js 覆蓋 window.SEASON_2_DATA 造成中文模式誤載韓文
+    const rawSeason = isKo
+      ? (window.SEASON_2_DATA_KO || window.SEASON_2_DATA)
+      : (window.SEASON_2_DATA_ZH || window.SEASON_2_DATA);
 
-    const btnLangToggle = document.getElementById('btnLangToggle');
-    function applyHudLanguage(seasonObj) {
-      document.documentElement.lang = isKo ? 'ko' : 'zh-Hant';
-      btnLangToggle.textContent = isKo ? '中文' : '한국어';
-
-      if (isKo) {
-        document.getElementById('btnLobby').textContent = '🏠 로비';
-        document.getElementById('btnCorridorBack').textContent = '← 스토리 복도';
-        document.getElementById('btnCloseQuiz').textContent = '✕ 닫기';
-        document.getElementById('uiTitle').textContent = `SEASON 02 ‧ 3D 텍스처 방 (${playerName})`;
-        document.getElementById('uiHint').textContent = '바닥 클릭 이동｜사진 클릭 퀴즈';
-        document.getElementById('uiProgLabel').textContent = '해결한 퀴즈';
-        document.getElementById('btnResetView').textContent = '시점 초기화';
-        document.getElementById('completeBanner').textContent = 'Complete! 스토리 복도를 지나 다음 방으로 이동하세요!';
-        document.getElementById('btnCorridor').textContent = '스토리 복도로 이동';
-        document.getElementById('corridorTitle').textContent = '스토리 복도: 시즌 2 → 시즌 3';
-        document.getElementById('corridorText').textContent = '시즌 2의 단서를 모두 모았습니다. 스토리 복도로 이동해 다음 장을 열어보세요.';
-        document.getElementById('btnStayRoom').textContent = '방에 머무르기';
-        document.getElementById('btnNextCorridor').textContent = '스토리 복도로 이동 →';
-      } else {
-        document.getElementById('btnLobby').textContent = '🏠 大廳';
-        document.getElementById('btnCorridorBack').textContent = '← 劇情走廊';
-        document.getElementById('btnCloseQuiz').textContent = '✕ 關閉';
-        document.getElementById('uiTitle').textContent = `${seasonObj?.roomTitle || 'SEASON 02 ‧ 3D 貼圖房間'}（${playerName}）`;
-        document.getElementById('uiHint').textContent = '點擊地板走動｜點照片觀看題目';
-        document.getElementById('uiProgLabel').textContent = '已解題數';
-        document.getElementById('btnResetView').textContent = '重置視角';
-        document.getElementById('completeBanner').textContent = 'Complete！請前往劇情走廊，再進入下一間房間！';
-        document.getElementById('btnCorridor').textContent = '前往劇情走廊';
-        document.getElementById('corridorTitle').textContent = '劇情走廊：真相的序幕';
-        document.getElementById('corridorText').textContent = '第二季房間的線索已全數拼齊。穿過這道劇情走廊，迎向最終章的考驗吧！';
-        document.getElementById('btnStayRoom').textContent = '留在房間';
-        document.getElementById('btnNextCorridor').textContent = '前往劇情走廊 →';
-      }
-      updateMuteButton();
+    if (isKo) {
+      document.documentElement.lang = 'ko';
+      document.getElementById('btnLobby').textContent = '🏠 로비';
+      document.getElementById('btnCorridorBack').textContent = '← 스토리 복도';
+      document.getElementById('btnCloseQuiz').textContent = '✕ 닫기';
+      document.getElementById('uiTitle').textContent = `SEASON 02 ‧ 3D 텍스처 방 (${playerName})`;
+      document.getElementById('uiHint').textContent = '바닥 클릭 이동｜사진 클릭 퀴즈';
+      document.getElementById('uiProgLabel').textContent = '해결한 퀴즈';
+      document.getElementById('btnResetView').textContent = '시점 초기화';
+      document.getElementById('completeBanner').textContent = 'Complete! 스토리 복도를 지나 다음 방으로 이동하세요!';
+      document.getElementById('btnCorridor').textContent = '스토리 복도로 이동';
+      document.getElementById('corridorTitle').textContent = '스토리 복도: 시즌 2 → 시즌 3';
+      document.getElementById('corridorText').textContent = '시즌 2의 단서를 모두 모았습니다. 스토리 복도로 이동해 다음 장을 열어보세요.';
+      document.getElementById('btnStayRoom').textContent = '방에 머무르기';
+      document.getElementById('btnNextCorridor').textContent = '스토리 복도로 이동 →';
+    } else {
+      document.getElementById('uiTitle').textContent = `${rawSeason?.roomTitle || 'SEASON 02 ‧ 3D 貼圖房間'}（${playerName}）`;
     }
-    applyHudLanguage(rawSeason);
-
-    // 手動切換語系按鍵（失效時可直接切換並重新載入對應題庫）
-    btnLangToggle.onclick = () => {
-      const nextLang = isKo ? 'zh' : 'ko';
-      try { localStorage.setItem('pixel_gallery_lang', nextLang); } catch (e) {}
-      const nextUrl = new URL(window.location.href);
-      nextUrl.searchParams.set('lang', nextLang);
-      window.location.replace(nextUrl.toString());
-    };
+    updateMuteButton();
 
     const pool = Array.isArray(rawSeason?.questions) ? [...rawSeason.questions] : [];
     for (let i = pool.length - 1; i > 0; i--) {

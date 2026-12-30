@@ -104,7 +104,7 @@
     import * as THREE from 'three';
 
     const ROOM_TEXTURE_URL = './img/season2_room.jpeg';
-    const ROOM_IMAGE_SCALE = 1.2; // 只放大房間底圖 20%，人物與照片維持原大小
+    const ROOM_IMAGE_SCALE = 1.2;
     const MAX_CAM_YAW = 0.55;
     const PHOTO_SCALE = 0.75;
 
@@ -193,16 +193,22 @@
     window.addEventListener('pointerdown', () => { ensureAudioContext(); }, { passive: true });
     window.addEventListener('keydown', () => { ensureAudioContext(); }, { passive: true });
 
-    const rawSeason = isKo ? (window.SEASON_2_DATA_KO || window.SEASON_2_DATA) : window.SEASON_2_DATA;
+    // 避免 season2_ko.js 覆蓋 window.SEASON_2_DATA 造成中文模式誤載韓文
+    const rawSeason = isKo
+      ? (window.SEASON_2_DATA_KO || window.SEASON_2_DATA)
+      : (window.SEASON_2_DATA_ZH || window.SEASON_2_DATA);
 
     if (isKo) {
       document.documentElement.lang = 'ko';
+      document.getElementById('btnLobby').textContent = '🏠 로비';
+      document.getElementById('btnCorridorBack').textContent = '← 스토리 복도';
+      document.getElementById('btnCloseQuiz').textContent = '✕ 닫기';
       document.getElementById('uiTitle').textContent = `SEASON 02 ‧ 3D 텍스처 방 (${playerName})`;
-      document.getElementById('uiHint').textContent = '點擊地板走動｜點照片觀看題目';
+      document.getElementById('uiHint').textContent = '바닥 클릭 이동｜사진 클릭 퀴즈';
       document.getElementById('uiProgLabel').textContent = '해결한 퀴즈';
       document.getElementById('btnResetView').textContent = '시점 초기화';
-      document.getElementById('completeBanner').textContent = 'Complete！請前往劇情走廊，再進入下一間房間！';
-      document.getElementById('btnCorridor').textContent = '前往劇情走廊';
+      document.getElementById('completeBanner').textContent = 'Complete! 스토리 복도를 지나 다음 방으로 이동하세요!';
+      document.getElementById('btnCorridor').textContent = '스토리 복도로 이동';
       document.getElementById('corridorTitle').textContent = '스토리 복도: 시즌 2 → 시즌 3';
       document.getElementById('corridorText').textContent = '시즌 2의 단서를 모두 모았습니다. 스토리 복도로 이동해 다음 장을 열어보세요.';
       document.getElementById('btnStayRoom').textContent = '방에 머무르기';
@@ -235,7 +241,6 @@
     const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
     scene.add(new THREE.AmbientLight(0xffffff, 1.0));
 
-    // 1. 房間底圖（放大 20% 且去除外圍白邊）
     const roomGroup = new THREE.Group();
     const loader = new THREE.TextureLoader();
     const roomPlane = new THREE.Mesh(
@@ -311,7 +316,6 @@
     roomGroup.add(roomPlane);
     scene.add(roomGroup);
 
-    // 2. 地板可走動多邊形（維持原比例，不隨房間底圖放大）
     const FLOOR_POLYGON = [
       { x: -2.85, y: -0.95 },
       { x: -0.15, y:  0.45 },
@@ -353,7 +357,6 @@
       pos.y = (best.y + 1.05) * 0.94 - 1.05;
     }
 
-    // 3. 散落在地板上的 10 張照片（維持原大小與位置）
     const PHOTO_SPOTS = [
       { x: -1.65, y: -1.15, rot: -0.14, tint: '#e9d8a6', accent: '#9b2226' },
       { x: -1.05, y: -0.82, rot:  0.11, tint: '#f4e1d2', accent: '#3d5a80' },
@@ -449,7 +452,6 @@
       card.renderOrder = Math.round(topZCounter * 1000);
     }
 
-    // 4. 3D 化身建立（維持原大小）
     function createAvatar3DGroup(avatarKey, size = 1.52) {
       const group = new THREE.Group();
       const url = AVATAR_3D_MAP[String(avatarKey)] || AVATAR_3D_MAP['1'];

@@ -98,7 +98,7 @@
       color: #3a2f25;
       text-align: left;
     }
-    .cert-replay-btn {
+    .cert-credits-btn {
       margin-top: 18px;
       width: 100%;
       padding: 14px 18px;
@@ -112,22 +112,79 @@
       cursor: pointer;
       transition: transform 0.08s ease, filter 0.12s ease;
     }
-    .cert-replay-btn:hover {
+    .cert-credits-btn:hover {
       filter: brightness(1.05);
       transform: translateY(-1px);
     }
-    .cert-replay-btn:active {
+    .cert-credits-btn:active {
       transform: translateY(2px);
       box-shadow: 0 2px 0 #4d3514;
     }
+
+    /* 致謝畫面 */
+    .credits-sheet {
+      background: #000000;
+      color: #ffffff;
+      border: 2px solid #555;
+      border-radius: 12px;
+      padding: 36px 24px 32px;
+      text-align: center;
+      user-select: text;
+    }
+    .credits-body {
+      font-size: clamp(13px, 1.4vw, 15px);
+      line-height: 1.85;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-width: 620px;
+      margin: 0 auto;
+    }
+    .credits-links {
+      margin-top: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+    .credits-link-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.08);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .credits-link-chip:hover {
+      background: rgba(255, 255, 255, 0.22);
+      border-color: #ffffff;
+    }
+    .credits-home-btn {
+      display: inline-block;
+      margin-top: 28px;
+      padding: 12px 28px;
+      border-radius: 10px;
+      border: 2px solid #ffffff;
+      background: #ffffff;
+      color: #000000;
+      font-weight: 900;
+      font-size: 15px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .credits-home-btn:hover { background: #e8e8e8; }
   </style>
 </head>
 <body>
 
-  <!-- 頂部快速返回 -->
+  <!-- 頂部快速返回與語言切換 -->
   <div class="fixed top-3 left-3 flex gap-2 z-20">
-    <a id="btnLobby" href="./index.html" class="px-3 py-1.5 rounded-lg bg-[#52796f] hover:bg-[#618d82] text-white font-bold text-xs shadow">🏠 大廳</a>
     <a id="btnBackCorridor" href="./corridor_s3end.html" class="px-3 py-1.5 rounded-lg bg-[#3a334e] hover:bg-[#4c4366] text-white font-bold text-xs shadow">← 結局走廊</a>
+  </div>
+  <div class="fixed top-3 right-3 z-20">
+    <button id="btnLangToggle" type="button" class="px-3 py-1.5 rounded-lg bg-[#e7d3a3] hover:bg-[#f5e3b8] text-[#1f1a14] font-black text-xs shadow cursor-pointer">한국어</button>
   </div>
 
   <!-- 1. 初始選擇對話框 -->
@@ -139,11 +196,11 @@
     </p>
     <div class="flex flex-col sm:flex-row gap-4 justify-center">
       <button id="btnChooseCert" type="button"
-        class="flex-1 px-6 py-4 rounded-xl bg-[#f6c959] hover:bg-[#ffd670] text-[#1f1a14] font-black text-base border-2 border-[#1f1a14] shadow-lg transition">
+        class="flex-1 px-6 py-4 rounded-xl bg-[#f6c959] hover:bg-[#ffd670] text-[#1f1a14] font-black text-base border-2 border-[#1f1a14] shadow-lg transition cursor-pointer">
         📜 領取完成證書
       </button>
       <button id="btnChooseBoss" type="button"
-        class="flex-1 px-6 py-4 rounded-xl bg-[#e63946] hover:bg-[#ff4d5a] text-white font-black text-base border-2 border-[#1f1a14] shadow-lg transition">
+        class="flex-1 px-6 py-4 rounded-xl bg-[#e63946] hover:bg-[#ff4d5a] text-white font-black text-base border-2 border-[#1f1a14] shadow-lg transition cursor-pointer">
         🔥 魔王問題挑戰
       </button>
     </div>
@@ -151,25 +208,17 @@
 
   <!-- 2. 完成證書區 -->
   <div id="certPanel" class="panel hidden">
-    <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
-      <div>
-        <div id="certBorderTag" class="text-xs font-black text-[#f6c959]">BORDER: RANDOM</div>
-        <h2 id="certHeading" class="text-xl font-black">全三季記憶展間通關紀念證書</h2>
-      </div>
-      <div class="flex gap-2">
-        <button id="btnRerollBorder" type="button" class="px-3 py-1.5 rounded bg-[#52796f] hover:bg-[#618d82] text-white font-bold text-xs">🎲 換花邊</button>
-        <button id="btnDownloadCert" type="button" class="px-3 py-1.5 rounded bg-[#2a9d8f] hover:bg-[#34b3a4] text-white font-bold text-xs">⬇️ 下載 PNG</button>
-        <button id="btnGoBossFromCert" type="button" class="px-3 py-1.5 rounded bg-[#e63946] hover:bg-[#ff4d5a] text-white font-bold text-xs">🔥 魔王挑戰</button>
-        <button id="btnCertBack" type="button" class="px-3 py-1.5 rounded bg-[#3a334e] text-white font-bold text-xs">← 返回選擇</button>
-      </div>
+    <div class="mb-4 text-center">
+      <div id="certBorderTag" class="text-xs font-black text-[#f6c959]">BORDER: RANDOM</div>
+      <h2 id="certHeading" class="text-xl font-black">全三季記憶展間通關紀念證書</h2>
     </div>
 
     <div id="certSheet" class="cert-sheet">
       <div class="text-[11px] font-black tracking-[0.18em] text-[#9e4747] leading-snug">
         UNINTENTIONAL LOVE STORY ✦ EXHIBITION COMPLETE
       </div>
-      <h3 class="text-2xl sm:text-[28px] font-black text-[#1d1814] leading-tight mt-1.5">
-        《確定故意的戀愛史》<br>全三季記憶展間通關紀念證書
+      <h3 id="certBookTitle" class="text-2xl sm:text-[28px] font-black text-[#1d1814] leading-tight mt-1.5">
+        《未必故意的戀愛史》<br>全三季記憶展間通關紀念證書
       </h3>
       <div class="w-44 h-[2px] bg-[#cbb086] mx-auto mt-3"></div>
 
@@ -178,40 +227,48 @@
           <img id="certAvatarImg" src="./img/avatar_inseop.png" alt="玩家選擇角色" />
         </div>
 
-        <div class="text-xs font-bold text-[#7c6650] mb-0.5">榮譽觀展人</div>
+        <div id="certHonorLabel" class="text-xs font-bold text-[#7c6650] mb-0.5">榮譽觀展人</div>
         <div id="certPlayerName" class="text-2xl font-black text-[#1d1814]">仁涉的筆記本</div>
         <div id="certAvatarLine" class="text-xs sm:text-sm font-black text-[#9e4747] mt-1">
           化身：崔仁涉 (一般通關挑戰)
         </div>
 
         <div class="cert-badges">
-          <span class="cert-badge bg-[#2d6a4f]">✔ S1 秘密試探</span>
-          <span class="cert-badge bg-[#3d5a80]">✔ S2 舊日真相</span>
-          <span class="cert-badge bg-[#9e4747]">✔ S3 確定故意</span>
+          <span id="badgeS1" class="cert-badge bg-[#2d6a4f]">✔ S1 秘密試探</span>
+          <span id="badgeS2" class="cert-badge bg-[#3d5a80]">✔ S2 舊日真相</span>
+          <span id="badgeS3" class="cert-badge bg-[#9e4747]">✔ S3 確定故意</span>
         </div>
       </div>
 
-      <div class="cert-quote-box">
+      <div id="certQuoteBox" class="cert-quote-box">
         「從最初懷抱著各自秘密的『未必故意』，到看清彼此心意後明知故犯的『確定故意』——感謝你陪著李偶然與崔仁涉走過這三季的喜怒哀樂，見證小彼得與菲利浦跨越多年的雙向奔赴！」
       </div>
 
-      <button id="btnReplayFromCert" type="button" class="cert-replay-btn">
-        🎲 重新抽選像素化身再玩一次
+      <button id="btnGoCredits" type="button" class="cert-credits-btn">
+        💌 致謝
       </button>
+    </div>
+  </div>
+
+  <!-- 3. 致謝畫面 -->
+  <div id="creditsPanel" class="panel hidden">
+    <div class="credits-sheet">
+      <div id="creditsBody" class="credits-body"></div>
+      <div id="creditsLinks" class="credits-links"></div>
+      <a id="btnBackHome" href="./index.html" class="credits-home-btn">🏠 回主畫面</a>
     </div>
   </div>
 
   <script src="./avatars_3d.js"></script>
   <script>
     const params = new URLSearchParams(window.location.search);
-    const lang = params.get('lang') || (() => {
+    let lang = params.get('lang') || (() => {
       try { return localStorage.getItem('pixel_gallery_lang') || 'zh'; } catch (e) { return 'zh'; }
     })();
-    const isKo = lang === 'ko';
 
-    const playerName = (params.get('name') || (() => {
+    const playerNameParam = (params.get('name') || (() => {
       try { return localStorage.getItem('pixel_gallery_3d_nickname') || ''; } catch (e) { return ''; }
-    })() || (isKo ? '방문객' : '訪客')).trim();
+    })()).trim();
 
     const avatarIdParam = params.get('avatarId') ?? (() => {
       try { return localStorage.getItem('pixel_gallery_3d_avatar_id') || '1'; } catch (e) { return '1'; }
@@ -233,21 +290,14 @@
       }
     } catch (e) {}
 
-    const queryStr = new URLSearchParams({ lang, name: playerName, avatarId: String(avatarIdParam) }).toString();
-    const lobbyUrl = `./index.html?lang=${encodeURIComponent(lang)}`;
-    const bossStageUrl = `./BossStage.html?${queryStr}`;
-
-    document.getElementById('btnLobby').href = lobbyUrl;
-    document.getElementById('btnBackCorridor').href = `./corridor_s3end.html?${queryStr}`;
-
     // 四邊花邊隨機 4 擇 1
     const BORDER_POOL = [
-      { key: 'green',  label: '花邊 1（綠）', url: './img/Certificate/green.jpeg' },
-      { key: 'orange', label: '花邊 2（橘）', url: './img/Certificate/orange.jpeg' },
-      { key: 'pink',   label: '花邊 3（粉）', url: './img/Certificate/pink.jpeg' },
-      { key: 'yellow', label: '花邊 4（黃）', url: './img/Certificate/yellow.jpeg' }
+      { key: 'green',  labelZh: '花邊 1（綠）', labelKo: '테두리 1 (그린)',   url: './img/Certificate/green.jpeg' },
+      { key: 'orange', labelZh: '花邊 2（橘）', labelKo: '테두리 2 (오렌지)', url: './img/Certificate/orange.jpeg' },
+      { key: 'pink',   labelZh: '花邊 3（粉）', labelKo: '테두리 3 (핑크)',   url: './img/Certificate/pink.jpeg' },
+      { key: 'yellow', labelZh: '花邊 4（黃）', labelKo: '테두리 4 (옐로우)', url: './img/Certificate/yellow.jpeg' }
     ];
-    let currentBorder = BORDER_POOL[Math.floor(Math.random() * BORDER_POOL.length)];
+    const currentBorder = BORDER_POOL[Math.floor(Math.random() * BORDER_POOL.length)];
 
     // 角色對照（優先吃 avatars_3d.js，再 fallback 內建 4 人）
     const FALLBACK_CHARS = {
@@ -257,7 +307,7 @@
       '3': { id: 'peter',   nameZh: '小彼得', nameKo: '피터',   img: './img/avatar_peter.png' }
     };
 
-    function resolveSelectedCharacter() {
+    function resolveSelectedCharacter(isKo) {
       const key = String(avatarIdParam);
       if (Array.isArray(window.AVATAR_3D_POOL)) {
         const hit = window.AVATAR_3D_POOL.find(c => String(c.avatarId) === key || c.id === key);
@@ -275,17 +325,75 @@
       return { name: isKo ? fb.nameKo : fb.nameZh, img: fb.img };
     }
 
-    const selectedChar = resolveSelectedCharacter();
+    const CREDIT_LINKS = [
+      { label: 'GINJYO(X)', href: 'https://x.com/Gjnoel?s=20' },
+      { label: 'RIDI(小說)', href: 'https://ridibooks.com/books/3420000001' },
+      { label: 'RIDI(漫畫)', href: 'https://ridibooks.com/books/4643000012' },
+      { label: 'LEZHIN(漫畫)', href: 'https://www.lezhin.com/ko/comic/mipiljeok' },
+      { label: 'ACO(有聲書)', href: 'https://audiocomics.kr/search?search=%EB%AF%B8%ED%95%84%EC%A0%81%20%EA%B3%A0%EC%9D%98%EC%97%90%20%EC%9D%98%ED%95%9C%20%EC%97%B0%EC%95%A0%EC%82%AC&state=drama' },
+      { label: 'ACO(網站)', href: 'https://acoshop.net/product/project.html?cate_no=86' },
+      { label: 'BNND(X)', href: 'https://x.com/bunnyndragon/status/2124697240145174953?5F=C4Orvp_-oTVjczGTabU&s=20' },
+      { label: 'MOFUN(網站)', href: 'https://en.mostore.co.kr/category/love-history-caused-by-willful-negligence/172/' }
+    ];
 
-    function applyCertificateView() {
-      const sheet = document.getElementById('certSheet');
-      sheet.style.backgroundImage = `url("${currentBorder.url}")`;
-      document.getElementById('certBorderTag').textContent = `BORDER: ${currentBorder.label}`;
+    function renderCreditsLinks() {
+      const container = document.getElementById('creditsLinks');
+      container.innerHTML = '';
+      CREDIT_LINKS.forEach((item) => {
+        const a = document.createElement('a');
+        a.className = 'credits-link-chip';
+        a.href = item.href;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = item.label;
+        container.appendChild(a);
+      });
+    }
+
+    function applyLanguage() {
+      const isKo = lang === 'ko';
+      const playerName = playerNameParam || (isKo ? '방문객' : '訪客');
+      const selectedChar = resolveSelectedCharacter(isKo);
+      const queryStr = new URLSearchParams({ lang, name: playerName, avatarId: String(avatarIdParam) }).toString();
+      const homeUrl = `./index.html?lang=${encodeURIComponent(lang)}`;
+
+      document.documentElement.lang = isKo ? 'ko' : 'zh-Hant';
+      document.title = isKo
+        ? '《미필적 고의에 의한 연애사》 특별편 — 수료증과 보스 도전'
+        : '《未必故意的戀愛史》特別篇 — 通關證書與魔王挑戰';
+
+      document.getElementById('btnLangToggle').textContent = isKo ? '中文' : '한국어';
+      document.getElementById('btnBackCorridor').href = `./corridor_s3end.html?${queryStr}`;
+      document.getElementById('btnBackCorridor').textContent = isKo ? '← 엔딩 복도' : '← 結局走廊';
+      document.getElementById('btnBackHome').href = homeUrl;
+      document.getElementById('btnBackHome').textContent = isKo ? '🏠 메인 화면으로' : '🏠 回主畫面';
+
+      // 初始選擇對話框
+      document.getElementById('choiceTitle').textContent = isKo
+        ? '세 시즌 기억의 복도를 모두 완주하셨습니다!'
+        : '恭喜走完全三季記憶長廊！';
+      document.getElementById('choiceDesc').innerHTML = isKo
+        ? '모든 ‘미필적 고의’는 결국 ‘확실한 고의’가 되었습니다.<br>다음으로 이동할 메뉴를 선택해 주세요:'
+        : '所有的「未必故意」，最終都成了「確定故意」。<br>請選擇你接下來要前往的選項：';
+      document.getElementById('btnChooseCert').textContent = isKo ? '📜 수료증 받기' : '📜 領取完成證書';
+      document.getElementById('btnChooseBoss').textContent = isKo ? '🔥 보스 문제 도전' : '🔥 魔王問題挑戰';
+
+      // 證書頁
+      document.getElementById('certBorderTag').textContent = `BORDER: ${isKo ? currentBorder.labelKo : currentBorder.labelZh}`;
+      document.getElementById('certHeading').textContent = isKo
+        ? '전 시즌 기억 전시관 완주 기념 수료증'
+        : '全三季記憶展間通關紀念證書';
+      document.getElementById('certBookTitle').innerHTML = isKo
+        ? '《미필적 고의에 의한 연애사》<br>전 시즌 기억 전시관 완주 기념 수료증'
+        : '《未必故意的戀愛史》<br>全三季記憶展間通關紀念證書';
+
+      document.getElementById('certSheet').style.backgroundImage = `url("${currentBorder.url}")`;
 
       const avatarImg = document.getElementById('certAvatarImg');
       avatarImg.src = selectedChar.img;
       avatarImg.alt = selectedChar.name;
 
+      document.getElementById('certHonorLabel').textContent = isKo ? '명예 관람객' : '榮譽觀展人';
       document.getElementById('certPlayerName').textContent = playerName;
 
       const modeText = isBossCleared
@@ -294,137 +402,72 @@
       document.getElementById('certAvatarLine').textContent = isKo
         ? `아바타 : ${selectedChar.name} (${modeText})`
         : `化身：${selectedChar.name} (${modeText})`;
-    }
 
-    function rerollBorder() {
-      const candidates = BORDER_POOL.filter(b => b.key !== currentBorder.key);
-      currentBorder = candidates[Math.floor(Math.random() * candidates.length)] || BORDER_POOL[0];
-      applyCertificateView();
+      document.getElementById('badgeS1').textContent = isKo ? '✔ S1 비밀 탐색' : '✔ S1 秘密試探';
+      document.getElementById('badgeS2').textContent = isKo ? '✔ S2 과거 진실' : '✔ S2 舊日真相';
+      document.getElementById('badgeS3').textContent = isKo ? '✔ S3 확실한 고의' : '✔ S3 確定故意';
+
+      document.getElementById('certQuoteBox').textContent = isKo
+        ? '「각자의 비밀을 품었던 『미필적 고의』에서 서로의 마음을 확인한 뒤 일부러 선택한 『확실한 고의』까지——이우연과 최인섭의 사계절을 함께해 주시고, 꼬마 피터와 필립이 이어 온 오랜 쌍방향 진심을 지켜봐 주셔서 감사합니다!」'
+        : '「從最初懷抱著各自秘密的『未必故意』，到看清彼此心意後明知故犯的『確定故意』——感謝你陪著李偶然與崔仁涉走過這三季的喜怒哀樂，見證小彼得與菲利浦跨越多年的雙向奔赴！」';
+
+      document.getElementById('btnGoCredits').textContent = isKo ? '💌 감사의 말씀' : '💌 致謝';
+
+      // 致謝頁
+      document.getElementById('creditsBody').textContent = isKo
+        ? [
+            '감사의 말씀',
+            '',
+            '이 비영리 팬게임은 오직 우주토끼님, 긴죠님 두 분께 바칩니다.',
+            '이 작품을 만들어 주시고, 우연이와 인섭이를 탄생시켜 주셔서 감사합니다.',
+            '',
+            '그래도 마지막으로 고의 편 만화화를 꼭 기원해 봅니다 (무릎 꿇음).',
+            '',
+            '함께 정식 만화를 응원해 주세요. 추천 링크:'
+          ].join('\n')
+        : [
+            '致謝',
+            '',
+            '此無營利粉絲向遊戲僅獻給 宇宙兔兔、Ginjyo 兩位大神，',
+            '感謝創造出這部作品，創造出偶然和仁涉。',
+            '',
+            '最後還是要許願確定故意篇漫改（跪）',
+            '',
+            '相關連結推薦：'
+          ].join('\n');
     }
 
     // 面板切換
     const choiceModal = document.getElementById('choiceModal');
     const certPanel = document.getElementById('certPanel');
+    const creditsPanel = document.getElementById('creditsPanel');
 
     function showPanel(target) {
       choiceModal.classList.toggle('hidden', target !== 'choice');
       certPanel.classList.toggle('hidden', target !== 'cert');
-      if (target === 'cert') applyCertificateView();
+      creditsPanel.classList.toggle('hidden', target !== 'credits');
+      applyLanguage();
     }
 
     document.getElementById('btnChooseCert').onclick = () => showPanel('cert');
-    document.getElementById('btnCertBack').onclick = () => showPanel('choice');
-    document.getElementById('btnRerollBorder').onclick = rerollBorder;
+    document.getElementById('btnGoCredits').onclick = () => showPanel('credits');
 
     // 魔王問題挑戰統一轉往 BossStage.html
     document.getElementById('btnChooseBoss').onclick = () => {
-      window.location.href = bossStageUrl;
-    };
-    document.getElementById('btnGoBossFromCert').onclick = () => {
-      window.location.href = bossStageUrl;
-    };
-
-    document.getElementById('btnReplayFromCert').onclick = () => {
-      window.location.href = lobbyUrl;
+      const playerName = playerNameParam || (lang === 'ko' ? '방문객' : '訪客');
+      const queryStr = new URLSearchParams({ lang, name: playerName, avatarId: String(avatarIdParam) }).toString();
+      window.location.href = `./BossStage.html?${queryStr}`;
     };
 
-    // 下載證書 PNG（將花邊底圖 + 角色頭像 + 文字合成到 Canvas）
-    document.getElementById('btnDownloadCert').onclick = async () => {
-      const W = 1080, H = 1520;
-      const canvas = document.createElement('canvas');
-      canvas.width = W;
-      canvas.height = H;
-      const ctx = canvas.getContext('2d');
-
-      const loadImg = (src) => new Promise((resolve) => {
-        const img = new Image();
-        img.crossOrigin = 'anonymous';
-        img.onload = () => resolve(img);
-        img.onerror = () => resolve(null);
-        img.src = src;
-      });
-
-      const [borderImg, avatarImg] = await Promise.all([
-        loadImg(currentBorder.url),
-        loadImg(selectedChar.img)
-      ]);
-
-      ctx.fillStyle = '#fbf6ec';
-      ctx.fillRect(0, 0, W, H);
-      if (borderImg) ctx.drawImage(borderImg, 0, 0, W, H);
-
-      // 內卡
-      ctx.fillStyle = 'rgba(251, 244, 226, 0.95)';
-      ctx.strokeStyle = '#d4b98c';
-      ctx.lineWidth = 4;
-
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#9e4747';
-      ctx.font = '900 22px "Noto Sans TC", "Noto Sans KR", sans-serif';
-      ctx.fillText('UNINTENTIONAL LOVE STORY ✦ EXHIBITION COMPLETE', W / 2, 165);
-
-      ctx.fillStyle = '#1d1814';
-      ctx.font = '900 54px "Noto Sans TC", "Noto Sans KR", sans-serif';
-      ctx.fillText('《確定故意的戀愛史》', W / 2, 238);
-      ctx.fillText('全三季記憶展間通關紀念證書', W / 2, 304);
-
-      ctx.fillRect(140, 355, 800, 620);
-      ctx.strokeRect(140, 355, 800, 620);
-
-      if (avatarImg) {
-        ctx.fillStyle = '#1b1826';
-        ctx.fillRect(W / 2 - 120, 392, 240, 240);
-        ctx.strokeStyle = '#c99a48';
-        ctx.lineWidth = 8;
-        ctx.strokeRect(W / 2 - 120, 392, 240, 240);
-        ctx.drawImage(avatarImg, W / 2 - 112, 400, 224, 224);
-      }
-
-      ctx.fillStyle = '#7c6650';
-      ctx.font = '700 26px "Noto Sans TC", "Noto Sans KR", sans-serif';
-      ctx.fillText('榮譽觀展人', W / 2, 682);
-
-      ctx.fillStyle = '#1d1814';
-      ctx.font = '900 52px "Noto Sans TC", "Noto Sans KR", sans-serif';
-      ctx.fillText(playerName, W / 2, 745);
-
-      ctx.fillStyle = '#9e4747';
-      ctx.font = '900 32px "Noto Sans TC", "Noto Sans KR", sans-serif';
-      const modeLabel = isBossCleared ? '魔王挑戰通關' : '一般通關挑戰';
-      ctx.fillText(`化身：${selectedChar.name} (${modeLabel})`, W / 2, 802);
-
-      const badges = [
-        { text: '✔ S1 秘密試探', color: '#2d6a4f', x: 310 },
-        { text: '✔ S2 舊日真相', color: '#3d5a80', x: 540 },
-        { text: '✔ S3 確定故意', color: '#9e4747', x: 770 }
-      ];
-      badges.forEach((b) => {
-        ctx.fillStyle = b.color;
-        ctx.fillRect(b.x - 95, 855, 190, 56);
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '900 22px "Noto Sans TC", "Noto Sans KR", sans-serif';
-        ctx.fillText(b.text, b.x, 891);
-      });
-
-      ctx.fillStyle = 'rgba(251, 244, 226, 0.95)';
-      ctx.strokeStyle = '#d4b98c';
-      ctx.lineWidth = 4;
-      ctx.fillRect(140, 1005, 800, 210);
-      ctx.strokeRect(140, 1005, 800, 210);
-
-      ctx.fillStyle = '#3a2f25';
-      ctx.font = '700 28px "Noto Sans TC", "Noto Sans KR", sans-serif';
-      ctx.textAlign = 'left';
-      ctx.fillText('「從最初懷抱著各自秘密的『未必故意』，到看清彼此心意', 175, 1068);
-      ctx.fillText('後明知故犯的『確定故意』——感謝你陪著李偶然與崔仁涉', 175, 1114);
-      ctx.fillText('走過這三季的喜怒哀樂，見證小彼得與菲利浦跨越多年的', 175, 1160);
-      ctx.fillText('雙向奔赴！」', 175, 1202);
-
-      const link = document.createElement('a');
-      link.download = `certificate_${currentBorder.key}_${playerName}.png`;
-      link.href = canvas.toDataURL('image/png');
-      link.click();
+    // 語言切換
+    document.getElementById('btnLangToggle').onclick = () => {
+      lang = lang === 'ko' ? 'zh' : 'ko';
+      try { localStorage.setItem('pixel_gallery_lang', lang); } catch (e) {}
+      applyLanguage();
     };
+
+    renderCreditsLinks();
+    applyLanguage();
 
     // 進入頁面時若帶 open=cert，直接開啟通關證書
     if (openParam === 'cert') {

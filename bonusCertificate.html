@@ -635,7 +635,6 @@
       try {
         const now = audioCtx.currentTime;
 
-        // 軸體點擊瞬態噪音
         const bufferSize = Math.floor(audioCtx.sampleRate * 0.022);
         const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
         const data = noiseBuffer.getChannelData(0);
@@ -659,7 +658,6 @@
         noiseGain.connect(audioCtx.destination);
         noise.start(now);
 
-        // 鍵帽觸底共振
         const osc = audioCtx.createOscillator();
         osc.type = 'triangle';
         const baseFreq = isSpace ? 135 : 220 + (Math.random() * 45 - 22);
@@ -695,15 +693,14 @@
     ].join('\n');
 
     const CREDIT_LINKS = [
-      { label: 'GINJYO(X)', href: 'https://x.com/ginjyo_official' },
-      { label: 'RIDI(小說)', href: 'https://ridibooks.com' },
-      { label: 'RIDI(漫畫)', href: 'https://ridibooks.com' },
-      { label: 'LEZHIN(漫畫)', href: 'https://www.lezhin.com' },
-      { label: 'ACO(X)', href: 'https://x.com/aco_tw' },
-      { label: 'ACO(網站)', href: 'https://www.acoshop.com' },
-      { label: 'BNND(X)', href: 'https://x.com' },
-      { label: 'MOFUN(X)', href: 'https://x.com' },
-      { label: 'MOFUN(網站)', href: 'https://www.mofun.com' }
+      { label: 'GINJYO(X)', href: 'https://x.com/Gjnoel?s=20' },
+      { label: 'RIDI(小說)', href: 'https://ridibooks.com/books/3420000001' },
+      { label: 'RIDI(漫畫)', href: 'https://ridibooks.com/books/4643000012' },
+      { label: 'LEZHIN(漫畫)', href: 'https://www.lezhin.com/ko/comic/mipiljeok' },
+      { label: 'ACO(有聲書)', href: 'https://audiocomics.kr/search?search=%EB%AF%B8%ED%95%84%EC%A0%81%20%EA%B3%A0%EC%9D%98%EC%97%90%20%EC%9D%98%ED%95%9C%20%EC%97%B0%EC%95%A0%EC%82%AC&state=drama' },
+      { label: 'ACO(網站)', href: 'https://acoshop.net/product/project.html?cate_no=86' },
+      { label: 'BNND(X)', href: 'https://x.com/bunnyndragon/status/2124697240145174953?5F=C4Orvp_-oTVjczGTabU&s=20' },
+      { label: 'MOFUN(網站)', href: 'https://en.mostore.co.kr/category/love-history-caused-by-willful-negligence/172/' }
     ];
 
     const creditsOverlay = document.getElementById('creditsOverlay');

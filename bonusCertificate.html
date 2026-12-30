@@ -233,27 +233,36 @@
     .bonus-video-btn:hover { filter: brightness(1.04); transform: translateY(-1px); }
     .bonus-video-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #9e4b67; }
 
-    /* Bonus 特別影片遮罩 */
+    /* Bonus 特別影片遮罩（深藍色系，影片框約佔螢幕 75%） */
     #bonusVideoOverlay {
       position: fixed;
       inset: 0;
       z-index: 9999;
-      background: rgba(34, 15, 23, 0.96);
+      background: radial-gradient(circle at top, #182b4d 0%, #0b1324 70%, #060a14 100%);
       display: none;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       padding: 20px;
-      gap: 16px;
+      gap: 14px;
     }
     #bonusVideoOverlay.active { display: flex; }
     #bonusVideo {
-      width: 100%;
-      max-width: 960px;
-      max-height: 76vh;
-      border-radius: 12px;
-      border: 3px solid #f7bfd0;
-      background: #000;
+      width: 75vw;
+      height: 75vh;
+      max-width: none;
+      max-height: none;
+      border-radius: 14px;
+      border: 4px solid #4ea8de;
+      box-shadow: 0 22px 60px rgba(3, 10, 26, 0.85);
+      background: #070e1c;
+      object-fit: contain;
+    }
+    @media (max-width: 640px) {
+      #bonusVideo {
+        width: 92vw;
+        height: 55vh;
+      }
     }
     #videoActions {
       display: flex;
@@ -263,8 +272,8 @@
     .video-action-btn {
       padding: 11px 22px;
       border-radius: 10px;
-      border: 2px solid #ffd6e4;
-      background: #d8648c;
+      border: 2px solid #90cdf4;
+      background: #1d4e89;
       color: #fff;
       font-weight: 900;
       font-size: 14px;
@@ -272,10 +281,10 @@
       text-decoration: none;
     }
     .video-action-btn.secondary {
-      background: rgba(255, 240, 246, 0.18);
+      background: rgba(255, 255, 255, 0.14);
     }
 
-    /* 滿版黑底白字致謝畫面 */
+    /* 滿版黑底白字致謝畫面（字體縮小、行距更緊湊） */
     #creditsOverlay {
       position: fixed;
       inset: 0;
@@ -286,7 +295,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 36px 20px 48px;
+      padding: 28px 18px 38px;
       overflow-y: auto;
       user-select: text;
     }
@@ -295,8 +304,8 @@
       width: 100%;
       max-width: 780px;
       text-align: center;
-      font-size: clamp(14px, 2vw, 18px);
-      line-height: 1.9;
+      font-size: clamp(12px, 1.3vw, 14px);
+      line-height: 1.65;
       letter-spacing: 0.04em;
       white-space: pre-wrap;
       word-break: break-word;
@@ -312,18 +321,18 @@
       50%, 100% { opacity: 0; }
     }
     .credits-links {
-      margin-top: 22px;
+      margin-top: 16px;
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 10px;
+      gap: 8px;
     }
     .credits-link-chip {
-      padding: 6px 12px;
+      padding: 5px 11px;
       border-radius: 999px;
       border: 1px solid rgba(255, 255, 255, 0.45);
       color: #ffffff;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
       text-decoration: none;
       background: rgba(255, 255, 255, 0.08);
@@ -334,20 +343,20 @@
       border-color: #ffffff;
     }
     .credits-actions {
-      margin-top: 32px;
+      margin-top: 26px;
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
       gap: 12px;
     }
     .credits-btn {
-      padding: 12px 26px;
+      padding: 11px 24px;
       border-radius: 10px;
       border: 2px solid #ffffff;
       background: #ffffff;
       color: #000000;
       font-weight: 900;
-      font-size: 15px;
+      font-size: 14px;
       text-decoration: none;
       cursor: pointer;
     }

@@ -274,6 +274,89 @@
     .video-action-btn.secondary {
       background: rgba(255, 240, 246, 0.18);
     }
+
+    /* 滿版黑底白字致謝畫面 */
+    #creditsOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      background: #000000;
+      color: #ffffff;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 36px 20px 48px;
+      overflow-y: auto;
+      user-select: text;
+    }
+    #creditsOverlay.active { display: flex; }
+    .credits-box {
+      width: 100%;
+      max-width: 780px;
+      text-align: center;
+      font-size: clamp(14px, 2vw, 18px);
+      line-height: 1.9;
+      letter-spacing: 0.04em;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .typing-cursor::after {
+      content: '▋';
+      display: inline-block;
+      margin-left: 2px;
+      animation: blinkCursor 0.85s steps(1, end) infinite;
+    }
+    @keyframes blinkCursor {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .credits-links {
+      margin-top: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+    .credits-link-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.08);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .credits-link-chip:hover {
+      background: rgba(255, 255, 255, 0.22);
+      border-color: #ffffff;
+    }
+    .credits-actions {
+      margin-top: 32px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+    .credits-btn {
+      padding: 12px 26px;
+      border-radius: 10px;
+      border: 2px solid #ffffff;
+      background: #ffffff;
+      color: #000000;
+      font-weight: 900;
+      font-size: 15px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .credits-btn:hover { background: #f2f2f2; }
+    .credits-btn.ghost {
+      background: transparent;
+      color: #ffffff;
+    }
+    .credits-btn.ghost:hover { background: rgba(255, 255, 255, 0.14); }
   </style>
 </head>
 <body>
@@ -347,7 +430,16 @@
     <video id="bonusVideo" src="./video/bounsending.mp4" playsinline preload="auto" controls></video>
     <div id="videoActions">
       <button id="btnSkipBonusVideo" type="button" class="video-action-btn secondary">跳過 →</button>
-      <a id="btnBackLobbyAfterVideo" href="./index.html" class="video-action-btn hidden">🏠 回到大廳</a>
+    </div>
+  </div>
+
+  <!-- 滿版黑底白字致謝畫面 -->
+  <div id="creditsOverlay" role="dialog" aria-modal="true" aria-label="致謝名單">
+    <div id="creditsText" class="credits-box typing-cursor"></div>
+    <div id="creditsLinks" class="credits-links hidden"></div>
+    <div class="credits-actions">
+      <button id="btnInstantCredits" type="button" class="credits-btn ghost">⚡ 立即顯示全文</button>
+      <a id="btnBackLobbyCredits" href="./index.html" class="credits-btn hidden">🏠 返回大廳</a>
     </div>
   </div>
 
@@ -411,7 +503,7 @@
         : 'Bonus Certificate — 《確定故意的戀愛史》';
 
       document.getElementById('btnLobby').href = lobbyUrl;
-      document.getElementById('btnBackLobbyAfterVideo').href = lobbyUrl;
+      document.getElementById('btnBackLobbyCredits').href = lobbyUrl;
       document.getElementById('btnLangToggle').textContent = isKo ? '中文' : '한국어';
 
       document.getElementById('bedPhotoTip').textContent = isKo
@@ -447,7 +539,8 @@
         : '🎬 觀看 bonus 特別影片';
 
       document.getElementById('btnSkipBonusVideo').textContent = isKo ? '건너뛰기 →' : '跳過 →';
-      document.getElementById('btnBackLobbyAfterVideo').textContent = isKo ? '🏠 로비로 돌아가기' : '🏠 回到大廳';
+      document.getElementById('btnInstantCredits').textContent = isKo ? '⚡ 전문 바로 보기' : '⚡ 立即顯示全文';
+      document.getElementById('btnBackLobbyCredits').textContent = isKo ? '🏠 로비로 돌아가기' : '🏠 返回大廳';
 
       const toggleBtn = document.getElementById('btnToggleScroll');
       toggleBtn.textContent = isCollapsed
@@ -511,30 +604,191 @@
       applyLanguage();
     };
 
+    /* 機械鍵盤音效合成器（Web Audio API） */
+    let audioCtx = null;
+    let lastKeySoundAt = 0;
+
+    function unlockAudio() {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      } catch (e) {}
+    }
+
+    function playMechKeySound(isSpace = false) {
+      if (!audioCtx || audioCtx.state !== 'running') return;
+      const nowMs = performance.now();
+      if (nowMs - lastKeySoundAt < 58) return;
+      lastKeySoundAt = nowMs;
+
+      try {
+        const now = audioCtx.currentTime;
+
+        // 軸體點擊瞬態噪音
+        const bufferSize = Math.floor(audioCtx.sampleRate * 0.022);
+        const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.28));
+        }
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = noiseBuffer;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = isSpace ? 950 : 1950 + (Math.random() * 360 - 180);
+        filter.Q.value = 1.6;
+
+        const noiseGain = audioCtx.createGain();
+        noiseGain.gain.setValueAtTime(isSpace ? 0.14 : 0.18, now);
+        noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.022);
+
+        noise.connect(filter);
+        filter.connect(noiseGain);
+        noiseGain.connect(audioCtx.destination);
+        noise.start(now);
+
+        // 鍵帽觸底共振
+        const osc = audioCtx.createOscillator();
+        osc.type = 'triangle';
+        const baseFreq = isSpace ? 135 : 220 + (Math.random() * 45 - 22);
+        osc.frequency.setValueAtTime(baseFreq, now);
+        osc.frequency.exponentialRampToValueAtTime(70, now + 0.032);
+
+        const oscGain = audioCtx.createGain();
+        oscGain.gain.setValueAtTime(0.07, now);
+        oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.034);
+
+        osc.connect(oscGain);
+        oscGain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.036);
+      } catch (e) {}
+    }
+
+    /* 致謝內容與連結 */
+    const CREDITS_BODY = [
+      '致謝',
+      '감사의 말씀',
+      '',
+      '此 無營利粉絲向遊戲僅限給 宇宙兔兔 Ginjyo 兩位大神，感謝創造出這部作品，創造出偶然和仁涉',
+      '',
+      '最後還是要許願確定故意篇漫改(跪)',
+      '',
+      '이 비영리 팬게임은 오직 우주토끼님, 긴죠님 두 분께 바칩니다. 이 작품을 만들어 주시고, 우연이와 인섭이를 탄생시켜 주셔서 감사합니다.',
+      '',
+      '그래도 마지막으로 고의 편 만화화를 꼭 기원해 봅니다 (무릎 꿇음).',
+      '',
+      '相關連結推薦 :',
+      '함께 정식 만화를 응원해 주세요. 추천 링크:'
+    ].join('\n');
+
+    const CREDIT_LINKS = [
+      { label: 'GINJYO(X)', href: 'https://x.com/ginjyo_official' },
+      { label: 'RIDI(小說)', href: 'https://ridibooks.com' },
+      { label: 'RIDI(漫畫)', href: 'https://ridibooks.com' },
+      { label: 'LEZHIN(漫畫)', href: 'https://www.lezhin.com' },
+      { label: 'ACO(X)', href: 'https://x.com/aco_tw' },
+      { label: 'ACO(網站)', href: 'https://www.acoshop.com' },
+      { label: 'BNND(X)', href: 'https://x.com' },
+      { label: 'MOFUN(X)', href: 'https://x.com' },
+      { label: 'MOFUN(網站)', href: 'https://www.mofun.com' }
+    ];
+
+    const creditsOverlay = document.getElementById('creditsOverlay');
+    const creditsTextEl = document.getElementById('creditsText');
+    const creditsLinksEl = document.getElementById('creditsLinks');
+    const btnInstantCredits = document.getElementById('btnInstantCredits');
+    const btnBackLobbyCredits = document.getElementById('btnBackLobbyCredits');
+
+    let typingTimer = null;
+    let creditsShown = false;
+
+    function renderCreditLinks() {
+      creditsLinksEl.innerHTML = '';
+      CREDIT_LINKS.forEach((item) => {
+        const a = document.createElement('a');
+        a.className = 'credits-link-chip';
+        a.href = item.href;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = item.label;
+        creditsLinksEl.appendChild(a);
+      });
+      creditsLinksEl.classList.remove('hidden');
+    }
+
+    function finishCreditsTyping() {
+      if (typingTimer) {
+        clearTimeout(typingTimer);
+        typingTimer = null;
+      }
+      creditsTextEl.textContent = CREDITS_BODY;
+      creditsTextEl.classList.remove('typing-cursor');
+      renderCreditLinks();
+      btnInstantCredits.classList.add('hidden');
+      btnBackLobbyCredits.classList.remove('hidden');
+    }
+
+    function startCreditsScreen() {
+      if (creditsShown) return;
+      creditsShown = true;
+
+      unlockAudio();
+      videoOverlay.classList.remove('active');
+      try { bonusVideo.pause(); } catch (e) {}
+
+      creditsTextEl.textContent = '';
+      creditsTextEl.classList.add('typing-cursor');
+      creditsLinksEl.classList.add('hidden');
+      btnInstantCredits.classList.remove('hidden');
+      btnBackLobbyCredits.classList.add('hidden');
+      creditsOverlay.classList.add('active');
+
+      let idx = 0;
+      function step() {
+        if (idx >= CREDITS_BODY.length) {
+          finishCreditsTyping();
+          return;
+        }
+        const ch = CREDITS_BODY[idx];
+        creditsTextEl.textContent += ch;
+        if (ch !== '\n') {
+          playMechKeySound(ch === ' ');
+        }
+        idx += 1;
+
+        let delay = 52;
+        if (ch === '\n') delay = 190;
+        else if (ch === ' ' || ch === ':') delay = 75;
+        typingTimer = setTimeout(step, delay);
+      }
+      step();
+    }
+
+    btnInstantCredits.onclick = () => {
+      unlockAudio();
+      finishCreditsTyping();
+    };
+
     const videoOverlay = document.getElementById('bonusVideoOverlay');
     const bonusVideo = document.getElementById('bonusVideo');
     const btnSkipVideo = document.getElementById('btnSkipBonusVideo');
-    const btnBackLobbyAfterVideo = document.getElementById('btnBackLobbyAfterVideo');
-
-    function onBonusVideoFinished() {
-      btnSkipVideo.classList.add('hidden');
-      btnBackLobbyAfterVideo.classList.remove('hidden');
-    }
 
     document.getElementById('btnWatchBonusVideo').onclick = () => {
-      btnSkipVideo.classList.remove('hidden');
-      btnBackLobbyAfterVideo.classList.add('hidden');
+      unlockAudio();
+      creditsShown = false;
+      creditsOverlay.classList.remove('active');
       videoOverlay.classList.add('active');
       bonusVideo.currentTime = 0;
       const p = bonusVideo.play();
       if (p && typeof p.catch === 'function') p.catch(() => {});
     };
 
-    bonusVideo.addEventListener('ended', onBonusVideoFinished);
-    btnSkipVideo.onclick = () => {
-      try { bonusVideo.pause(); } catch (e) {}
-      onBonusVideoFinished();
-    };
+    bonusVideo.addEventListener('ended', startCreditsScreen);
+    btnSkipVideo.onclick = startCreditsScreen;
 
     applyLanguage();
   </script>

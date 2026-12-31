@@ -133,6 +133,7 @@
   </div>
 
   <script src="./season1.js"></script>
+  <script src="./season1_ko.js"></script>
 
   <script type="importmap">
     { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
@@ -279,8 +280,9 @@
       { title: '名場面 III：好奇化為強烈的獨佔慾', body: '一場場看似「未必故意」的肢體接觸與言語試探，讓原本清晰的界線徹底模糊。\n\n當李偶然對仁涉的好奇轉變成強烈的獨佔慾，第二季的真相風暴即將揭開序幕！' }
     ];
 
-    const rawScenes = Array.isArray(window.SEASON_1_DATA?.corridor?.scenes) && window.SEASON_1_DATA.corridor.scenes.length >= 3
-      ? window.SEASON_1_DATA.corridor.scenes.slice(0, 3)
+    const corridorData = (isKo ? window.SEASON_1_DATA_KO : window.SEASON_1_DATA)?.corridor;
+    const rawScenes = Array.isArray(corridorData?.scenes) && corridorData.scenes.length >= 3
+      ? corridorData.scenes.slice(0, 3)
       : fallbackScenes;
 
     if (isKo) {
@@ -299,7 +301,7 @@
       document.getElementById('btnNextScene').textContent = '다음 장면 →';
       document.getElementById('btnSkipOpeningS2').textContent = '건너뛰기 →';
     } else {
-      document.getElementById('uiTitle').textContent = `${window.SEASON_1_DATA?.corridor?.title || '劇情走廊 ‧ S01 → S02'}（${playerName}）`;
+      document.getElementById('uiTitle').textContent = `${corridorData?.title || '劇情走廊 ‧ S01 → S02'}（${playerName}）`;
     }
     updateMuteButton();
 

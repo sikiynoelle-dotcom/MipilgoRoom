@@ -70,13 +70,13 @@ window.BOSS_STAGE_DATA_KO = {
     },
     {
       id: 'Q7',
-      question: `인섭에게
-산타 할아버지는 착한 아이에게만 찾아오신다던데, 만약 오늘 그분이 안 오시면—내가 직접 찾아갈게^^
-Merry Christmas
+      question: `인섭 씨에게
+???? 에게는 산타가 찾아간다고 하던데, 혹시 오늘 그새X 안 오면 제가 대신 찾아갈게요^^
+Merry Christmas.
 여기서 ???에 들어갈 말은 무엇일까요?`,
       options: [
         '착한 아이',
-        '좋은 아이',
+        '착한 사람',
         '어린이'
       ],
       answer: 1

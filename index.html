@@ -62,27 +62,18 @@
       transform: translateY(2px);
       box-shadow: 0 1px 0 #4c3840;
     }
-
-    /* BGM 浮動開關 */
-    #bgmToggleBtn {
-      position: fixed;
-      right: 18px;
-      bottom: 18px;
-      z-index: 50;
-      gap: 6px;
-      padding: 8px 14px;
-      font-size: 12px;
-      letter-spacing: 0.03em;
-    }
-    #bgmToggleBtn.is-muted {
-      opacity: 0.78;
-    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col items-center justify-center p-4">
 
-  <!-- 右上角語系切換列 -->
-  <div class="w-full max-w-2xl flex justify-end gap-2 mb-3">
+  <!-- 背景音樂元素 -->
+  <audio id="bgmAudio" src="./bgm/Letters_from_Yesterday.mp3" loop preload="auto"></audio>
+
+  <!-- 右上角語系與 BGM 控制列 -->
+  <div class="w-full max-w-2xl flex justify-end items-center gap-2 mb-3">
+    <button id="btnBgmToggle" type="button" class="pixel-btn bg-[#fff5f7] text-[#3a2d32] px-3 py-1.5 text-xs">
+      🎵 BGM：開啟中
+    </button>
     <button id="btnLangZh" class="pixel-btn bg-[#e6a8b5] text-[#2f2127] px-3 py-1.5 text-xs">
       繁體中文
     </button>
@@ -126,68 +117,81 @@
     </div>
   </div>
 
-  <!-- BGM 音訊與浮動開關（請依實際檔案路徑修改 src） -->
-  <audio id="bgmAudio" src="./audio/bgm.mp3" loop preload="auto"></audio>
-  <button id="bgmToggleBtn" type="button" class="pixel-btn bg-[#fff5f7] text-[#3a2d32] is-muted" aria-label="BGM toggle">
-    <span id="bgmIcon">🔇</span>
-    <span id="bgmLabel">BGM 關閉</span>
-  </button>
-
   <!-- <script src="./i18n.js"></script> -->
   <script>
     const STORAGE_KEY = 'pixel_gallery_lang';
-    const BGM_MUTED_KEY = 'mipilgo_lobby_bgm_muted';
+    const BGM_STATE_KEY = 'pixel_gallery_bgm_enabled';
     let memLang = 'zh';
-    let currentLang = 'zh';
 
     const bgmAudio = document.getElementById('bgmAudio');
-    const bgmToggleBtn = document.getElementById('bgmToggleBtn');
-    const bgmIcon = document.getElementById('bgmIcon');
-    const bgmLabel = document.getElementById('bgmLabel');
+    const btnBgmToggle = document.getElementById('btnBgmToggle');
+    bgmAudio.volume = 0.45;
 
-    bgmAudio.volume = 0.35;
-
-    function isBgmMutedPref() {
+    function isBgmEnabled() {
       try {
-        return localStorage.getItem(BGM_MUTED_KEY) === '1';
+        const saved = sessionStorage.getItem(BGM_STATE_KEY);
+        return saved === null ? true : saved === 'true';
       } catch (e) {
-        return false;
+        return true;
       }
     }
 
-    function setBgmMutedPref(muted) {
-      try {
-        localStorage.setItem(BGM_MUTED_KEY, muted ? '1' : '0');
-      } catch (e) {}
+    function setBgmEnabled(enabled) {
+      try { sessionStorage.setItem(BGM_STATE_KEY, String(enabled)); } catch (e) {}
     }
 
-    function updateBgmUI() {
-      const playing = !bgmAudio.paused && !bgmAudio.muted;
-      const isKo = currentLang === 'ko';
-      bgmIcon.textContent = playing ? '♪' : '🔇';
-      bgmLabel.textContent = isKo
-        ? (playing ? '배경음 켜짐' : '배경음 꺼짐')
-        : (playing ? 'BGM 開啟' : 'BGM 關閉');
-      bgmToggleBtn.classList.toggle('is-muted', !playing);
-      bgmToggleBtn.classList.toggle('bg-[#e6a8b5]', playing);
-      bgmToggleBtn.classList.toggle('text-[#2f2127]', playing);
-      bgmToggleBtn.classList.toggle('bg-[#fff5f7]', !playing);
-      bgmToggleBtn.classList.toggle('text-[#3a2d32]', !playing);
+    function updateBgmButtonUI() {
+      const lang = normalizeLang(readLang());
+      const isKo = lang === 'ko';
+      const isPlaying = !bgmAudio.paused;
+      const enabled = isBgmEnabled();
+
+      if (isPlaying) {
+        btnBgmToggle.textContent = isKo ? '🎵 BGM: 재생 중' : '🎵 BGM：播放中';
+        btnBgmToggle.className = 'pixel-btn bg-[#e6a8b5] text-[#2f2127] px-3 py-1.5 text-xs';
+      } else if (enabled) {
+        btnBgmToggle.textContent = isKo ? '🔇 BGM: 터치해 재생' : '🔇 BGM：點擊播放';
+        btnBgmToggle.className = 'pixel-btn bg-[#fff5f7] text-[#3a2d32] px-3 py-1.5 text-xs';
+      } else {
+        btnBgmToggle.textContent = isKo ? '🔇 BGM: 꺼짐' : '🔇 BGM：已關閉';
+        btnBgmToggle.className = 'pixel-btn bg-[#fff5f7] text-[#3a2d32] px-3 py-1.5 text-xs';
+      }
     }
 
     async function tryPlayBgm() {
-      if (isBgmMutedPref()) {
-        updateBgmUI();
+      if (!isBgmEnabled()) {
+        updateBgmButtonUI();
         return;
       }
       try {
-        bgmAudio.muted = false;
         await bgmAudio.play();
       } catch (e) {
-        // 瀏覽器阻擋自動播放時，等待首次互動
+        // 瀏覽器阻擋自動播放時，等待首次使用者互動
       }
-      updateBgmUI();
+      updateBgmButtonUI();
     }
+
+    btnBgmToggle.addEventListener('click', async () => {
+      if (!bgmAudio.paused) {
+        bgmAudio.pause();
+        setBgmEnabled(false);
+        updateBgmButtonUI();
+      } else {
+        setBgmEnabled(true);
+        try {
+          await bgmAudio.play();
+        } catch (e) {}
+        updateBgmButtonUI();
+      }
+    });
+
+    function handleFirstInteraction() {
+      if (isBgmEnabled() && bgmAudio.paused) {
+        tryPlayBgm();
+      }
+    }
+    window.addEventListener('pointerdown', handleFirstInteraction, { once: true });
+    window.addEventListener('keydown', handleFirstInteraction, { once: true });
 
     function normalizeLang(val) {
       return val === 'ko' ? 'ko' : 'zh';
@@ -225,7 +229,6 @@
 
     function applyLobbyLang() {
       const lang = normalizeLang(readLang());
-      currentLang = lang;
       writeLang(lang);
       document.documentElement.lang = lang === 'ko' ? 'ko' : 'zh-Hant';
 
@@ -276,35 +279,8 @@
       btnZh.className = lang === 'zh' ? activeCls : idleCls;
       btnKo.className = lang === 'ko' ? activeCls : idleCls;
 
-      updateBgmUI();
+      updateBgmButtonUI();
     }
-
-    bgmToggleBtn.addEventListener('click', async () => {
-      if (bgmAudio.paused || bgmAudio.muted) {
-        setBgmMutedPref(false);
-        bgmAudio.muted = false;
-        try {
-          await bgmAudio.play();
-        } catch (e) {}
-      } else {
-        setBgmMutedPref(true);
-        bgmAudio.pause();
-      }
-      updateBgmUI();
-    });
-
-    const unlockBgm = () => {
-      if (!isBgmMutedPref() && bgmAudio.paused) {
-        tryPlayBgm();
-      }
-      window.removeEventListener('pointerdown', unlockBgm);
-      window.removeEventListener('keydown', unlockBgm);
-    };
-    window.addEventListener('pointerdown', unlockBgm, { passive: true });
-    window.addEventListener('keydown', unlockBgm, { passive: true });
-
-    bgmAudio.addEventListener('play', updateBgmUI);
-    bgmAudio.addEventListener('pause', updateBgmUI);
 
     document.getElementById('btnLangZh').addEventListener('click', () => { writeLang('zh'); applyLobbyLang(); });
     document.getElementById('btnLangKo').addEventListener('click', () => { writeLang('ko'); applyLobbyLang(); });

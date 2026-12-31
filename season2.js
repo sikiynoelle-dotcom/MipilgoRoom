@@ -148,7 +148,7 @@ window.SEASON_2_DATA = {
       itemName: '告別',
       icon: 'farewell',
       question: '崔仁涉酒醉後跟李偶然說了哪句話？',
-      options: ['Goodbye Phillip', 'Don't leave me Phillip', 'See you tomorrow Phillip', 'Leave me alone Phillip'],
+      options: ['Goodbye Phillip', "Don't leave me Phillip", 'See you tomorrow Phillip', 'Leave me alone Phillip'],
       answer: 0,
       explanation: '崔仁涉在醉酒後親吻李偶然的臉頰並說了"Goodbye Phillip"。'
     },

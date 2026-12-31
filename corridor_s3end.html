@@ -130,8 +130,8 @@
     <button id="btnSkipEnding" type="button">跳過 →</button>
   </div>
 
-  <script src="./season2.js"></script>
-  <script src="./season2_ko.js"></script>
+  <script src="./season3.js"></script>
+  <script src="./season3_ko.js"></script>
 
   <script type="importmap">
     { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
@@ -307,12 +307,12 @@
       { title: '尾聲 III：終點亦是回響', body: '推開盡頭的門扉，故事在此畫下句點，卻仍在記憶裡持續發光。' }
     ];
 
-    const season2Source = isKo
-      ? (window.SEASON_2_DATA_KO || window.SEASON_2_DATA)
-      : window.SEASON_2_DATA;
+    const season3Source = isKo
+      ? (window.SEASON_3_DATA_KO || window.SEASON_3_DATA)
+      : window.SEASON_3_DATA;
 
-    const rawScenes = Array.isArray(season2Source?.corridor_s3end?.scenes) && season2Source.corridor_s3end.scenes.length >= 3
-      ? season2Source.corridor_s3end.scenes.slice(0, 3)
+    const rawScenes = Array.isArray(season3Source?.corridor?.scenes) && season3Source.corridor.scenes.length >= 3
+      ? season3Source.corridor.scenes.slice(0, 3)
       : fallbackScenes;
 
     if (isKo) {
@@ -331,7 +331,7 @@
       document.getElementById('btnNextScene').textContent = '다음 장면 →';
       document.getElementById('btnSkipEnding').textContent = '건너뛰기 →';
     } else {
-      document.getElementById('uiTitle').textContent = `${season2Source?.corridor_s3end?.title || '劇情走廊 ‧ S03 END'}（${playerName}）`;
+      document.getElementById('uiTitle').textContent = `${season3Source?.corridor?.title || '劇情走廊 ‧ S03 END'}（${playerName}）`;
     }
     updateMuteButton();
 
